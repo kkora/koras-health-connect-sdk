@@ -21,6 +21,7 @@ and how evidence is captured. Authority for local execution: [standing-authoriza
 | Implementation evidence ledger | [`planning/implementation/evidence.json`](../../planning/implementation/evidence.json) | generated from executed test results |
 | Known limitations | [known-limitations.md](known-limitations.md) | manual |
 | Provider capability and compliance matrix | [provider-compliance-matrix.md](provider-compliance-matrix.md) | manual |
+| Provider onboarding (tracker, credentials, activation checklist) | [../guide/provider-onboarding/](../guide/provider-onboarding/README.md) | manual (owner-led) |
 | Review findings and dispositions | [review-log.md](review-log.md) | manual |
 | Postman / Newman run | [postman-report.md](postman-report.md) | captured run output |
 | End-to-end acceptance run | [acceptance-run.md](acceptance-run.md) | captured command output |

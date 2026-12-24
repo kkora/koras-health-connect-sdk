@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KORAS Health Connect SDK – Provider account and API setup guide</title>
+<meta name="author" content="Koras Technologies LLC">
+<!--
+  Source of the public edition of the provider setup guide (v1.1). Render with
+  `python tooling/render_onboarding_guide.py`. Public edition: no credentials, no private product roadmap.
+-->
+<style>
+  @page { size: Letter; margin: 0.6in 0.8in 0.6in 0.8in; }
+  body { font-family: "Times New Roman", Georgia, serif; font-size: 10.8pt; line-height: 1.3; color: #111; }
+  .runhead { font-size: 8pt; color: #666; text-align: right; letter-spacing: .04em; margin-bottom: 10pt; }
+  .runfoot { font-size: 8.5pt; color: #666; text-align: right; margin-top: 14pt; }
+  h1, h2, h3 { font-family: Calibri, "Segoe UI", Arial, sans-serif; color: #1f4552; }
+  h1 { font-size: 21pt; margin: 0 0 4pt; border-bottom: 1.5px solid #6d9bb0; padding-bottom: 4pt; }
+  h2 { font-size: 16pt; margin: 0 0 4pt; }
+  h3 { font-size: 12.5pt; margin: 12pt 0 4pt; }
+  .sub { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 15pt; font-weight: bold; color: #1f4552; margin: 6pt 0; }
+  .meta { color: #2c6475; font-weight: bold; margin: 2pt 0 8pt; }
+  .links { font-size: 9.5pt; color: #555; }
+  a { color: #1d5c88; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0; font-size: 10.5pt; }
+  th { background: #2b5965; color: #fff; text-align: left; padding: 4pt 6pt; }
+  td { border: 1px solid #555; padding: 3pt 6pt; vertical-align: top; }
+  tr:nth-child(even) td { background: #eef4f6; }
+  ol { padding-left: 18pt; margin: 4pt 0; } li { margin-bottom: 3pt; } p { margin: 5pt 0; }
+  .note { font-size: 9pt; color: #555; }
+  .page { break-after: page; }
+  .page:last-child { break-after: auto; }
+  code { font-family: Consolas, monospace; font-size: 10pt; }
+</style>
+</head>
+<body>
+
+<section class="page">
+<div class="runhead">KORAS HEALTH CONNECT / SDK ONBOARDING</div>
+<h1>KORAS Health Connect SDK</h1>
+<div class="sub">Provider account &amp; API credential setup guide</div>
+<div class="meta">Owner execution guide • Public edition 1.1 • December 24, 2026</div>
+<p>For Koras Technologies LLC. Use this guide to unblock the outstanding provider integrations in the independently
+distributed public SDK. Applications that consume the SDK keep their own OAuth applications, credentials, operations
+and user data private; none of them belong in the public SDK.</p>
+<p><b>Current baseline:</b> 83 of 95 features implemented locally (826 tests passing locally and in hosted CI). Twelve
+features remain outstanding: the eleven integrations below are blocked or held, and FIT import (HC-SDK-012) is
+blocked pending a licence decision. Account creation does not resolve a feature or prove acceptance.</p>
+<table>
+<tr><th>Feature</th><th>Provider</th><th>Credential / next action</th><th>Page</th></tr>
+<tr><td>001</td><td>Garmin</td><td>Business program; OAuth app</td><td>3</td></tr>
+<tr><td>005</td><td>Fitbit / Google Health</td><td>Google Cloud OAuth app</td><td>4</td></tr>
+<tr><td>006</td><td>WHOOP</td><td>OAuth app; membership / review</td><td>5</td></tr>
+<tr><td>008</td><td>Polar</td><td>AccessLink OAuth app</td><td>6</td></tr>
+<tr><td>009</td><td>COROS</td><td>Partner application; issued credentials</td><td>7</td></tr>
+<tr><td>011</td><td>Suunto</td><td>Partner OAuth + subscription key</td><td>8</td></tr>
+<tr><td>003</td><td>Apple HealthKit</td><td>Apple signing + device consent</td><td>9</td></tr>
+<tr><td>004</td><td>Android Health Connect</td><td>Android signing + device consent</td><td>10</td></tr>
+<tr><td>010</td><td>Samsung Health</td><td>SDK partner registration + consent</td><td>11</td></tr>
+<tr><td>002</td><td>Strava</td><td>HOLD — no SDK credentials yet</td><td>12</td></tr>
+<tr><td>007</td><td>Oura</td><td>HOLD — no SDK credentials yet</td><td>13</td></tr>
+<tr><td>012</td><td>FIT import</td><td>Licence clarification from Garmin (no portal)</td><td>3</td></tr>
+</table>
+<p class="note">Feature IDs are prefixed HC-SDK-. Pages 2 and 14 cover common prerequisites and the activation handoff.</p>
+<p><b>Important change:</b> Google retired the legacy Fitbit Web API on November 2, 2026. Use Google Health API for
+new work; reconcile HC-SDK-005 rather than silently treating the legacy integration as supported.</p>
+<p><b>Edition note:</b> this public edition replaces owner edition 1.0, which predated the FIT licensing decision
+(84 features, 842 tests, eleven outstanding items). The onboarding README carries the full correction notice.</p>
+<p class="links"><b>Official links:</b> <a href="https://developers.google.com/health/about">Google Health transition notice</a>
+• <a href="https://github.com/kkora/koras-health-connect-sdk">Public SDK repository</a></p>
+<div class="runfoot">Koras Technologies LLC • public edition 1.1 | 1</div>
+</section>
+
+<section class="page">
+<div class="runhead">KORAS HEALTH CONNECT / SDK ONBOARDING</div>
+<h2>Before opening provider portals</h2>
+<div class="meta">One-time preparation • keep all real credentials outside the public SDK</div>
+<ol>
+<li><b>Identity.</b> Use a company-controlled email account, a password manager, and MFA when available. Prepare the
+legal organization name Koras Technologies LLC, accurate address, authorized contact, actual website, and D-U-N-S
+number when required. Never invent an existing customer base.</li>
+<li><b>Public information.</b> Prepare a real privacy policy, terms, support contact, description of data use,
+deletion/revocation procedure, and data-retention rules. Obtain an owned HTTPS development callback host; do not
+register example domains or placeholder URLs.</li>
+<li><b>App registration.</b> Suggested app name: KORAS Health Connect – Development. Registration purpose: opt-in
+health/activity reads by the consuming application using an independent open-source SDK. Explain any planned
+analytics or AI/MCP use truthfully; request explicit permitted boundaries.</li>
+<li><b>Data and access.</b> Start with read-only, minimum scopes. Select only real features and approved data
+categories. No live user authorization, token exchange, webhook or data request merely to establish credentials;
+obtain provider clearance and implementation authorization first.</li>
+<li><b>Separate environments.</b> Set up development credentials first; keep production and each adopter's app
+credentials independent. The public SDK contains interfaces, configuration placeholders, synthetic fixtures and
+documented contracts—not KORAS app keys or customer tokens.</li>
+<li><b>Secret handling.</b> Store OAuth secrets, API/subscription keys, signing keys and tokens in your approved private
+vault (for example, Doppler or a password manager). Enable MFA, least privilege and rotation. Do not paste values into
+chat, GitHub, Postman shared collections, screenshots or logs.</li>
+<li><b>Record proof.</b> Write down provider, feature ID, app/client ID where safe, approved scope, callback,
+environment, approval ticket, terms version, expiry and vault reference. Never record raw secret values in this
+guide.</li>
+</ol>
+<h3>Example callback pattern (not a real registration value)</h3>
+<p><code>https://YOUR-VERIFIED-DEV-HOST/oauth/callback/PROVIDER</code></p>
+<p class="note">Use the exact callback implemented by the consuming application and accepted by the provider. Confirm
+the actual SDK configuration names in the repository (see credential-requirements.md); do not assume the examples here
+are runtime environment variable names.</p>
+<p><b>MCP boundary:</b> The reusable SDK stays MCP-independent. Provider terms constrain all downstream disclosure,
+including AI/MCP and exports; personal APIs or provider MCP endpoints are not a way around a hold.</p>
+<div class="runfoot">Koras Technologies LLC • public edition 1.1 | 2</div>
+</section>
+
+<section class="page">
+<div class="runhead">KORAS HEALTH CONNECT / SDK ONBOARDING</div>
+<h2>1. Garmin (and FIT licensing)</h2>
+<div class="meta">HC-SDK-001 • Provider permission required • Business OAuth credentials &nbsp;|&nbsp; HC-SDK-012 • Licence clarification</div>
+<p>Use Garmin Connect Developer Program for commercial and multi-user use. A personal Garmin API key is not a
+substitute for business access.</p>
+<p class="links"><b>Official links:</b> <a href="https://developer.garmin.com/gc-developer-program/">Garmin program / Request Now</a>
+• <a href="https://developer.garmin.com/gc-developer-program/enterprise/program-faq/">Enterprise FAQ</a>
+• <a href="https://developer.garmin.com/gc-developer-program/personal/personal-faq/">Personal API FAQ</a></p>
+<ol>
+<li><b>Account.</b> Open the Garmin program website and sign in/create a Garmin account with the designated
+company-controlled contact if requested. Verify the account and MFA if available.</li>
+<li><b>Apply.</b> Select Request Now for the business program. Provide legal company information, the genuine website,
+privacy policy and use case; identify Health API and Activity API only as needed. Describe the open-source SDK and the
+consuming application separately.</li>
+<li><b>Wait for approval.</b> Check the designated inbox for Garmin's decision and onboarding directions. Do not assume
+registration alone provides access. Ask about developer redistribution, FIT parsing/licensing, permitted data
+categories, retention, and proposed AI/MCP functionality.</li>
+<li><b>Create a development app.</b> After approval, open the Garmin Developer Portal as instructed. Register the app
+under the approved access tier, with your exact callback and any required delivery endpoints. Choose minimal
+permissions.</li>
+<li><b>Get the credentials.</b> Follow the approved portal instructions for OAuth 2.0 configuration and copy the
+app/client identifiers and secret into private storage. Record which APIs and delivery modes Garmin actually
+enables.</li>
+<li><b>Plan for expansion.</b> Starter access is restricted (including limited users and push delivery); if the product
+requires historical access, broader delivery or capacity, request Enterprise access and agree applicable terms before
+expanding.</li>
+</ol>
+<p><b>FIT licensing (HC-SDK-012).</b> Decision recorded: Koras Technologies LLC will ask Garmin for written
+clarification on whether an independent, Apache-2.0 FIT decoder may be publicly redistributed. Raise it with the
+business-program application or through Garmin's developer contact. FIT import stays blocked until a written answer
+is recorded; asking is not permission.</p>
+<p><b>Store privately:</b> OAuth client secret and any access/refresh tokens (only after authorized testing). Record the
+client ID, approved tier, callback and permitted data delivery separately.</p>
+<p><b>Personal option:</b> For an independent, noncommercial personal experiment only, Garmin's FAQ describes creating a
+personal key with a chosen expiry; the secret is displayed once. Do not use that key to unblock the SDK.</p>
+<p><b>Stop condition:</b> No adapter activation until Garmin approves this use, and no FIT decoding until the FIT
+licence question is resolved in writing.</p>
+<div class="runfoot">Koras Technologies LLC • public edition 1.1 | 3</div>
+</section>
+
+<section class="page">
+<div class="runhead">KORAS HEALTH CONNECT / SDK ONBOARDING</div>
+<h2>2. Fitbit / Google Health</h2>
+<div class="meta">HC-SDK-005 • Provider permission required • Google OAuth 2.0</div>
+<p>The legacy Fitbit API is retired. Google Health API is the replacement; its scopes and models must be reconciled
+with the SDK contracts before claiming HC-SDK-005 complete.</p>
+<p class="links"><b>Official links:</b> <a href="https://developers.google.com/health/setup">Google Health setup</a>
+• <a href="https://console.cloud.google.com/">Google Cloud Console</a>
+• <a href="https://developers.google.com/health/migration">Migration guide</a>
+• <a href="https://developers.google.com/health/about">Retirement notice</a></p>
+<ol>
+<li><b>Create the project.</b> Sign in with your organization-controlled Google account. In Cloud Console create a
+development project (suggested name: koras-health-connect-dev). Keep it separate from production.</li>
+<li><b>Enable the API.</b> Open the Health API setup guide. Use its API enablement and OAuth client setup workflow; select
+the new project. Enable Google Health API. Google does not offer a separate Health API sandbox; do not issue live calls
+yet.</li>
+<li><b>Configure consent.</b> In Google Auth Platform, complete Branding (app name, support contact, website and privacy
+details), then Audience. Use External / Testing for initial authorized testing and add only designated test users.</li>
+<li><b>Set data access.</b> In Data Access, add the least-privilege read scopes for approved records. Health user consent
+requires a personal Google account; a Workspace account may administer the project but is not the end-user health
+authorizer.</li>
+<li><b>Create an OAuth app.</b> Go to Clients, create a Web application for the backend OAuth flow, and enter the real
+authorized redirect URI(s). Use platform-specific clients only if separately necessary. Do not copy a sample callback
+from the quickstart.</li>
+<li><b>Save credentials.</b> Copy the client ID and secret; if downloading a credential JSON file, immediately put it in
+the private vault and remove loose copies. Do not use a generic Google API key instead of OAuth.</li>
+<li><b>Prepare review.</b> Review Google Health API and user-data policies, consent-screen verification requirements and
+scope classifications. Google's setup guide notes a third-party security review for apps serving more than 100 users;
+follow the current review instructions.</li>
+</ol>
+<p><b>Evidence:</b> Project ID, OAuth client ID, approved scopes, callback, testing audience, verification and
+security-review status; vault references for client secret and any future tokens.</p>
+<p><b>Stop condition:</b> Keep the integration blocked until the Google Health API migration, terms, scope mapping and
+approval are verified.</p>
+<div class="runfoot">Koras Technologies LLC • public edition 1.1 | 4</div>
+</section>
+
+<section class="page">
+<div class="runhead">KORAS HEALTH CONNECT / SDK ONBOARDING</div>
+<h2>3. WHOOP</h2>
+<div class="meta">HC-SDK-006 • Provider permission required • OAuth 2.0</div>
+<p class="links"><b>Official links:</b> <a href="https://developer.whoop.com/">WHOOP developer site</a>
+• <a href="https://developer.whoop.com/docs/developing/overview/">Developer overview</a>
+• <a href="https://developer.whoop.com/docs/developing/getting-started/">Getting started</a>
+• <a href="https://developer.whoop.com/api-terms-of-use/">Developer terms</a></p>
+<ol>
+<li><b>Create the account.</b> Create a WHOOP account through the official WHOOP app or website and ensure the designated
+developer has the membership required by WHOOP's developer program.</li>
+<li><b>Sign in.</b> Open the WHOOP developer site and enter the developer dashboard using the WHOOP login. Review the
+current developer terms and any team or organization setup.</li>
+<li><b>Register the application.</b> Choose the app creation action in the dashboard. Enter the development app name,
+organization, genuine website and description. Include the proposed SDK and consuming-application data flows in the
+use-case disclosure.</li>
+<li><b>Set permissions.</b> Select only the necessary read scopes (for example workout, sleep, or recovery if approved);
+use documented names from the current dashboard. Register the exact OAuth redirect URI.</li>
+<li><b>Obtain OAuth credentials.</b> Save the new app's client ID and client secret from the dashboard. Put the secret in
+the vault; record the application identifier and callback.</li>
+<li><b>Request launch review.</b> Follow WHOOP's app approval/review process for distribution. Ask whether SDK
+redistribution, application use, analytics, retention and AI/MCP access are permitted; approval for a small development
+app is not approval to redistribute.</li>
+<li><b>Confirm API version.</b> Use the current WHOOP API documentation for the supported version and endpoints; compare
+with the adapter's contracts and consent handling before testing.</li>
+</ol>
+<p><b>Store privately:</b> OAuth client secret and any future access/refresh tokens. Do not use an existing user's token
+as a shared integration credential.</p>
+<p><b>Evidence:</b> App ID, membership/developer readiness, exact redirect, approved scope list, review/terms status,
+vault reference and version to implement.</p>
+<p><b>Stop condition:</b> No live OAuth login or user-data pull until permissions and use-case clearance are recorded.</p>
+<div class="runfoot">Koras Technologies LLC • public edition 1.1 | 5</div>
+</section>
+
+<section class="page">
+<div class="runhead">KORAS HEALTH CONNECT / SDK ONBOARDING</div>
+<h2>4. Polar</h2>
+<div class="meta">HC-SDK-008 • Provider permission required • AccessLink OAuth 2.0</div>
+<p class="links"><b>Official links:</b> <a href="https://admin.polaraccesslink.com/">Polar AccessLink administration</a>
+• <a href="https://www.polar.com/polar-api-v4/">Polar API v4 documentation</a>
+• <a href="https://www.polar.com/accesslink-api/">AccessLink v3 documentation</a>
+• <a href="https://account.polar.com/">Polar account</a></p>
+<ol>
+<li><b>Create the account.</b> Create or sign in to a Polar Flow/Polar account using an authorized development contact.
+Verify your email.</li>
+<li><b>Open AccessLink.</b> Go to the AccessLink administration portal and sign in. Review the terms displayed during
+registration.</li>
+<li><b>Register your client.</b> Create an API client/application. Complete its application name, organization, website,
+redirect URL and requested details. Describe the planned read-only health/activity integration truthfully.</li>
+<li><b>Retrieve the credentials.</b> Obtain the OAuth client ID and client secret displayed for the new client. Save the
+secret immediately in private storage. Record the callback exactly as submitted.</li>
+<li><b>Confirm your API version.</b> Check whether v4 or v3 AccessLink applies to your registered client and chosen data.
+Align authorization and consent, registration (where required), and webhook behavior with that version rather than
+mixing versions.</li>
+<li><b>Confirm distribution rights.</b> Ask Polar's business support about commercial and open-source SDK use, approved
+scopes, data restrictions and review requirements. Use the business-support contact listed in the official
+documentation.</li>
+</ol>
+<p><b>Store privately:</b> OAuth client secret, future user tokens and event-delivery verification secrets if issued.
+Client ID and version are non-secret metadata, kept in the private register.</p>
+<p><b>Evidence:</b> App/client ID, version, authorized callback, scope/data permissions, agreement date, Polar support
+case and vault reference.</p>
+<p><b>Stop condition:</b> Self-service creation of a client does not establish the right to distribute an adapter. Keep
+the feature blocked until that permission and the applicable API version are confirmed.</p>
+<div class="runfoot">Koras Technologies LLC • public edition 1.1 | 6</div>
+</section>
+
+<section class="page">
+<div class="runhead">KORAS HEALTH CONNECT / SDK ONBOARDING</div>
+<h2>5. COROS</h2>
+<div class="meta">HC-SDK-009 • Partner onboarding required • Provider-issued OAuth credentials</div>
+<p>COROS partner access is reviewed. Published eligibility includes a registered company, an established
+platform/user base, an authorized technical contact and security/privacy practices. A prelaunch company should
+disclose its actual status.</p>
+<p class="links"><b>Official links:</b> <a href="https://support.coros.com/hc/en-us/articles/53181766856724-Partner-API-Access">COROS Partner API Access</a>
+• <a href="https://support.coros.com/hc/en-us/articles/17085887816340-Submit-an-API-Application">Submit an API application</a></p>
+<ol>
+<li><b>Prepare the business application.</b> Have your legal company information, authorized technical contact, real
+website, privacy policy, target audience and integration purpose ready. Document actual product maturity, not estimated
+users presented as current users.</li>
+<li><b>Open the application.</b> Visit the official Submit an API Application article. Follow its link to the application
+form; complete all required fields for Koras Technologies LLC.</li>
+<li><b>Provide the details.</b> Describe the consuming application, public SDK distribution and the read-only
+activity/health use case truthfully. Specify the actual OAuth redirect URI(s), technical contact, security controls and
+requirements.</li>
+<li><b>Email the API team.</b> Follow the published instructions and send the requested company/contact/redirect details
+to the address given in the official article. Keep the submission confirmation and email correspondence privately.</li>
+<li><b>Wait for partner assessment.</b> COROS will determine whether the business qualifies and which use cases are
+approved. Ask about open-source adapter redistribution, AI use, permitted data and limits. Do not open duplicate
+applications or misstate eligibility.</li>
+<li><b>Receive credentials.</b> If approved, follow COROS's onboarding directions for the issued client ID and secret.
+Store the secret securely, record your registered callback, and confirm the supported protocol before code changes.</li>
+</ol>
+<p><b>Store privately:</b> Issued OAuth secret, any signing or verification material actually provided, and future user
+tokens. No general self-service key is promised.</p>
+<p><b>Evidence:</b> Application submission and partner approval, issued app ID, allowed scope/data categories, exact
+callback and vault reference.</p>
+<p><b>Stop condition:</b> If prelaunch eligibility is not met, document the response and stay blocked. COROS MCP or
+personal connections are not substitutes for partner authorization.</p>
+<div class="runfoot">Koras Technologies LLC • public edition 1.1 | 7</div>
+</section>
+
+<section class="page">
+<div class="runhead">KORAS HEALTH CONNECT / SDK ONBOARDING</div>
+<h2>6. Suunto</h2>
+<div class="meta">HC-SDK-011 • Partner onboarding required • OAuth + API subscription key</div>
+<p class="links"><b>Official links:</b> <a href="https://apizone.suunto.com/">Suunto API Zone</a>
+• <a href="https://apizone.suunto.com/how-to-start">How to start</a>
+• <a href="https://apizone.suunto.com/faq">API Zone FAQ</a></p>
+<ol>
+<li><b>Apply for partnership.</b> Open Suunto API Zone. Follow its partner application process, entering accurate company,
+app, website, technical contacts, data use and privacy information. Request development access first.</li>
+<li><b>Wait for invitation.</b> Complete any partner review/agreement requirements. Use the designated company email to
+accept the provider's invitation and sign in to the API Zone.</li>
+<li><b>Subscribe for development.</b> Once approved, select the Development API product and subscribe as directed. In your
+API Zone profile, locate Your subscriptions and the development subscription.</li>
+<li><b>Retrieve the subscription key.</b> The portal exposes primary/secondary subscription keys. Store the active key in
+the vault and use the secondary key only according to your planned rotation procedure. Never publish either key.</li>
+<li><b>Set OAuth details.</b> In the subscription/application OAuth settings, enter the application name, registered
+redirect URI and client secret as instructed. Record the assigned/generated client ID and safeguard the OAuth
+secret.</li>
+<li><b>Confirm two-part authentication.</b> Suunto requests require the subscription credential as well as a user's OAuth
+authorization. Confirm the exact headers, scopes and token lifecycle in the approved documentation; do not issue calls
+yet.</li>
+<li><b>Request production later.</b> When development evidence is accepted, request the production subscription/access
+under Suunto's process. Review distribution, data use and commercial/AI terms before enabling it.</li>
+</ol>
+<p><b>Store privately:</b> Primary/secondary API subscription keys, OAuth client secret and future user tokens; keep
+separate development and production vault entries.</p>
+<p><b>Evidence:</b> Partner acceptance, development subscription identifier, client ID, registered callback, approved data
+rights and secret references.</p>
+<p><b>Stop condition:</b> No production subscription or provider data transfer until partner terms and separate acceptance
+are confirmed.</p>
+<div class="runfoot">Koras Technologies LLC • public edition 1.1 | 8</div>
+</section>
+
+<section class="page">
+<div class="runhead">KORAS HEALTH CONNECT / SDK ONBOARDING</div>
+<h2>7. Apple HealthKit</h2>
+<div class="meta">HC-SDK-003 • Native bridge blocked • No cloud API key</div>
+<p>HealthKit is an iOS device framework, not a web API. You will need a Mac, Xcode and an authorized iPhone; an Apple
+signing identity and user consent replace an API key.</p>
+<p class="links"><b>Official links:</b> <a href="https://developer.apple.com/help/account/membership/program-enrollment">Apple Developer enrollment</a>
+• <a href="https://developer.apple.com/documentation/xcode/configuring-healthkit-access">Xcode HealthKit capability</a>
+• <a href="https://developer.apple.com/documentation/healthkit/setting-up-healthkit">HealthKit setup</a>
+• <a href="https://developer.apple.com/documentation/healthkit/authorizing-access-to-health-data">Authorization</a></p>
+<ol>
+<li><b>Prepare the Apple account.</b> Use an Apple Account with two-factor authentication. For organization distribution,
+enroll Koras Technologies LLC in the Apple Developer Program using the legal entity, D-U-N-S number and authorized
+representative. Apple lists US$99/year; confirm before paying. The Enterprise Program is not the normal App Store
+route.</li>
+<li><b>Set up Xcode.</b> Install current Xcode from the Mac App Store. Open Xcode Settings &gt; Accounts and add the Apple
+Account/team. Ensure the selected SDK and deployment target match the bridge.</li>
+<li><b>Register signing.</b> Open the native bridge/test app target. Under Signing &amp; Capabilities, choose your team and
+configure a unique bundle ID you control. Use automatic signing where appropriate.</li>
+<li><b>Enable HealthKit.</b> Add the HealthKit capability; configure the read-purpose description
+NSHealthShareUsageDescription in the app's Info settings. Add NSHealthUpdateUsageDescription only if writing is
+separately required and permitted.</li>
+<li><b>Test permissions.</b> Use a physical iPhone with Health records. Enable the device for development if required;
+check HealthKit availability and request only intended read data types. Test grant, partial grant, revocation and
+denied states after approval.</li>
+<li><b>Prepare distribution.</b> Review Apple's health data and App Store rules before releasing; keep data access on the
+app/device and transmit only explicitly authorized data to the consuming service.</li>
+</ol>
+<p><b>Store privately:</b> Signing private keys/certificates and provisioning material as needed; record team ID, bundle
+ID, toolchain and consent/data-type matrix. No API key to generate.</p>
+<p><b>Stop condition:</b> The native bridge remains blocked until it builds and runs on supported Apple hardware, with the
+permission/privacy evidence recorded.</p>
+<div class="runfoot">Koras Technologies LLC • public edition 1.1 | 9</div>
+</section>
+
+<section class="page">
+<div class="runhead">KORAS HEALTH CONNECT / SDK ONBOARDING</div>
+<h2>8. Android Health Connect</h2>
+<div class="meta">HC-SDK-004 • Native bridge blocked • No cloud API key</div>
+<p>Health Connect stores data on the Android device. Kotlin integration requires a supported device, Android toolchain,
+app signing and permission requests. Google Health API is a separate cloud integration.</p>
+<p class="links"><b>Official links:</b> <a href="https://developer.android.com/health-and-fitness/health-connect/get-started">Android Health Connect setup</a>
+• <a href="https://developer.android.com/health-and-fitness/health-connect/publish">Play health app declaration</a>
+• <a href="https://support.google.com/googleplay/android-developer/answer/6112435">Play Console registration</a>
+• <a href="https://support.google.com/googleplay/android-developer/answer/13628312">Organization requirements</a></p>
+<ol>
+<li><b>Install the toolchain.</b> Install Android Studio with the supported Android SDK, Kotlin, Gradle and emulator tools.
+Obtain a supported physical Android device for final permission and read tests.</li>
+<li><b>Prepare Health Connect.</b> On Android 14 or later, Health Connect is integrated into the OS; for compatible earlier
+devices use the official Health Connect app. Check the current version/support requirements.</li>
+<li><b>Prepare the app.</b> Open the Android bridge project, set your controlled package name and development signing
+configuration, and add the Health Connect Jetpack client dependency from the official setup guide.</li>
+<li><b>Declare permissions.</b> Add only the required per-type READ permissions to the manifest. Implement the required
+privacy policy/permission rationale route and runtime availability and permission checks. Do not request history,
+background reads or write access unless justified and approved.</li>
+<li><b>Test on device.</b> Use the Health Connect permission controller to grant selected read permissions, then verify
+approved data, denied/partial permissions and revocation. Do not ship private health records as fixtures.</li>
+<li><b>Set up Play Console for release.</b> Create an organization developer account with verified company details and
+D-U-N-S number; Google lists a US$25 one-time registration fee. In Play Console, complete App content &gt; Health apps
+form with the exact data categories and privacy policy. Align declaration and manifest before release.</li>
+</ol>
+<p><b>Store privately:</b> Signing keystore/private key and passwords; record app/package ID, signing certificate
+fingerprint, SDK versions, device/OS and granted data-type declarations.</p>
+<p><b>Stop condition:</b> No release or feature acceptance until the bridge compiles and passes actual device permissions,
+revocation and privacy tests.</p>
+<div class="runfoot">Koras Technologies LLC • public edition 1.1 | 10</div>
+</section>
+
+<section class="page">
+<div class="runhead">KORAS HEALTH CONNECT / SDK ONBOARDING</div>
+<h2>9. Samsung Health</h2>
+<div class="meta">HC-SDK-010 • Native bridge blocked • Partner registration for distribution</div>
+<p>Use Samsung Health Data SDK, not an assumed legacy Samsung Health API. There is no universal server API key. The
+official SDK uses app identity, signatures and device-level permissions.</p>
+<p class="links"><b>Official links:</b> <a href="https://developer.samsung.com/health/data/overview.html">Samsung developer site</a>
+• <a href="https://developer.samsung.com/health/data/process.html">Partner process</a>
+• <a href="https://developer.samsung.com/health/data/guide/developer-mode.html">Developer mode</a>
+• <a href="https://developer.samsung.com/health/data/guide/app-verification.html">App verification</a></p>
+<ol>
+<li><b>Set up accounts and devices.</b> Create/sign into the Samsung Account required by the official developer site and
+Samsung Health app. Use a supported physical Android device with current Samsung Health; the SDK is not supported on
+emulators.</li>
+<li><b>Install the development SDK.</b> Download the current Samsung Health Data SDK through Samsung's official developer
+site. Prepare Android Studio with the documented JDK and SDK support. Confirm SDK redistribution licence before
+including binaries in any public repository.</li>
+<li><b>Configure an app.</b> Use a controlled Android package name, appropriate signing and the SDK's data permission APIs.
+Select minimal read data types; configure the app verification identity.</li>
+<li><b>Enable read-only developer testing.</b> On the test device open Samsung Health &gt; menu &gt; Settings &gt; About
+Samsung Health. Tap the version area at least ten times; open Developer mode (Samsung Health Data SDK), read the notice,
+and allow Data Read. This is developer-only, not an end-user release procedure.</li>
+<li><b>Apply for partner registration.</b> Use Samsung's published partner process. Provide company/app information,
+package name, release signing certificate SHA-256 fingerprint and requested data types as instructed. Ask about
+distribution and approved use rights.</li>
+<li><b>Verify the release route.</b> Confirm app verification and permitted data types with Samsung. The write-access code
+is a separate partner-controlled mechanism; do not request it for a read-only integration.</li>
+</ol>
+<p><b>Store privately:</b> App signing keystore/private key and any provider-issued secret if applicable. Record package
+name, release fingerprint, requested/approved data types and partner reference.</p>
+<p><b>Stop condition:</b> Developer mode is not partner approval. Keep the native feature blocked until actual compilation,
+read-only tests, and production eligibility are documented.</p>
+<div class="runfoot">Koras Technologies LLC • public edition 1.1 | 11</div>
+</section>
+
+<section class="page">
+<div class="runhead">KORAS HEALTH CONNECT / SDK ONBOARDING</div>
+<h2>10. Strava — policy hold</h2>
+<div class="meta">HC-SDK-002 • HOLD • No KORAS SDK API credentials yet</div>
+<p>The June 1, 2026 Strava API Agreement and its API Policy impose strict limits on competitive functionality, disclosure
+of user data, and AI-related development and operation. These restrictions are material to any consuming application
+that stores, combines or discloses data, including to AI/MCP features.</p>
+<p class="links"><b>Official links:</b> <a href="https://www.strava.com/legal/api?hl=en">Strava API agreement</a>
+• <a href="https://www.strava.com/legal/api_policy">Strava API policy</a>
+• <a href="https://developers.strava.com/docs/getting-started/">Developer setup</a>
+• <a href="https://developers.strava.com/docs/authentication/">OAuth documentation</a></p>
+<h3>Do now — policy review only</h3>
+<ol>
+<li><b>Document the exact use case.</b> Describe the SDK's public distribution, the consuming application, user-visible data
+display, storage, disclosure, analytics and AI/MCP exclusions. Compare each against the current terms.</li>
+<li><b>Obtain a legitimate resolution.</b> Have the responsible owner/legal reviewer assess the case and request appropriate
+written provider clarification or permission where necessary. Approval must cover the actual use. A developer
+subscription alone does not clear this hold.</li>
+<li><b>Record the decision.</b> If a permitted, non-AI use case is explicitly supported and the hold is formally lifted,
+record allowed functions, scope, restrictions, approval and feature gate. If not, leave HC-SDK-002 disabled.</li>
+</ol>
+<h3>Conditional setup — only after the hold is lifted</h3>
+<ol>
+<li><b>Account.</b> Create/sign into a Strava account via strava.com/register. The current developer guide requires an
+active Strava subscription to create an app.</li>
+<li><b>Register.</b> Open strava.com/settings/api. Create the development application, complete the details and configure
+the correct authorization callback domain.</li>
+<li><b>Credentials.</b> Record the client ID and privately store the client secret and any tokens displayed. New apps begin
+with access limited to the developer's own account; follow the official upgrade/review route if later authorized.</li>
+</ol>
+<p><b>Do not bypass:</b> No personal-account token, aggregator, manual import or MCP connection to circumvent
+restrictions. No live provider call or AI processing while held.</p>
+<div class="runfoot">Koras Technologies LLC • public edition 1.1 | 12</div>
+</section>
+
+<section class="page">
+<div class="runhead">KORAS HEALTH CONNECT / SDK ONBOARDING</div>
+<h2>11. Oura — policy hold</h2>
+<div class="meta">HC-SDK-007 • HOLD • No KORAS SDK API credentials yet</div>
+<p>The June 8, 2026 Oura API and MCP Agreement governs both routes. It restricts competitive/replicating technology and
+imposes conditions on authorized data use and third-party AI processing. General account access does not clear this
+SDK's policy hold.</p>
+<p class="links"><b>Official links:</b> <a href="https://cloud.ouraring.com/legal/api-agreement">Oura API &amp; MCP Agreement</a>
+• <a href="https://developer.ouraring.com/">Latest developer portal</a>
+• <a href="https://support.ouraring.com/hc/en-us/articles/4415266939155-The-Oura-API">Oura member API guide</a>
+• <a href="https://cloud.ouraring.com/docs/">Oura API v2 docs</a></p>
+<h3>Do now — policy review only</h3>
+<ol>
+<li><b>Define the use.</b> Describe public SDK distribution, the consuming application, data categories, analytics, source
+attribution, retention, user consent and any proposed AI/MCP downstream use. Identify excluded functions.</li>
+<li><b>Resolve the hold.</b> Obtain owner/legal review and provider clarification or authorization for the actual use where
+needed; any authorized AI processing must meet Oura's contractual conditions. No implied permission from membership or
+MCP access.</li>
+<li><b>Record the decision.</b> Document the permitted capabilities and explicit exclusions. Keep HC-SDK-007 disabled
+unless the hold is legitimately lifted.</li>
+</ol>
+<h3>Conditional setup — only after the hold is lifted</h3>
+<ol>
+<li><b>Account.</b> Create/sign into an Oura account through the official mobile app. Gen3 and newer users generally need
+active membership for API access.</li>
+<li><b>Register.</b> Open the newest developer portal (not the legacy portal for new applications). Create an OAuth2 app
+using your verified website, application details, exact redirect, and approved scopes.</li>
+<li><b>Credentials and review.</b> Obtain the app/client ID and store the client secret privately. Follow the app review
+procedure before wider use; the documentation describes an initial ten-user limit for API applications. Confirm the
+current limit in the new portal.</li>
+</ol>
+<p><b>Do not bypass:</b> Do not use old personal access tokens, user accounts, exports or Oura's MCP to circumvent the
+hold. No provider call or SDK activation until cleared.</p>
+<div class="runfoot">Koras Technologies LLC • public edition 1.1 | 13</div>
+</section>
+
+<section class="page">
+<div class="runhead">KORAS HEALTH CONNECT / SDK ONBOARDING</div>
+<h2>Activation handoff and completion checklist</h2>
+<div class="meta">Owner record • one record per provider • no actual secret values</div>
+<p>Copy the following fields into your private provider onboarding register, once per integration. Leave unknown fields
+blank and mark incomplete; do not represent submitted applications as approved.</p>
+<table>
+<tr><th>Field</th><th>Record / example</th></tr>
+<tr><td>Feature / provider</td><td>HC-SDK-___ / __________________</td></tr>
+<tr><td>Environment / app ID</td><td>Development / __________________</td></tr>
+<tr><td>Account owner / status</td><td>Designated contact / applied, approved, blocked, held</td></tr>
+<tr><td>Registered callback or app ID</td><td>Actual approved URI, bundle ID, or Android package</td></tr>
+<tr><td>Scope / data type / API version</td><td>Exact approved values; read-only unless authorized</td></tr>
+<tr><td>Terms / rights / provider case</td><td>Version or effective date; approval evidence link</td></tr>
+<tr><td>Credential inventory</td><td>Secret type, vault reference, expiry or rotation date only</td></tr>
+<tr><td>Native evidence, if applicable</td><td>Device/OS, signing fingerprint, build/test reference</td></tr>
+<tr><td>Final evidence</td><td>Approval, code commit, tests and acceptance decision</td></tr>
+</table>
+<h3>Before returning to SDK implementation</h3>
+<p>☐ Provider use and distribution rights confirmed for this architecture; policy holds remain enforced.<br>
+☐ Credentials are in private storage; SDK package, Git, Postman shared exports and documentation contain placeholders
+only.<br>
+☐ API version and data schema mapped; approved scopes, consent, revocation and deletion behavior documented.<br>
+☐ Cloud providers: isolated authorized test account and callback; native providers: supported physical device and
+successful build.<br>
+☐ Implementation and negative tests pass; verify security and privacy, no unauthorized data/AI disclosure, and live test
+evidence only when permitted.<br>
+☐ Feature register updated with evidence and actual status; production authorization, formal acceptance, hosted CI and
+release remain separate.</p>
+<p class="note">Source and limitations: official public provider documentation checked December 24, 2026; signed-in portal
+screens, application approvals and credentials have not been verified. UI labels may change. The 95-feature register
+and implementation records in the repository establish the baseline; this guide does not modify the SDK, create
+accounts, or make provider requests. See provider-activation-checklist.md for the full gates.</p>
+<div class="runfoot">Koras Technologies LLC • public edition 1.1 | 14</div>
+</section>
+
+</body>
+</html>

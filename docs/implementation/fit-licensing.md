@@ -56,6 +56,12 @@ counsel. Redistribution rights are therefore **unresolved**.
 | `tzdata` (Windows only) | Apache-2.0 | Compatible |
 | `cryptography` (optional) | Apache-2.0 OR BSD-3-Clause | Compatible |
 
+## Decision record
+
+| Date | Decision | Status after decision |
+| --- | --- | --- |
+| 2026-12-24 | Owner decided to request written clarification from Garmin on public redistribution of an independent, Apache-2.0 FIT decoder (route for SDK-D11). | FIT stays excluded and BLOCKED_EXTERNAL_PERMISSION until a written answer is recorded here. |
+
 ## How to restore FIT support
 
 Once SDK-D11 is resolved in writing, and any required terms are accepted by the owner, cherry-pick the FIT
