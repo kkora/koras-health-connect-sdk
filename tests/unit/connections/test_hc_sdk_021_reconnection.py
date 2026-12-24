@@ -61,3 +61,27 @@ def test_cannot_change_another_users_connection():
         )
     with pytest.raises(ConcurrencyConflictError):
         e["manager"].register(e["ctx"])
+
+
+def test_stale_grant_rejection_drops_new_token():
+    e = cloud_env()
+    key = reauth(e)
+    with pytest.raises(AuthorizationError):
+        e["manager"].reconnect(
+            e["ctx"], new_consent_grant_id="g-cloud", new_consent_version=1, provider_account_id="acct-1", key=key
+        )
+    assert e["tokens"].get(key) is None and e["manager"].get(e["ctx"]).state.value == "reauth_required"
+
+
+def test_account_tombstone_survives_revocation():
+    e = cloud_env()
+    e["manager"].accounts.bind(e["ctx"], "acct-1")
+    e["manager"].revoke(e["ctx"])
+    assert e["manager"].get(e["ctx"]).account_ref is not None
+    assert e["manager"].accounts.resolve("tenant-a", "example_cloud", "acct-1") is None  # inbound disabled
+    grant_connection(e["sdk"], e["verifier"], version=2)
+    key = reauth(e)
+    with pytest.raises(AuthorizationError):
+        e["manager"].reconnect(
+            e["ctx"], new_consent_grant_id="g-cloud", new_consent_version=2, provider_account_id="acct-2", key=key
+        )

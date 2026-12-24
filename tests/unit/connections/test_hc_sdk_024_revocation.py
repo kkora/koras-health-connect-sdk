@@ -54,3 +54,19 @@ def test_consent_revocation_revokes_connections_for_that_source_only():
     e["sdk"].revocation.revoke("tenant-a", "subject-1", "g-cloud")
     assert e["manager"].get(e["ctx"]).state.value == "revoked"
     assert e["tokens"].get(ConnectionKey.from_context(e["ctx"])) is None
+
+
+def test_upstream_revocation_revokes_refresh_then_access_and_consent_revocation_unbinds():
+    from koras_health_connect.connections.manager import ConnectionManager
+
+    e = cloud_env()
+    e["sdk"].policies._policies["example_cloud"] = example_policy(upstream_deletion_allowed=True)
+    e["transport"].add("POST", f"{BASE}/revoke", json_response(200, {}))
+    e["manager"].revoke(e["ctx"], oauth=e["oauth"], upstream=True)
+    hints = [r.masked_form.get("token_type_hint") for r in e["transport"].requests]
+    assert hints == ["refresh_token", "access_token"]
+    f = cloud_env()
+    f["manager"].accounts.bind(f["ctx"], "acct-9")
+    f["sdk"].revocation.revoke("tenant-a", "subject-1", "g-cloud")
+    assert f["manager"].accounts.resolve("tenant-a", "example_cloud", "acct-9") is None
+    assert isinstance(f["manager"], ConnectionManager)

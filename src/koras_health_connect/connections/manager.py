@@ -27,7 +27,7 @@ from koras_health_connect.abstractions.contracts import (
     RequestContext,
 )
 from koras_health_connect.authentication.oauth import OAuthClient
-from koras_health_connect.authentication.tokens import ConnectionKey, TokenStore
+from koras_health_connect.authentication.tokens import ConnectionKey, TokenSet, TokenStore
 from koras_health_connect.core.client import HealthConnect
 from koras_health_connect.core.errors import (
     AuthorizationError,
@@ -101,11 +101,18 @@ class AccountMapping:
         with self._lock:
             return self._by_account.get((tenant_id, source_id, account_ref))
 
-    def unbind(self, ctx: RequestContext) -> None:
+    def unbind(self, ctx: RequestContext) -> str | None:
+        return self.unbind_connection(ctx.tenant_id, ctx.subject_id, ctx.source_id, ctx.connection_id or "")
+
+    def unbind_connection(self, tenant_id: str, subject_id: str, source_id: str, connection_id: str) -> str | None:
+        """Disable inbound resolution for a connection. Returns the keyed account reference so the caller can
+        keep it as a tombstone (a later reconnect must use the same provider account)."""
         with self._lock:
-            b = self._by_connection.pop((ctx.tenant_id, ctx.subject_id, ctx.source_id, ctx.connection_id or ""), None)
-            if b is not None:
-                self._by_account.pop((b.tenant_id, b.source_id, b.account_ref), None)
+            b = self._by_connection.pop((tenant_id, subject_id, source_id, connection_id), None)
+            if b is None:
+                return None
+            self._by_account.pop((b.tenant_id, b.source_id, b.account_ref), None)
+            return b.account_ref
 
 
 # --- HC-SDK-019/020 Connections and health -----------------------------------------------------------
@@ -131,6 +138,7 @@ class Connection(ContractModel):
     updated_at: datetime
     last_error_code: str | None = None
     upstream_revocation: str = "not_requested"
+    account_ref: str | None = None  # keyed-hash tombstone kept after revocation
 
 
 class ConnectionHealth(ContractModel):
@@ -314,6 +322,8 @@ class ConnectionManager:
             except HealthConnectError as err:
                 self._set(ctx, last_error_code=err.code)
                 raise
+            if self.get(ctx).state is ConnectionState.REVOKED:
+                raise ReauthorizationRequiredError()
             rotated = self._tokens.rotate(
                 key, current.version, outcome.value, ctx=ctx, expected_generation=current.generation
             )
@@ -323,38 +333,47 @@ class ConnectionManager:
     # -- revocation (HC-SDK-024) ----------------------------------------------------------------------
     def revoke(self, ctx: RequestContext, *, oauth: OAuthClient | None = None, upstream: bool = False) -> Connection:
         """Disable local access immediately; optionally ask the provider to revoke (policy permitting).
-        A failed upstream revocation is recorded and never reported as successful."""
-        conn = self.get(ctx)
-        key = ConnectionKey.from_context(ctx)
-        tokens = self._tokens.get(key)
-        self._tokens.delete(key, ctx=ctx)
-        self.accounts.unbind(ctx)
-        upstream_status = "not_requested"
-        if upstream:
-            decision = self._sdk.engine.decide(
-                ctx.for_purpose(ctx.purpose, ctx.destination),
-                Operation.CONNECT,
-                {DataCategory.CONNECTION},
-                upstream=True,
-                live_access=True,
+        A failed upstream revocation is recorded and never reported as successful. Serialized with refresh."""
+        with self._conn_lock(ctx):
+            conn = self.get(ctx)
+            key = ConnectionKey.from_context(ctx)
+            tokens = self._tokens.get(key)
+            self._tokens.delete(key, ctx=ctx)
+            account_ref = self.accounts.unbind(ctx) or conn.account_ref
+            upstream_status = "not_requested"
+            if upstream:
+                decision = self._sdk.engine.decide(
+                    ctx, Operation.CONNECT, {DataCategory.CONNECTION}, upstream=True, live_access=True
+                )
+                if not decision.allowed or oauth is None or oauth.config.revoke_url is None or tokens is None:
+                    upstream_status = "denied"
+                else:
+                    upstream_status = self._revoke_upstream(oauth, tokens)
+            conn = self._set(
+                ctx, state=ConnectionState.REVOKED, upstream_revocation=upstream_status, account_ref=account_ref
             )
-            if not decision.allowed or oauth is None or oauth.config.revoke_url is None or tokens is None:
-                upstream_status = "denied"
-            else:
-                try:
-                    resp = oauth._transport.request(
-                        "POST",
-                        oauth.config.revoke_url,
-                        form={"token": tokens.access_token.get_secret_value(), "client_id": oauth.config.client_id},
-                    )
-                    upstream_status = "revoked" if resp.status in (200, 204) else "failed"
-                except HealthConnectError:
-                    upstream_status = "failed"
-                except Exception:  # noqa: BLE001
-                    upstream_status = "failed"
-        conn = self._set(ctx, state=ConnectionState.REVOKED, upstream_revocation=upstream_status)
         self._sdk.audit.record(ctx, AuditAction.CONNECTION_CHANGED, OperationOutcome.SUCCESS)
         return conn
+
+    @staticmethod
+    def _revoke_upstream(oauth: OAuthClient, tokens: TokenSet) -> str:
+        """Revoke the refresh token (if any) then the access token; 'revoked' only if every request succeeds."""
+        assert oauth.config.revoke_url is not None
+        targets = []
+        if tokens.refresh_token is not None:
+            targets.append((tokens.refresh_token.get_secret_value(), "refresh_token"))
+        targets.append((tokens.access_token.get_secret_value(), "access_token"))
+        for value, hint in targets:
+            form = {"token": value, "token_type_hint": hint, "client_id": oauth.config.client_id}
+            if oauth.config.client_secret is not None:
+                form["client_secret"] = oauth.config.client_secret.get_secret_value()
+            try:
+                resp = oauth._transport.request("POST", oauth.config.revoke_url, form=form)
+            except Exception:  # noqa: BLE001 - any failure means "not revoked"
+                return "failed"
+            if resp.status not in (200, 204):
+                return "failed"
+        return "revoked"
 
     def _on_consent_revoked(self, tenant_id: str, subject_id: str, source_id: str) -> None:
         with self._lock:
@@ -367,11 +386,18 @@ class ConnectionManager:
             key = ConnectionKey(
                 tenant_id=c.tenant_id, subject_id=c.subject_id, source_id=c.source_id, connection_id=c.connection_id
             )
-            self._tokens.delete(key)
             with self._lock:
-                self._connections[(c.tenant_id, c.subject_id, c.connection_id)] = c.validated_copy(
-                    state=ConnectionState.REVOKED, updated_at=self._sdk.clock.now()
-                )
+                lock = self._locks.setdefault((c.tenant_id, c.subject_id, c.connection_id), threading.Lock())
+            with lock:  # serialized with refresh so a refresh cannot flip the state back
+                self._tokens.delete(key)
+                ref = self.accounts.unbind_connection(c.tenant_id, c.subject_id, c.source_id, c.connection_id)
+                with self._lock:
+                    current = self._connections[(c.tenant_id, c.subject_id, c.connection_id)]
+                    self._connections[(c.tenant_id, c.subject_id, c.connection_id)] = current.validated_copy(
+                        state=ConnectionState.REVOKED,
+                        updated_at=self._sdk.clock.now(),
+                        account_ref=ref or current.account_ref,
+                    )
 
     # -- reconnection (HC-SDK-021) --------------------------------------------------------------------
     def reconnect(
@@ -385,33 +411,40 @@ class ConnectionManager:
     ) -> Connection:
         """Complete a reconnect after a fresh OAuth flow (``key`` from ``OAuthClient.complete``).
 
-        The new consent version must be newer than the one the connection last used, the provider account
-        must be the same one, and the new token replaces the old state atomically. On any failure the
-        connection stays denied.
+        The new consent version must be newer than the one last used and the provider account must be the same
+        one (compared with the keyed tombstone kept at revocation). Any rejection drops the freshly obtained token
+        and leaves the connection denied.
         """
         conn = self.get(ctx)
         if key != ConnectionKey.from_context(ctx):
             raise AuthorizationError("Token does not belong to this connection.")
-        if conn.consent_version is not None and new_consent_version <= conn.consent_version:
-            raise AuthorizationError(
-                "Reconnection requires a newer consent version.", details={"reason": "stale_grant"}
+        with self._conn_lock(ctx):
+            try:
+                if conn.consent_version is not None and new_consent_version <= conn.consent_version:
+                    raise AuthorizationError(
+                        "Reconnection requires a newer consent version.", details={"reason": "stale_grant"}
+                    )
+                ref = self.accounts.account_ref(ctx.source_id, provider_account_id)
+                if conn.account_ref is not None and ref != conn.account_ref:
+                    raise AuthorizationError(
+                        "Connection is bound to a different provider account.", details={"reason": "account_mismatch"}
+                    )
+                binding = self.accounts.bind(ctx, provider_account_id)
+                if self._tokens.get(key) is None:
+                    raise ReauthorizationRequiredError()
+            except HealthConnectError:
+                self._tokens.delete(key)  # never keep a token obtained for a rejected reconnect
+                self._set(ctx, state=ConnectionState.REAUTH_REQUIRED, last_error_code="HC-AUTH-003")
+                raise
+            return self._set(
+                ctx,
+                state=ConnectionState.CONNECTED,
+                consent_grant_id=new_consent_grant_id,
+                consent_version=new_consent_version,
+                last_error_code=None,
+                upstream_revocation="not_requested",
+                account_ref=binding.account_ref,
             )
-        try:
-            self.accounts.bind(ctx, provider_account_id)
-        except HealthConnectError:
-            self._tokens.delete(key)  # never keep a token for the wrong account
-            self._set(ctx, state=ConnectionState.REAUTH_REQUIRED, last_error_code="HC-AUTH-003")
-            raise
-        if self._tokens.get(key) is None:
-            raise ReauthorizationRequiredError()
-        return self._set(
-            ctx,
-            state=ConnectionState.CONNECTED,
-            consent_grant_id=new_consent_grant_id,
-            consent_version=new_consent_version,
-            last_error_code=None,
-            upstream_revocation="not_requested",
-        )
 
 
 # --- HC-SDK-023 Capability discovery ----------------------------------------------------------------
