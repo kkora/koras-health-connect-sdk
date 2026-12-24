@@ -92,3 +92,17 @@ def test_required_categories_reflect_contained_data():
     }
     hr_activity = ActivityRecord(**envelope("a2", avg_heart_rate=measure(120, "bpm")))
     assert DataCategory.HEART_RATE in hr_activity.required_categories
+
+
+def test_invalid_values_still_require_category_consent():
+    from koras_health_connect.abstractions.contracts import DataCategory
+    from koras_health_connect.models.values import MeasuredValue
+
+    a = ActivityRecord(**envelope("a3", max_heart_rate=MeasuredValue.invalid(185, "bpm")))
+    assert DataCategory.HEART_RATE in a.required_categories
+    w = WorkoutRecord(
+        **envelope("w3"),
+        activity_id=a.record_id,
+        laps=(Lap(index=0, interval=interval(), energy=MeasuredValue.invalid(10, "kcal")),),
+    )
+    assert DataCategory.ENERGY in w.required_categories

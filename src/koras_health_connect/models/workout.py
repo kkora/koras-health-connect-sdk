@@ -137,10 +137,10 @@ class WorkoutRecord(CanonicalRecord):
         if self.route:
             cats.add(DataCategory.LOCATION)
         if any(s.heart_rate is not None for s in self.samples) or any(
-            lap.avg_heart_rate.is_present or lap.max_heart_rate.is_present for lap in self.laps
+            lap.avg_heart_rate.carries_data or lap.max_heart_rate.carries_data for lap in self.laps
         ):
             cats.add(DataCategory.HEART_RATE)
-        if any(lap.energy.is_present for lap in self.laps):
+        if any(lap.energy.carries_data for lap in self.laps):
             cats.add(DataCategory.ENERGY)
         return frozenset(cats)
 

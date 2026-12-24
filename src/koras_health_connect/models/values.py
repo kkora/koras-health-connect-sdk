@@ -60,6 +60,11 @@ class MeasuredValue(ContractModel):
     def is_present(self) -> bool:
         return self.status is ValueStatus.PRESENT
 
+    @property
+    def carries_data(self) -> bool:
+        """True if any value (canonical or original, valid or not) is carried. Used for consent scoping."""
+        return self.value is not None or self.original_value is not None
+
 
 def measure(value: float | None, unit: str) -> MeasuredValue:
     """Build a canonical ``MeasuredValue`` from a source value and unit (None → MISSING)."""

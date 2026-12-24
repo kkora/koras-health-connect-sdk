@@ -77,9 +77,9 @@ class ActivityRecord(CanonicalRecord):
     @property
     def required_categories(self) -> frozenset[DataCategory]:
         cats = set(super().required_categories)
-        if self.avg_heart_rate.is_present or self.max_heart_rate.is_present:
+        if self.avg_heart_rate.carries_data or self.max_heart_rate.carries_data:
             cats.add(DataCategory.HEART_RATE)
-        if self.active_energy.is_present or self.total_energy.is_present:
+        if self.active_energy.carries_data or self.total_energy.carries_data:
             cats.add(DataCategory.ENERGY)
         return frozenset(cats)
 
