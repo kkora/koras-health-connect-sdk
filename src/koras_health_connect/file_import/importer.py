@@ -52,7 +52,15 @@ def import_file(
         from koras_health_connect.file_import.fit.mapper import parse_fit
 
         records = parse_fit(ic, blob)
-    # GPX, TCX, CSV and JSON parsers are added by HC-SDK-013..015.
+    elif fmt is ImportFormat.GPX:
+        from koras_health_connect.file_import.gpx.parser import parse_gpx
+
+        records = parse_gpx(ic, blob)
+    elif fmt is ImportFormat.TCX:
+        from koras_health_connect.file_import.tcx.parser import parse_tcx
+
+        records = parse_tcx(ic, blob)
+    # CSV and JSON parsers are added by HC-SDK-015.
     else:  # pragma: no cover - exhaustive
         raise UnsupportedFormatError()
     accepted: list[CanonicalRecord] = []
