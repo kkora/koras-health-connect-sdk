@@ -106,9 +106,9 @@ def parse_json(ic: ImportContext, data: bytes) -> list[CanonicalRecord]:
                 {
                     **body,
                     # Identity comes from the stable source record ID, so re-exported files deduplicate.
-                    "record_id": scoped_record_id(ic.ctx.scope, ic.ctx.source_id, sid),
+                    "record_id": scoped_record_id(ic.ctx.scope, ic.ctx.source_id, f"{cls.RECORD_TYPE}:{sid}"),
                     "scope": ic.ctx.scope,
-                    "provenance": ic.provenance(locator, STEP, source_record_id=sid),
+                    "provenance": ic.provenance(locator, STEP, source_record_id=f"{cls.RECORD_TYPE}:{sid}"),
                 }
             )
         except ValidationError:

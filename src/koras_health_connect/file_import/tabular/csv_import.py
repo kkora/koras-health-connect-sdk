@@ -135,7 +135,11 @@ def parse_csv(ic: ImportContext, data: bytes, mapping: object) -> list[Canonical
     if not isinstance(mapping, ColumnMapping):
         raise ContractValidationError("CSV import requires an explicit ColumnMapping.", details={"check": "mapping"})
     text = _decode(data)
-    csv.field_size_limit(ic.limits.max_line_bytes)
+    # Bound every physical line before the csv module materializes it (no process-global csv settings).
+    max_delims = ic.limits.max_csv_columns * 4
+    for line_no, line in enumerate(text.splitlines(), start=1):
+        if len(line) > ic.limits.max_line_bytes or line.count(mapping.delimiter) > max_delims:
+            raise LimitExceededError(details={"limit": "max_line_bytes_or_columns", "line": line_no})
     reader = csv.reader(io.StringIO(text, newline=""), delimiter=mapping.delimiter, strict=True)
     try:
         header = next(reader)
@@ -232,7 +236,12 @@ def _row(ic: ImportContext, m: ColumnMapping, index: dict[str, int], row: list[s
         raise _RowError("MISSING_ID", m.id_column)
     locator = f"row:{row_no}"
     # With an ID column, identity is the stable source ID; otherwise file fingerprint + row.
-    sid = source_id_cell[:128] if source_id_cell else ic.source_record_id(locator)
+    # Record type is part of the identity so a body row and a wellness row with the same ID never collide.
+    sid = (
+        f"{m.record_type}:{source_id_cell[:100]}"
+        if source_id_cell
+        else ic.source_record_id(f"{m.record_type}/{locator}")
+    )
     rid = scoped_record_id(ic.ctx.scope, ic.ctx.source_id, sid)
     common = {
         "record_id": rid,

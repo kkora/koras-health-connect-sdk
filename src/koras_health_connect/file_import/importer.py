@@ -20,10 +20,10 @@ from koras_health_connect.file_import.base import (
     read_input,
     sniff_format,
 )
-from koras_health_connect.models import CanonicalRecord
+from koras_health_connect.models import ActivityRecord, CanonicalRecord
 from koras_health_connect.models.base import QualityStatus
 from koras_health_connect.models.values import Instant
-from koras_health_connect.normalization.quality import apply_quality
+from koras_health_connect.normalization.quality import apply_quality, sanitize_samples
 
 #: Source IDs per format (each has its own SDK-shipped APPROVED_OFFLINE policy).
 SOURCE_FOR_FORMAT = {fmt: f"file.{fmt.value}" for fmt in ImportFormat}
@@ -48,37 +48,58 @@ def import_file(
         )
     ic = ImportContext(ctx, blob, fmt, limits, ingested_at)
     records: list[CanonicalRecord]
-    if fmt is ImportFormat.FIT:
-        from koras_health_connect.file_import.fit.mapper import parse_fit
+    try:
+        if fmt is ImportFormat.FIT:
+            from koras_health_connect.file_import.fit.mapper import parse_fit
 
-        records = parse_fit(ic, blob)
-    elif fmt is ImportFormat.GPX:
-        from koras_health_connect.file_import.gpx.parser import parse_gpx
+            records = parse_fit(ic, blob)
+        elif fmt is ImportFormat.GPX:
+            from koras_health_connect.file_import.gpx.parser import parse_gpx
 
-        records = parse_gpx(ic, blob)
-    elif fmt is ImportFormat.TCX:
-        from koras_health_connect.file_import.tcx.parser import parse_tcx
+            records = parse_gpx(ic, blob)
+        elif fmt is ImportFormat.TCX:
+            from koras_health_connect.file_import.tcx.parser import parse_tcx
 
-        records = parse_tcx(ic, blob)
-    elif fmt is ImportFormat.CSV:
-        from koras_health_connect.file_import.tabular.csv_import import parse_csv
+            records = parse_tcx(ic, blob)
+        elif fmt is ImportFormat.CSV:
+            from koras_health_connect.file_import.tabular.csv_import import parse_csv
 
-        records = parse_csv(ic, blob, mapping)
-    elif fmt is ImportFormat.JSON:
-        from koras_health_connect.file_import.tabular.json_import import parse_json
+            records = parse_csv(ic, blob, mapping)
+        elif fmt is ImportFormat.JSON:
+            from koras_health_connect.file_import.tabular.json_import import parse_json
 
-        records = parse_json(ic, blob)
-    else:  # pragma: no cover - exhaustive
-        raise UnsupportedFormatError()
+            records = parse_json(ic, blob)
+        else:  # pragma: no cover - exhaustive
+            raise UnsupportedFormatError()
+    except HealthConnectError:
+        raise
+    except (ValueError, ArithmeticError, OSError) as exc:
+        # Safety net: malformed content must surface as a typed, value-free error (pydantic errors embed values).
+        raise ContractValidationError("File content could not be interpreted.", details={"check": "content"}) from exc
     accepted: list[CanonicalRecord] = []
     rejected = 0
-    for record in records:
-        checked = apply_quality(record)
+    for index, raw in enumerate(records):
+        cleaned, removed = sanitize_samples(raw)
+        if removed:
+            ic.issues.add("SAMPLE_VALUES_REMOVED", f"record:{index}", IssueSeverity.WARNING)
+        checked = apply_quality(cleaned)
         if checked.quality.status is QualityStatus.INVALID:
             rejected += 1
-            ic.issues.add("RECORD_FAILED_QUALITY", checked.provenance.record_locator or "", IssueSeverity.ERROR)
+            # Location is positional only: never echo source record identifiers.
+            ic.issues.add("RECORD_FAILED_QUALITY", f"record:{index}", IssueSeverity.ERROR)
             continue
         accepted.append(checked)
+    # An activity must not reference a workout that was rejected.
+    kept_ids = {r.record_id for r in accepted}
+    accepted = [
+        r.validated_copy(workout_id=None)
+        if isinstance(r, ActivityRecord)
+        and r.workout_id
+        and r.workout_id not in kept_ids
+        and any(x.record_id == r.workout_id for x in records)
+        else r
+        for r in accepted
+    ]
     return ImportResult(
         format=fmt,
         file_fingerprint=ic.fingerprint,

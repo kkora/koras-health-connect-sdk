@@ -7,30 +7,42 @@ local name so GPX 1.0/1.1 and TCX v2 variants parse identically.
 
 from __future__ import annotations
 
+import io
 import math
 from collections.abc import Iterator
 from typing import cast
 from xml.etree.ElementTree import Element
 
 from defusedxml import DefusedXmlException
-from defusedxml.ElementTree import ParseError, fromstring
+from defusedxml.ElementTree import ParseError, iterparse
 
 from koras_health_connect.core.errors import ContractValidationError, LimitExceededError
 from koras_health_connect.file_import.base import ImportContext
 
 
 def parse_xml(ic: ImportContext, data: bytes) -> Element:
+    """Parse with DTD/entities/external references forbidden, counting elements *while* parsing so an
+    element flood fails before the whole tree is materialized."""
+    count = 0
     try:
-        root = fromstring(data, forbid_dtd=True, forbid_entities=True, forbid_external=True)
+        events = iterparse(
+            io.BytesIO(data), events=("start",), forbid_dtd=True, forbid_entities=True, forbid_external=True
+        )
+        for _event, _elem in events:
+            count += 1
+            if count > ic.limits.max_xml_elements:
+                raise LimitExceededError(details={"limit": "max_xml_elements"})
+            if count % 10_000 == 0:
+                ic.deadline.check()
+        root = events.root
     except DefusedXmlException as exc:
         raise ContractValidationError(
             "XML uses forbidden constructs (DTD/entities/external references).", details={"check": "xml_security"}
         ) from exc
     except ParseError as exc:
         raise ContractValidationError("Malformed XML.", details={"check": "xml_syntax"}) from exc
-    for count, _ in enumerate(root.iter(), start=1):
-        if count > ic.limits.max_xml_elements:
-            raise LimitExceededError(details={"limit": "max_xml_elements"})
+    if root is None:
+        raise ContractValidationError("Empty XML document.", details={"check": "xml_syntax"})
     ic.deadline.check()
     return cast(Element, root)
 
