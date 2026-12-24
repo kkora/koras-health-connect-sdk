@@ -19,7 +19,7 @@ from koras_health_connect.core.client import HealthConnect
 from koras_health_connect.core.errors import ConfigurationError, PolicyDeniedError
 from koras_health_connect.core.registry import RegistryEntry
 from koras_health_connect.core.versioning import is_contract_compatible
-from koras_health_connect.privacy.source_policy import HELD_SOURCES, SourcePolicy
+from koras_health_connect.privacy.source_policy import SourcePolicy, is_held
 from koras_health_connect.testing.contract import _NetworkAttempt, _no_network, run_contract_suite
 
 
@@ -36,7 +36,7 @@ def register_extension(
             if not isinstance(adapter, ProviderAdapter):
                 raise ConfigurationError("Extension factory must return a ProviderAdapter.", code="HC-CFG-002")
             desc = adapter.descriptor
-            if desc.source_id in HELD_SOURCES:
+            if is_held(desc.source_id):
                 raise PolicyDeniedError(code="HC-POL-002", details={"source": desc.source_id})
             if not is_contract_compatible(desc.contract_version):
                 raise ConfigurationError(

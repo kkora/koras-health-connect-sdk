@@ -10,6 +10,7 @@ registered, replaced or widened.
 
 from __future__ import annotations
 
+import re
 import threading
 from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
@@ -36,6 +37,12 @@ REPLACEABLE_STATUSES = frozenset({SourceStatus.DISABLED, SourceStatus.CANDIDATE,
 
 #: Sources on policy hold (HC-SDK-002 Strava, HC-SDK-007 Oura). Enforced in code.
 HELD_SOURCES: frozenset[str] = frozenset({"strava", "oura"})
+
+
+def is_held(source_id: str) -> bool:
+    """True for a held source or any ID in its family (``strava.api``, ``oura_v2``, ``strava-x``)."""
+    return re.split(r"[._-]", source_id.lower(), maxsplit=1)[0] in HELD_SOURCES
+
 
 _Namespace = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,31}\.[a-z][a-z0-9_.]{1,63}$")]
 
@@ -65,7 +72,7 @@ class SourcePolicy(ContractModel):
     def _consistent(self) -> Self:
         if self.status is SourceStatus.APPROVED and not self.approval_evidence_ref:
             raise ValueError("approved policies require an approval_evidence_ref")
-        if self.source_id in HELD_SOURCES and self.status is not SourceStatus.POLICY_HOLD:
+        if is_held(self.source_id) and self.status is not SourceStatus.POLICY_HOLD:
             raise ValueError("held sources must remain on policy hold")
         if not self.ai_disclosure_categories <= self.allowed_categories:
             raise ValueError("AI disclosure categories must be a subset of allowed categories")
@@ -255,7 +262,7 @@ class PolicyRegistry:
     def register(self, policy: SourcePolicy) -> SourcePolicy:
         """Register a policy for a new source, or activate a replaceable one with evidence."""
         with self._lock:
-            if policy.source_id in HELD_SOURCES:
+            if is_held(policy.source_id):
                 raise PolicyDeniedError(code="HC-POL-002", details={"source": policy.source_id})
             current = self._policies.get(policy.source_id)
             if current is not None:

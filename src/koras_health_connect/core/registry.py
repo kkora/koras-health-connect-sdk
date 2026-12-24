@@ -17,7 +17,7 @@ from koras_health_connect.abstractions.contracts import ContractModel
 from koras_health_connect.core.config import SDKConfig
 from koras_health_connect.core.errors import ConfigurationError, NotFoundError, PolicyDeniedError
 from koras_health_connect.core.versioning import is_contract_compatible
-from koras_health_connect.privacy.source_policy import HELD_SOURCES, PolicyRegistry, SourceStatus
+from koras_health_connect.privacy.source_policy import PolicyRegistry, SourceStatus, is_held
 
 
 class AdapterState(StrEnum):
@@ -42,6 +42,14 @@ class ProviderRegistry:
     def register(self, adapter: ProviderAdapter) -> RegistryEntry:
         if not isinstance(adapter, ProviderAdapter):
             raise ConfigurationError("Adapters must subclass ProviderAdapter.", code="HC-CFG-002")
+        for guarded in ("read_page", "_validate_page", "bind_authority"):
+            if getattr(type(adapter), guarded) is not getattr(ProviderAdapter, guarded):
+                # The authorization and output checks must not be replaced by an adapter.
+                raise ConfigurationError(
+                    "Adapters must not override SDK enforcement methods.",
+                    code="HC-CFG-002",
+                    details={"method": guarded},
+                )
         try:
             desc = adapter.descriptor
             if not isinstance(desc, AdapterDescriptor):
@@ -54,7 +62,7 @@ class ProviderRegistry:
                 code="HC-CFG-002",
                 details={"contract_version": desc.contract_version},
             )
-        if desc.source_id in HELD_SOURCES:
+        if is_held(desc.source_id):
             raise PolicyDeniedError(code="HC-POL-002", details={"source": desc.source_id})
         state, reason = self._evaluate(desc)
         entry = RegistryEntry(descriptor=desc, state=state, reason=reason)

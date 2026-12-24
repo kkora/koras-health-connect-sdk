@@ -14,7 +14,7 @@ from pydantic import Field, ValidationError, model_validator
 
 from koras_health_connect.abstractions.contracts import ContractModel, SourceId
 from koras_health_connect.core.errors import ConfigurationError, safe_error_location
-from koras_health_connect.privacy.source_policy import HELD_SOURCES
+from koras_health_connect.privacy.source_policy import is_held
 
 
 class SdkMode(StrEnum):
@@ -58,8 +58,7 @@ class SDKConfig(ContractModel):
 
     @model_validator(mode="after")
     def _safe(self) -> SDKConfig:
-        held = self.enabled_live_providers & HELD_SOURCES
-        if held:
+        if any(is_held(s) for s in self.enabled_live_providers):
             raise ValueError("held sources cannot be enabled")
         if self.enabled_live_providers and not self.allow_network:
             raise ValueError("live providers require allow_network")
