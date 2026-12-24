@@ -113,6 +113,8 @@ class ConsentStore(Protocol):
 
     def grants_for(self, tenant_id: str, subject_id: str, source_id: str) -> Sequence[ConsentGrant]: ...
 
+    def get(self, tenant_id: str, subject_id: str, grant_id: str) -> ConsentGrant | None: ...
+
     def put(self, grant: ConsentGrant) -> None: ...
 
     def revoke(self, tenant_id: str, subject_id: str, grant_id: str, at: datetime) -> ConsentGrant | None: ...
@@ -128,6 +130,10 @@ class InMemoryConsentStore:
     def grants_for(self, tenant_id: str, subject_id: str, source_id: str) -> Sequence[ConsentGrant]:
         with self._lock:
             return [g for g in self._grants.get((tenant_id, subject_id), {}).values() if g.source_id == source_id]
+
+    def get(self, tenant_id: str, subject_id: str, grant_id: str) -> ConsentGrant | None:
+        with self._lock:
+            return self._grants.get((tenant_id, subject_id), {}).get(grant_id)
 
     def all_for(self, tenant_id: str, subject_id: str) -> Sequence[ConsentGrant]:
         with self._lock:

@@ -103,11 +103,7 @@ class RevocationCoordinator:
 
     def revoke(self, tenant_id: str, subject_id: str, grant_id: str) -> RevocationResult:
         now = self._clock.now()
-        grant = None
-        for g in self._grants(tenant_id, subject_id):
-            if g.grant_id == grant_id:
-                grant = g
-                break
+        grant = self._store.get(tenant_id, subject_id, grant_id)
         if grant is None:
             raise NotFoundError()
         already = grant.revoked_at is not None
@@ -157,12 +153,6 @@ class RevocationCoordinator:
             cancelled_operations=len(tokens),
             cleanup_tasks=tuple(tasks),
         )
-
-    def _grants(self, tenant_id: str, subject_id: str):  # type: ignore[no-untyped-def]
-        all_for = getattr(self._store, "all_for", None)
-        if callable(all_for):
-            return all_for(tenant_id, subject_id)
-        raise NotFoundError("Consent store cannot enumerate grants for revocation.")
 
     def complete_cleanup(self, task_id: str, *, evidence_ref: str) -> CleanupTask:
         if not evidence_ref:
