@@ -122,6 +122,19 @@
       "default": null,
       "title": "Last Batch Id"
     },
+    "pending_watermark": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pending Watermark"
+    },
     "records_committed": {
       "default": 0,
       "minimum": 0,

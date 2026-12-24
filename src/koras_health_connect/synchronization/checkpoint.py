@@ -83,7 +83,11 @@ class Checkpoint(ContractModel):
     committed_at: datetime
     records_committed: int = Field(default=0, ge=0)
     last_batch_id: str | None = None
+    #: Latest record start committed by *completed* windows; incremental runs start from it minus a lookback.
     high_watermark: datetime | None = None
+    #: Progress of an unfinished run. Promoted to ``high_watermark`` only when the window completes, so an
+    #: interrupted newest-first run can never move the resume point past records it has not read.
+    pending_watermark: datetime | None = None
 
 
 class CheckpointStore(Protocol):

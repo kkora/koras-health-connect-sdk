@@ -14,7 +14,7 @@ import functools
 import threading
 import uuid
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
 
@@ -96,8 +96,9 @@ class SyncResult(ContractModel):
 
 class ResetPlan(ContractModel):
     required: bool
-    resume_from: datetime | None
+    resume_from: datetime | None  # where the next incremental run starts (watermark minus lookback); None = full
     records_committed: int
+    discards_pending_progress: bool = False  # the interrupted run's progress is re-read, never trusted
 
 
 class _Combined(CancellationToken):
@@ -146,8 +147,15 @@ class SyncEngine:
         conflicts: ConflictRegistry | None = None,
         retry: RetryPolicy | None = None,
         max_pages: int = 10_000,
+        incremental_lookback: timedelta = timedelta(days=3),
     ) -> None:
+        if incremental_lookback < timedelta(0):
+            raise ValueError("incremental_lookback must not be negative")
         self.sdk = sdk
+        #: Incremental runs re-read this far below the committed watermark so late-arriving records (synced to
+        #: the provider after newer ones) are still fetched; replays are deduplicated. Records arriving later
+        #: than this need a backfill or full run (known limitation L-09).
+        self.incremental_lookback = incremental_lookback
         self.sink = sink
         self.checkpoints = checkpoints
         self.dedup = dedup or DedupIndex()
@@ -217,8 +225,8 @@ class SyncEngine:
         if resume and cp is not None and cp.status is CheckpointStatus.ACTIVE and cp.cursor is not None:
             q = query.model_copy(update={"cursor": cp.cursor})
         elif mode is SyncMode.INCREMENTAL and cp is not None and cp.high_watermark is not None and query.start is None:
-            # Incremental: read from the last committed watermark (inclusive; replay is deduplicated).
-            q = query.model_copy(update={"start": cp.high_watermark})
+            # Incremental: from the committed watermark minus the lookback (inclusive; replay is deduplicated).
+            q = query.model_copy(update={"start": self._incremental_start(cp)})
         base_query = q
         try:
             while stats["pages"] < self.max_pages:
@@ -489,31 +497,48 @@ class SyncEngine:
             committed_at=self.sdk.clock.now(),
             records_committed=cp.records_committed if cp else 0,
             high_watermark=cp.high_watermark if cp else None,
+            pending_watermark=cp.pending_watermark if cp else None,
         )
         self.checkpoints.compare_and_set(key, cp.version if cp else None, new)
 
+    def _incremental_start(self, cp: Checkpoint | None) -> datetime | None:
+        if cp is None or cp.high_watermark is None:
+            return None
+        return cp.high_watermark - self.incremental_lookback
+
     def reset_plan(self, ctx: RequestContext, query: ReadQuery, *, checkpoint_extra: str = "") -> ResetPlan:
-        """Describe what an explicit reset would do: resume from the watermark with no cursor."""
+        """Describe what an explicit reset would do: drop the cursor and the interrupted run's progress, and
+        resume incremental reads from the last *completed* watermark minus the lookback."""
         key = CheckpointKey.for_query(ctx, query, extra=checkpoint_extra)
         cp = self.checkpoints.get(key)
         return ResetPlan(
             required=cp is not None and cp.status is CheckpointStatus.RESET_REQUIRED,
-            resume_from=cp.high_watermark if cp else None,
+            resume_from=self._incremental_start(cp),
             records_committed=cp.records_committed if cp else 0,
+            discards_pending_progress=cp is not None and cp.pending_watermark is not None,
         )
 
     def reset(self, ctx: RequestContext, query: ReadQuery, *, checkpoint_extra: str = "") -> Checkpoint:
-        """Explicitly accept the reset plan: clear the cursor, keep the watermark (CAS)."""
+        """Explicitly accept the reset plan (authorized and audited): clear the cursor and the interrupted run's
+        progress, keep only the last completed watermark (CAS). Nothing already persisted is deleted."""
         self._require_sync_context(ctx)
+        decision, denial = self._authorize(ctx, query.categories)
+        if decision is None:
+            raise PolicyDeniedError(code=denial or "HC-POL-001")
         key = CheckpointKey.for_query(ctx, query, extra=checkpoint_extra)
         cp = self.checkpoints.get(key)
         if cp is None or cp.status is not CheckpointStatus.RESET_REQUIRED:
             raise ConcurrencyConflictError("No reset is pending for this query.")
         new = cp.validated_copy(
-            version=cp.version + 1, cursor=None, status=CheckpointStatus.COMPLETE, committed_at=self.sdk.clock.now()
+            version=cp.version + 1,
+            cursor=None,
+            status=CheckpointStatus.COMPLETE,
+            committed_at=self.sdk.clock.now(),
+            pending_watermark=None,
         )
         if not self.checkpoints.compare_and_set(key, cp.version, new):
             raise ConcurrencyConflictError("Checkpoint changed concurrently.")
+        self.sdk.audit.record(ctx, AuditAction.CHECKPOINT_RESET, OperationOutcome.SUCCESS, decision=decision)
         return new
 
     def accept_conflict(self, ctx: RequestContext, conflict_id: str) -> SyncResult:
@@ -610,10 +635,13 @@ class SyncEngine:
         stats: dict[str, int],
     ) -> Checkpoint:
         now = self.sdk.clock.now()
-        watermark: datetime | None = cp.high_watermark if cp else None
+        progress: datetime | None = cp.pending_watermark if cp else None
         for r in accepted:
-            if watermark is None or r.interval.start.utc > watermark:
-                watermark = r.interval.start.utc
+            if progress is None or r.interval.start.utc > progress:
+                progress = r.interval.start.utc
+        watermark: datetime | None = cp.high_watermark if cp else None
+        if complete and progress is not None and (watermark is None or progress > watermark):
+            watermark = progress
         new = Checkpoint(
             key=key,
             version=(cp.version if cp else 0) + 1,
@@ -622,6 +650,7 @@ class SyncEngine:
             committed_at=now,
             records_committed=(cp.records_committed if cp else 0) + len(accepted),
             high_watermark=watermark,
+            pending_watermark=None if complete else progress,
         )
         if not self.checkpoints.compare_and_set(key, cp.version if cp else None, new):
             raise ConcurrencyConflictError("Checkpoint changed concurrently; batch will be replayed.")

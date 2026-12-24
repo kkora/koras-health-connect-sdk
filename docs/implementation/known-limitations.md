@@ -10,3 +10,6 @@
 | L-06 | Encryption/deletion/audit storage are consumer responsibilities | 072, 077, 078, 080 | SDK proves interface behaviour with test doubles only; no infrastructure compliance claim |
 | L-07 | Parse-time limit is checked cooperatively between records | 012–015 | A single pathological record cannot be pre-empted mid-decode (bounded by byte limit) |
 | L-08 | PyPI name availability/ownership not checked | release | No registry claim |
+| L-09 | Incremental sync relies on record start times plus a lookback window (default 3 days) | 052 | A record that reaches the provider later than the lookback window is only picked up by a backfill or full run; providers with modification/sync tokens should page through those instead |
+| L-10 | Default replay guards (webhooks, native handoff) and the dedup index are in-memory | 053, 057, 003, 004, 010 | Multi-process or restarting deployments must supply durable shared implementations |
+| L-11 | A consumer consent store may re-insert a revoked grant version | 022, 079 | The SDK honours the latest signed version only; un-revocation protection is the store's responsibility (W1 review LOW #8) |

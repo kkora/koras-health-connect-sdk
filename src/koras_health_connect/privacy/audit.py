@@ -35,6 +35,7 @@ class AuditAction(StrEnum):
     RECORDS_PERSISTED = "records_persisted"
     CHECKPOINT_COMMITTED = "checkpoint_committed"
     CHECKPOINT_REJECTED = "checkpoint_rejected"
+    CHECKPOINT_RESET = "checkpoint_reset"
     AI_DISCLOSURE = "ai_disclosure"
     EXPORT = "export"
     DELETION_REQUESTED = "deletion_requested"
