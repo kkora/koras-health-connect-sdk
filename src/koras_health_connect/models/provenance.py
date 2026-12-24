@@ -16,7 +16,9 @@ from typing import Annotated, Any
 from pydantic import Field, StringConstraints, field_validator
 
 from koras_health_connect.abstractions.contracts import ContractModel, SourceId
+from koras_health_connect.core.errors import IntegrityError, LimitExceededError
 
+MAX_LINEAGE = 64
 _Short = Annotated[str, StringConstraints(min_length=1, max_length=256)]
 
 
@@ -43,7 +45,7 @@ class Provenance(ContractModel):
     consent_grant_id: Annotated[str, StringConstraints(max_length=128)] | None = None
     policy_version: Annotated[str, StringConstraints(max_length=64)] | None = None
     decision_id: Annotated[str, StringConstraints(max_length=64)] | None = None
-    lineage: tuple[TransformationStep, ...] = Field(default=(), max_length=64)
+    lineage: tuple[TransformationStep, ...] = Field(default=(), max_length=MAX_LINEAGE)
 
     @field_validator("ingested_at")
     @classmethod
@@ -53,15 +55,19 @@ class Provenance(ContractModel):
         return v.astimezone(UTC)
 
     def with_step(self, step: TransformationStep) -> Provenance:
-        """Return a copy with ``step`` appended. Origin fields cannot be changed this way."""
-        return self.model_copy(update={"lineage": (*self.lineage, step)})
+        """Return a validated copy with ``step`` appended. Origin fields are unchanged."""
+        if len(self.lineage) >= MAX_LINEAGE:
+            raise LimitExceededError("Lineage limit reached.", details={"max_lineage": MAX_LINEAGE})
+        return self.validated_copy(lineage=(*self.lineage, step))
 
     def with_decision(self, *, consent_grant_id: str | None, policy_version: str, decision_id: str) -> Provenance:
-        if self.decision_id is not None and self.decision_id != decision_id:
-            # Origin of authorization cannot be silently overwritten.
-            raise ValueError("provenance already bound to a different decision")
-        return self.model_copy(
-            update={"consent_grant_id": consent_grant_id, "policy_version": policy_version, "decision_id": decision_id}
+        """Bind the authorizing decision. Only an exact idempotent rebind is allowed."""
+        current = (self.consent_grant_id, self.policy_version, self.decision_id)
+        new = (consent_grant_id, policy_version, decision_id)
+        if any(v is not None for v in current) and current != new:
+            raise IntegrityError("Provenance is already bound to a different decision.")
+        return self.validated_copy(
+            consent_grant_id=consent_grant_id, policy_version=policy_version, decision_id=decision_id
         )
 
 

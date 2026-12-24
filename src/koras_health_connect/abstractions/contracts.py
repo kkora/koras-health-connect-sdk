@@ -40,6 +40,12 @@ class ContractModel(BaseModel):
     def from_json_dict(cls, data: dict[str, Any]) -> Self:
         return cls.model_validate(data)
 
+    def validated_copy(self, **update: Any) -> Self:
+        """Copy with ``update`` applied and *all* validators re-run (unlike ``model_copy``)."""
+        data = {name: getattr(self, name) for name in type(self).model_fields}
+        data.update(update)
+        return type(self).model_validate(data)
+
 
 class Purpose(StrEnum):
     """Why data is being processed. Consent and source policy are evaluated per purpose."""
