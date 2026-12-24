@@ -293,3 +293,43 @@ def test_envelope_grant_must_cover_every_category():
     )
     with pytest.raises(AuthorizationError):  # native-grant does not authorize heart rate any more
         send(rx, source, envelope(platform, hr, steps, run))
+
+
+@pytest.mark.feature("HC-SDK-004")
+def test_deletions_alongside_records_are_authorized_against_all_granted_categories():
+    platform, source, hr, steps, run = HR_ONLY.values
+    sdk, rx = env(source)
+    sdk.consent_store.put(  # newer grant: heart rate only, under the envelope's grant id
+        sdk_verifier(sdk).sign(
+            ConsentGrant(
+                grant_id="native-grant",
+                version=2,
+                tenant_id="tenant-a",
+                subject_id="subject-1",
+                source_id=source,
+                categories=frozenset({DataCategory.HEART_RATE}),
+                purposes=frozenset({Purpose.SYNC}),
+                destinations=frozenset({Destination.CONSUMER_STORAGE}),
+                issued_at=T0 - timedelta(hours=1),
+                expires_at=T0 + timedelta(days=1),
+                issuer="synthetic-issuer",
+            )
+        )
+    )
+    hr_record = json.loads(envelope(platform, hr, steps, run))["records"][0]
+    payload = envelope(platform, hr, steps, run, records=[hr_record], deleted_record_ids=["s9"])
+    with pytest.raises(PolicyDeniedError):  # steps/activity are still granted on the device but not consented
+        send(rx, source, payload)
+
+
+@pytest.mark.feature("HC-SDK-004")
+def test_full_replay_guard_refuses_instead_of_evicting():
+    from koras_health_connect.core.errors import RateLimitedError
+    from koras_health_connect.mobile.handoff import InMemoryReplayGuard
+
+    guard = InMemoryReplayGuard(max_entries=1)
+    assert guard.first_use("a", now=T0, horizon=T0 + timedelta(minutes=5))
+    with pytest.raises(RateLimitedError):
+        guard.first_use("b", now=T0, horizon=T0 + timedelta(minutes=5))
+    assert not guard.first_use("a", now=T0, horizon=T0 + timedelta(minutes=5))
+    assert guard.first_use("b", now=T0 + timedelta(minutes=6), horizon=T0 + timedelta(minutes=11))

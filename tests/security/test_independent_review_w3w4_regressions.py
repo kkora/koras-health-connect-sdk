@@ -162,3 +162,19 @@ def test_failing_audit_sink_never_stops_sibling_revocation():
     for c in (e["ctx"], ctx2):
         assert e["manager"].get(c).state.value == "revoked"
         assert e["tokens"].get(ConnectionKey.from_context(c)) is None
+
+
+@pytest.mark.feature("HC-SDK-024")
+def test_failed_local_token_delete_still_revokes_upstream_and_marks_revoked():
+    e = cloud_env()
+    e["transport"].add("POST", f"{BASE}/revoke", json_response(200, {}))
+    e["manager"].register_revoker(e["oauth"])
+
+    def broken_delete(*_a, **_k):
+        raise RuntimeError("store down")
+
+    e["tokens"].delete = broken_delete
+    with pytest.raises(RuntimeError):
+        e["manager"]._on_consent_revoked("tenant-a", "subject-1", "example_cloud")
+    conn = e["manager"].get(e["ctx"])
+    assert conn.state.value == "revoked" and conn.upstream_revocation == "revoked"

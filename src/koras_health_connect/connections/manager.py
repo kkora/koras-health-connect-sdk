@@ -431,6 +431,8 @@ class ConnectionManager:
                     lock = self._locks.setdefault(ckey, threading.Lock())
                 with lock:  # serialized with refresh so a refresh cannot flip the state back
                     tokens = self._read_tokens(key) if revoker is not None else None
+                    if tokens is not None:
+                        pending.append((ctx, tokens))  # queued first: a failed local delete must not skip upstream
                     try:
                         self._tokens.delete(key)
                     finally:
@@ -443,8 +445,6 @@ class ConnectionManager:
                                 account_ref=ref or current.account_ref,
                                 upstream_revocation="requested" if tokens is not None else "not_requested",
                             )
-                if tokens is not None:
-                    pending.append((ctx, tokens))
             except Exception as exc:  # noqa: BLE001 - continue revoking the other connections
                 errors.append(exc)
         for ctx, tokens in pending:  # phase 2: upstream credential revocation (policy permitting)

@@ -39,7 +39,12 @@ from pydantic import Field, StringConstraints, ValidationError
 from koras_health_connect._version import __version__
 from koras_health_connect.abstractions.contracts import ContractModel, DataCategory, Operation, RequestContext
 from koras_health_connect.core.client import HealthConnect
-from koras_health_connect.core.errors import AuthorizationError, ContractValidationError, PolicyDeniedError
+from koras_health_connect.core.errors import (
+    AuthorizationError,
+    ContractValidationError,
+    PolicyDeniedError,
+    RateLimitedError,
+)
 from koras_health_connect.models import (
     Aggregation,
     CanonicalRecord,
@@ -171,9 +176,9 @@ class InMemoryReplayGuard:
                 self._seen.popitem(last=False)
             if key in self._seen:
                 return False
+            if len(self._seen) >= self._max:  # never evict a live entry: that would reopen a replay window
+                raise RateLimitedError(details={"reason": "handoff_replay_guard_full"})
             self._seen[key] = horizon
-            if len(self._seen) > self._max:
-                self._seen.popitem(last=False)
             return True
 
 
@@ -240,10 +245,10 @@ class NativeHandoffReceiver:
                 accepted.append((i, rec, spec))
         cats = {spec[2] for _, _, spec in accepted}
         actionable = bool(env.deleted_record_ids or env.change_token_expired or env.next_page_token)
-        if not cats and actionable:
-            # Deletion notices, resync flags and page tokens are authorized against the categories the device
-            # granted; with no granted, supported type there is nothing this subject authorized.
-            cats = {type_map[t][2] for t in granted if t in type_map}
+        if actionable:
+            # Deletion notices, resync flags and page tokens are not tied to a record type, so they are
+            # authorized against every granted, supported category as well as the accepted records'.
+            cats |= {type_map[t][2] for t in granted if t in type_map}
             if not cats:
                 return HandoffResult(platform=env.platform, issues=(*issues, HandoffIssue(code="NOT_AUTHORIZED")))
         for cat in sorted(cats):  # per category: the envelope's grant must be the grant that allows *this* category
