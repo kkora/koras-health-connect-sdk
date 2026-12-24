@@ -1,23 +1,59 @@
-# KORAS Health Connect SDK — Master Planning Package
+# KORAS Health Connect SDK
 
-**Version:** 0.1 — proposed, pending owner review (target approved baseline v1.0)  
-**Repository:** [kkora/koras-health-connect-sdk](https://github.com/kkora/koras-health-connect-sdk) • Public • Apache-2.0  
-**Prepared:** 2026-12-24 • Planning only; NOT for remote publishing without explicit approval
+A standalone, independently versioned developer SDK for controlled import, normalization and read-oriented synchronization of health and fitness data, built on portable typed data contracts, provenance tracking and source-aware policy enforcement.
 
-This package establishes the architecture, governance, 95 individually specified SDK features, dependency-based implementation roadmap, evidence/test contract, distribution and consumer adoption plan for a standalone health and fitness SDK. It contains no implemented SDK, no published package, no credentials, no real health data and no private product implementation.
+> **Status: planning.** This repository contains the proposed planning package (v0.1, pending owner review; target baseline v1.0). There is no SDK implementation, published package, credentials or real health data here yet. Nothing in these documents is an approved scope, release or provider activation until it is recorded in the [owner decisions](docs/governance/owner-decisions.md) and [gate register](docs/execution/gate-register.md).
 
-## Read in order
+## What the SDK will do
 
-1. [Master plan](docs/governance/master-plan.md), [document register](docs/governance/document-register.md), [owner decisions](docs/governance/owner-decisions.md)
-2. [Discovery and provider feasibility](docs/discovery/provider-feasibility.md), [provider policy matrix](docs/discovery/provider-policy-matrix.md)
-3. [Feature inventory](docs/features/feature-inventory.md) and individual feature specs in `docs/features/specs/`; [traceability](planning/traceability.csv)
-4. [Architecture](docs/architecture/solution-architecture.md), [technology options](docs/architecture/technology-selection.md), [repository layout](docs/architecture/repository-layout.md), [data and adapter contracts](docs/architecture/data-contract.md)
-5. [Security/privacy](docs/security/security-privacy.md), [threat model](docs/security/threat-model.md), [testing](docs/testing/test-strategy.md), [quality gates](docs/testing/quality-gates.md)
-6. [Implementation roadmap](docs/execution/implementation-roadmap.md), [planning and execution gates](docs/execution/gate-register.md), [release and adoption](docs/distribution/release-plan.md), [MCP and private product boundary](docs/adoption/adoption-and-mcp.md)
-7. [Risk register](docs/governance/risk-register.md) and [validation](planning/validation-report.md).
+- **Canonical data contracts**: typed models with normalized units, time and provenance.
+- **File-first import**: parse permitted offline export formats into canonical records.
+- **Policy and consent controls**: scoped identity, source policies, privacy-safe diagnostics.
+- **Safe sync primitives**: bounded paging, idempotent checkpoints, replay, dedup and conflict handling.
+- **Adapter contracts**: a registry and synthetic provider for testing; live providers and native bridges come later, each behind its own gate.
 
-All 95 features retain original IDs/names. The public repository already exists; the planning files here are a proposed local package. The proposed first release is file-first, offline and synthetic; live providers and mobile bridges are not enabled or authorized. No scope disposition is owner-approved solely because it is recorded here. Use the owner-decision and gate registers to record a formal approval before advancing.
+**Out of scope:** diagnosis, treatment or coaching algorithms; hosted storage, schedulers, billing; writing to provider platforms; MCP dependencies inside the SDK. The consuming product owns storage, consent issuance, audit retention and UX.
 
-## Intended repository treatment
+## Roadmap at a glance
 
-After review and explicit approval to publish planning material to the public repository, prepare one docs-only branch/PR or owner-reviewed equivalent. Preserve the existing Apache-2.0 LICENSE; avoid secret/internal material and keep contributor/authentication identity strictly `kkora`. No automated co-author trailers. Do not modify repository settings, accept third-party terms, register provider applications or publish packages.
+95 features in 7 domains, split into dependency-ordered waves (all proposed, none authorized):
+
+| Wave | Features | Focus | Release |
+| --- | ---: | --- | --- |
+| W1 | 33 | Contracts, models, policy, SDK core, simulator | File-first MVP candidate |
+| W2 | 19 | Offline formats, manual import, checkpoints, dedup, samples | File-first MVP candidate |
+| W3 | 19 | Additional sports and wellness metrics | Later, separately approved |
+| W4 | 21 | OAuth/connection lifecycle, cloud sync, provider adapters (2 policy holds) | Conditional provider release |
+| W5 | 3 | Apple HealthKit, Android Health Connect, Samsung bridges | Separate native release |
+
+Details: [implementation roadmap](docs/execution/implementation-roadmap.md) · [topological order](planning/topological-order.txt)
+
+## Documentation
+
+| Area | Documents |
+| --- | --- |
+| Governance | [Master plan](docs/governance/master-plan.md) · [Owner decisions](docs/governance/owner-decisions.md) · [Change control](docs/governance/change-control.md) · [Risk register](docs/governance/risk-register.md) · [Document register](docs/governance/document-register.md) · [Glossary](docs/governance/glossary.md) |
+| Discovery | [Provider feasibility](docs/discovery/provider-feasibility.md) · [Provider policy matrix](docs/discovery/provider-policy-matrix.md) |
+| Features | [Feature inventory](docs/features/feature-inventory.md) · [Specs (HC-SDK-001…095)](docs/features/specs/) · [Traceability](planning/traceability.csv) |
+| Architecture | [Solution architecture](docs/architecture/solution-architecture.md) · [Technology selection](docs/architecture/technology-selection.md) · [Repository layout](docs/architecture/repository-layout.md) · [Data and adapter contracts](docs/architecture/data-contract.md) |
+| Security | [Security and privacy](docs/security/security-privacy.md) · [Threat model](docs/security/threat-model.md) |
+| Testing | [Test strategy](docs/testing/test-strategy.md) · [Quality gates](docs/testing/quality-gates.md) |
+| Delivery | [Gate register](docs/execution/gate-register.md) · [Release plan](docs/distribution/release-plan.md) · [Adoption and MCP boundary](docs/adoption/adoption-and-mcp.md) |
+
+New readers: start with the master plan, then the feature inventory and solution architecture.
+
+## Validating the plan
+
+`planning/` holds the machine-readable plan (`features.json`, dependencies, traceability) and `validate_plan.py`, a script that checks feature IDs, the dependency DAG, wave ordering and document register coverage. Its latest results are in [validation-report.md](planning/validation-report.md).
+
+## Contributing workflow
+
+- All development happens on the **`develop`** branch. `main` holds reviewed, approved baselines.
+- Open pull requests against `develop`; merge `develop` into `main` only after owner review.
+- Never commit secrets, credentials, real health data or private product material. Use synthetic fixtures only.
+- Commits are authored as `kkora` only, with no automated co-author trailers.
+- Do not change repository settings, accept third-party terms, register provider applications or publish packages without explicit owner approval.
+
+## License
+
+[Apache-2.0](LICENSE). The license covers this SDK's source only. It grants no rights to vendor SDKs, APIs, data or trademarks.
