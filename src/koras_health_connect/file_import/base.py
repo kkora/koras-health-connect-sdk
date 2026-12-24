@@ -105,14 +105,17 @@ def read_input(
         return bytes(data)
     if root is None:
         raise ContractValidationError("A root directory is required when importing from a path.")
-    root_path = Path(root).resolve(strict=True)
-    candidate = (root_path / Path(path)).resolve(strict=True)  # type: ignore[arg-type]
-    if not candidate.is_relative_to(root_path) or not candidate.is_file():
-        raise ContractValidationError("Path is outside the permitted import root.")
-    if candidate.stat().st_size > limits.max_bytes:
-        raise LimitExceededError(details={"limit": "max_bytes"})
-    with candidate.open("rb") as fh:
-        blob = fh.read(limits.max_bytes + 1)
+    try:
+        root_path = Path(root).resolve(strict=True)
+        candidate = (root_path / Path(str(path))).resolve(strict=True)
+        if not candidate.is_relative_to(root_path) or not candidate.is_file():
+            raise ContractValidationError("Path is outside the permitted import root.")
+        if candidate.stat().st_size > limits.max_bytes:
+            raise LimitExceededError(details={"limit": "max_bytes"})
+        with candidate.open("rb") as fh:
+            blob = fh.read(limits.max_bytes + 1)
+    except OSError as exc:  # never echo the filesystem path
+        raise ContractValidationError("File is not accessible.", details={"check": "path"}) from exc
     if len(blob) > limits.max_bytes:
         raise LimitExceededError(details={"limit": "max_bytes"})
     return blob
