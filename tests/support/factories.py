@@ -77,3 +77,31 @@ def make_engine(*grants, registry=None, clock=None, **kw):
     clock = clock or FixedClock(T0)
     engine = PolicyEngine(registry or PolicyRegistry(), ConsentEvaluator(store, VERIFIER, clock), clock=clock, **kw)
     return engine, store, clock
+
+
+def synthetic_sdk(*, categories=None, adapter=None, **adapter_kw):
+    """Synthetic SDK with the simulator registered and a signed all-purpose grant for tenant-a/subject-1."""
+    from koras_health_connect.core.client import HealthConnect
+    from koras_health_connect.core.clock import FixedClock
+    from koras_health_connect.privacy.consent import ConsentGrant
+    from koras_health_connect.providers.synthetic import SyntheticProviderAdapter
+
+    clock = FixedClock(T0)
+    sdk, verifier = HealthConnect.synthetic(clock=clock)
+    adapter = adapter or SyntheticProviderAdapter(**adapter_kw)
+    sdk.register_adapter(adapter)
+    g = ConsentGrant(
+        grant_id="g1",
+        version=1,
+        tenant_id="tenant-a",
+        subject_id="subject-1",
+        source_id="synthetic",
+        categories=frozenset(categories or DataCategory),
+        purposes=frozenset(Purpose),
+        destinations=frozenset(Destination),
+        issued_at=T0 - timedelta(days=1),
+        expires_at=T0 + timedelta(days=30),
+        issuer="synthetic-issuer",
+    )
+    sdk.consent_store.put(verifier.sign(g))
+    return sdk, verifier, adapter, clock
