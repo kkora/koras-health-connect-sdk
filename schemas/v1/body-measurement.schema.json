@@ -1,0 +1,683 @@
+{
+  "$defs": {
+    "BodyMetric": {
+      "enum": [
+        "weight",
+        "height",
+        "bmi",
+        "body_fat_percent",
+        "lean_mass",
+        "muscle_mass",
+        "bone_mass",
+        "body_water_percent",
+        "visceral_fat_rating",
+        "other"
+      ],
+      "title": "BodyMetric",
+      "type": "string"
+    },
+    "Instant": {
+      "additionalProperties": false,
+      "description": "A point in time normalized to UTC with original zone metadata (HC-SDK-067).\n\nWhen ``zone_status`` is UNKNOWN the source supplied a naive local time; ``utc`` then holds\nthat wall-clock reading *labelled* UTC and ``utc_is_assumed`` is True. Consumers must not\ntreat such instants as precise absolute times.",
+      "properties": {
+        "local_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Local Date"
+        },
+        "original_offset_minutes": {
+          "anyOf": [
+            {
+              "maximum": 1080,
+              "minimum": -1080,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Offset Minutes"
+        },
+        "original_zone": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Zone"
+        },
+        "utc": {
+          "format": "date-time",
+          "title": "Utc",
+          "type": "string"
+        },
+        "utc_is_assumed": {
+          "default": false,
+          "title": "Utc Is Assumed",
+          "type": "boolean"
+        },
+        "zone_status": {
+          "$ref": "#/$defs/ZoneStatus"
+        }
+      },
+      "required": [
+        "utc",
+        "zone_status"
+      ],
+      "title": "Instant",
+      "type": "object"
+    },
+    "MeasuredValue": {
+      "additionalProperties": false,
+      "description": "A measurement with explicit presence state. Missing is never represented as zero.",
+      "properties": {
+        "original_unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Unit"
+        },
+        "original_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Value"
+        },
+        "status": {
+          "$ref": "#/$defs/ValueStatus",
+          "default": "present"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "MeasuredValue",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "adapter_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Adapter Id",
+          "type": "string"
+        },
+        "adapter_version": {
+          "maxLength": 32,
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "consent_grant_id": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consent Grant Id"
+        },
+        "decision_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decision Id"
+        },
+        "file_fingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Fingerprint"
+        },
+        "ingested_at": {
+          "format": "date-time",
+          "title": "Ingested At",
+          "type": "string"
+        },
+        "lineage": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TransformationStep"
+          },
+          "maxItems": 64,
+          "title": "Lineage",
+          "type": "array"
+        },
+        "policy_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policy Version"
+        },
+        "record_locator": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Record Locator"
+        },
+        "sdk_version": {
+          "maxLength": 32,
+          "title": "Sdk Version",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_namespace": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Source Namespace",
+          "type": "string"
+        },
+        "source_record_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Source Record Id",
+          "type": "string"
+        },
+        "source_record_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Record Version"
+        }
+      },
+      "required": [
+        "source_id",
+        "source_namespace",
+        "source_record_id",
+        "adapter_id",
+        "adapter_version",
+        "sdk_version",
+        "ingested_at"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "ProviderMetric": {
+      "additionalProperties": false,
+      "description": "Namespaced provider-specific value preserved with its original unit/method (HC-SDK-070).",
+      "properties": {
+        "method": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "namespace": {
+          "pattern": "^[a-z][a-z0-9_]{1,31}\\.[a-z][a-z0-9_.]{1,63}$",
+          "title": "Namespace",
+          "type": "string"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScoreScale"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "schema_ref": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Schema Ref"
+        },
+        "text_value": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text Value"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MeasuredValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "namespace"
+      ],
+      "title": "ProviderMetric",
+      "type": "object"
+    },
+    "QualityIssue": {
+      "additionalProperties": false,
+      "description": "A structured validation finding. Carries a code and path, never the offending value.",
+      "properties": {
+        "code": {
+          "pattern": "^[A-Z][A-Z0-9_]{2,63}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 128,
+          "title": "Path",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/QualitySeverity"
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "severity"
+      ],
+      "title": "QualityIssue",
+      "type": "object"
+    },
+    "QualityReport": {
+      "additionalProperties": false,
+      "properties": {
+        "issues": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/QualityIssue"
+          },
+          "maxItems": 256,
+          "title": "Issues",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/QualityStatus",
+          "default": "unchecked"
+        }
+      },
+      "title": "QualityReport",
+      "type": "object"
+    },
+    "QualitySeverity": {
+      "enum": [
+        "warning",
+        "error"
+      ],
+      "title": "QualitySeverity",
+      "type": "string"
+    },
+    "QualityStatus": {
+      "enum": [
+        "unchecked",
+        "valid",
+        "warning",
+        "invalid"
+      ],
+      "title": "QualityStatus",
+      "type": "string"
+    },
+    "RecordScope": {
+      "additionalProperties": false,
+      "description": "Consumer-owned tenant/subject binding carried by every canonical record (HC-SDK-071).",
+      "properties": {
+        "subject_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$",
+          "title": "Subject Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$",
+          "title": "Tenant Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "subject_id"
+      ],
+      "title": "RecordScope",
+      "type": "object"
+    },
+    "ScoreScale": {
+      "additionalProperties": false,
+      "description": "Scale of a source-specific score. Scores on different scales are never equated.",
+      "properties": {
+        "higher_is_better": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Higher Is Better"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum"
+        }
+      },
+      "title": "ScoreScale",
+      "type": "object"
+    },
+    "TimeInterval": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Instant"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "start": {
+          "$ref": "#/$defs/Instant"
+        }
+      },
+      "required": [
+        "start"
+      ],
+      "title": "TimeInterval",
+      "type": "object"
+    },
+    "TransformationStep": {
+      "additionalProperties": false,
+      "description": "One step in a record's lineage (parse, normalize, convert, filter, ...).",
+      "properties": {
+        "component": {
+          "maxLength": 128,
+          "title": "Component",
+          "type": "string"
+        },
+        "component_version": {
+          "maxLength": 32,
+          "title": "Component Version",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "step": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,63}$",
+          "title": "Step",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step",
+        "component",
+        "component_version"
+      ],
+      "title": "TransformationStep",
+      "type": "object"
+    },
+    "ValueStatus": {
+      "enum": [
+        "present",
+        "missing",
+        "invalid",
+        "not_supported",
+        "withheld"
+      ],
+      "title": "ValueStatus",
+      "type": "string"
+    },
+    "ZoneStatus": {
+      "enum": [
+        "known_zone",
+        "offset_only",
+        "utc_reported",
+        "unknown"
+      ],
+      "title": "ZoneStatus",
+      "type": "string"
+    }
+  },
+  "$id": "https://github.com/kkora/koras-health-connect-sdk/schemas/v1/body-measurement.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "extensions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ProviderMetric"
+      },
+      "maxItems": 64,
+      "title": "Extensions",
+      "type": "array"
+    },
+    "interval": {
+      "$ref": "#/$defs/TimeInterval"
+    },
+    "method": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Method"
+    },
+    "metric": {
+      "$ref": "#/$defs/BodyMetric"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "quality": {
+      "$ref": "#/$defs/QualityReport"
+    },
+    "record_id": {
+      "title": "Record Id",
+      "type": "string"
+    },
+    "record_type": {
+      "const": "body",
+      "default": "body",
+      "title": "Record Type",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "$ref": "#/$defs/RecordScope"
+    },
+    "source_metric_name": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Metric Name"
+    },
+    "value": {
+      "$ref": "#/$defs/MeasuredValue",
+      "default": {
+        "original_unit": null,
+        "original_value": null,
+        "status": "missing",
+        "unit": null,
+        "value": null
+      }
+    }
+  },
+  "required": [
+    "record_id",
+    "scope",
+    "provenance",
+    "interval",
+    "metric"
+  ],
+  "title": "BodyMeasurement",
+  "type": "object",
+  "x-koras-schema-version": "1.0.0"
+}

@@ -1,0 +1,73 @@
+{
+  "$id": "https://github.com/kkora/koras-health-connect-sdk/schemas/v1/durable-ack.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "accepted_record_ids": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Accepted Record Ids",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "batch_id": {
+      "title": "Batch Id",
+      "type": "string"
+    },
+    "failure_code": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Failure Code"
+    },
+    "persisted_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Persisted Count",
+      "type": "integer"
+    },
+    "storage_version": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Storage Version"
+    },
+    "subject_id": {
+      "title": "Subject Id",
+      "type": "string"
+    },
+    "success": {
+      "title": "Success",
+      "type": "boolean"
+    },
+    "tenant_id": {
+      "title": "Tenant Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "batch_id",
+    "tenant_id",
+    "subject_id",
+    "success"
+  ],
+  "title": "DurableAck",
+  "type": "object",
+  "x-koras-schema-version": "1.0.0"
+}

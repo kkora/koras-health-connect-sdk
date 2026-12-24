@@ -1,0 +1,132 @@
+{
+ "extensions": [],
+ "interval": {
+  "end": {
+   "local_date": "2026-01-05",
+   "original_offset_minutes": 60,
+   "original_zone": null,
+   "utc": "2026-01-05T05:00:00Z",
+   "utc_is_assumed": false,
+   "zone_status": "offset_only"
+  },
+  "start": {
+   "local_date": "2026-01-04",
+   "original_offset_minutes": 60,
+   "original_zone": null,
+   "utc": "2026-01-04T22:00:00Z",
+   "utc_is_assumed": false,
+   "zone_status": "offset_only"
+  }
+ },
+ "is_nap": null,
+ "provenance": {
+  "adapter_id": "synthetic.simulator",
+  "adapter_version": "0.1.0",
+  "consent_grant_id": null,
+  "decision_id": null,
+  "file_fingerprint": null,
+  "ingested_at": "2026-06-01T00:00:00Z",
+  "lineage": [],
+  "policy_version": null,
+  "record_locator": null,
+  "sdk_version": "0.1.0",
+  "source_id": "synthetic",
+  "source_namespace": "synthetic",
+  "source_record_id": "sleep-2026-0",
+  "source_record_version": "1"
+ },
+ "quality": {
+  "issues": [],
+  "status": "unchecked"
+ },
+ "record_id": "6fe8d41d-6f91-5dc7-b959-ba00d95fac09",
+ "record_type": "sleep",
+ "reported_stage_totals": [],
+ "reported_time_in_bed": {
+  "original_unit": null,
+  "original_value": null,
+  "status": "missing",
+  "unit": null,
+  "value": null
+ },
+ "reported_total_sleep": {
+  "original_unit": "h",
+  "original_value": 7.0,
+  "status": "present",
+  "unit": "s",
+  "value": 25200.0
+ },
+ "schema_version": "1.0.0",
+ "scope": {
+  "subject_id": "fixture-subject",
+  "tenant_id": "fixture-tenant"
+ },
+ "stages": [
+  {
+   "interval": {
+    "end": {
+     "local_date": "2026-01-05",
+     "original_offset_minutes": 60,
+     "original_zone": null,
+     "utc": "2026-01-05T01:00:00Z",
+     "utc_is_assumed": false,
+     "zone_status": "offset_only"
+    },
+    "start": {
+     "local_date": "2026-01-04",
+     "original_offset_minutes": 60,
+     "original_zone": null,
+     "utc": "2026-01-04T22:00:00Z",
+     "utc_is_assumed": false,
+     "zone_status": "offset_only"
+    }
+   },
+   "source_label": "light",
+   "stage": "light"
+  },
+  {
+   "interval": {
+    "end": {
+     "local_date": "2026-01-05",
+     "original_offset_minutes": 60,
+     "original_zone": null,
+     "utc": "2026-01-05T03:00:00Z",
+     "utc_is_assumed": false,
+     "zone_status": "offset_only"
+    },
+    "start": {
+     "local_date": "2026-01-05",
+     "original_offset_minutes": 60,
+     "original_zone": null,
+     "utc": "2026-01-05T01:00:00Z",
+     "utc_is_assumed": false,
+     "zone_status": "offset_only"
+    }
+   },
+   "source_label": "deep",
+   "stage": "deep"
+  },
+  {
+   "interval": {
+    "end": {
+     "local_date": "2026-01-05",
+     "original_offset_minutes": 60,
+     "original_zone": null,
+     "utc": "2026-01-05T05:00:00Z",
+     "utc_is_assumed": false,
+     "zone_status": "offset_only"
+    },
+    "start": {
+     "local_date": "2026-01-05",
+     "original_offset_minutes": 60,
+     "original_zone": null,
+     "utc": "2026-01-05T03:00:00Z",
+     "utc_is_assumed": false,
+     "zone_status": "offset_only"
+    }
+   },
+   "source_label": "rem",
+   "stage": "rem"
+  }
+ ]
+}

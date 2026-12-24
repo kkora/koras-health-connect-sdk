@@ -1,0 +1,177 @@
+{
+ "active_energy": {
+  "original_unit": "kcal",
+  "original_value": 362.0,
+  "status": "present",
+  "unit": "kcal",
+  "value": 362.0
+ },
+ "avg_cadence": {
+  "original_unit": null,
+  "original_value": null,
+  "status": "missing",
+  "unit": null,
+  "value": null
+ },
+ "avg_heart_rate": {
+  "original_unit": "bpm",
+  "original_value": 135.0,
+  "status": "present",
+  "unit": "bpm",
+  "value": 135.0
+ },
+ "avg_power": {
+  "original_unit": null,
+  "original_value": null,
+  "status": "missing",
+  "unit": null,
+  "value": null
+ },
+ "avg_speed": {
+  "original_unit": null,
+  "original_value": null,
+  "status": "missing",
+  "unit": null,
+  "value": null
+ },
+ "cadence_semantic": "spm",
+ "distance": {
+  "original_unit": "km",
+  "original_value": 6.353,
+  "status": "present",
+  "unit": "m",
+  "value": 6353.0
+ },
+ "elapsed_time": {
+  "original_unit": "s",
+  "original_value": 2287.0,
+  "status": "present",
+  "unit": "s",
+  "value": 2287.0
+ },
+ "extensions": [
+  {
+   "method": null,
+   "namespace": "synthetic.device_score",
+   "scale": null,
+   "schema_ref": null,
+   "text_value": null,
+   "value": {
+    "original_unit": "score",
+    "original_value": 72.0,
+    "status": "present",
+    "unit": "score",
+    "value": 72.0
+   }
+  }
+ ],
+ "indoor": null,
+ "interval": {
+  "end": {
+   "local_date": "2026-01-05",
+   "original_offset_minutes": 60,
+   "original_zone": null,
+   "utc": "2026-01-05T06:38:07Z",
+   "utc_is_assumed": false,
+   "zone_status": "offset_only"
+  },
+  "start": {
+   "local_date": "2026-01-05",
+   "original_offset_minutes": 60,
+   "original_zone": null,
+   "utc": "2026-01-05T06:00:00Z",
+   "utc_is_assumed": false,
+   "zone_status": "offset_only"
+  }
+ },
+ "leg_index": null,
+ "max_heart_rate": {
+  "original_unit": "bpm",
+  "original_value": 150.0,
+  "status": "present",
+  "unit": "bpm",
+  "value": 150.0
+ },
+ "max_power": {
+  "original_unit": null,
+  "original_value": null,
+  "status": "missing",
+  "unit": null,
+  "value": null
+ },
+ "max_speed": {
+  "original_unit": null,
+  "original_value": null,
+  "status": "missing",
+  "unit": null,
+  "value": null
+ },
+ "moving_time": {
+  "original_unit": "s",
+  "original_value": 2227.0,
+  "status": "present",
+  "unit": "s",
+  "value": 2227.0
+ },
+ "parent_activity_id": null,
+ "pool_length": {
+  "original_unit": null,
+  "original_value": null,
+  "status": "missing",
+  "unit": null,
+  "value": null
+ },
+ "provenance": {
+  "adapter_id": "synthetic.simulator",
+  "adapter_version": "0.1.0",
+  "consent_grant_id": null,
+  "decision_id": null,
+  "file_fingerprint": null,
+  "ingested_at": "2026-06-01T00:00:00Z",
+  "lineage": [],
+  "policy_version": null,
+  "record_locator": null,
+  "sdk_version": "0.1.0",
+  "source_id": "synthetic",
+  "source_namespace": "synthetic",
+  "source_record_id": "act-2026-0",
+  "source_record_version": "1"
+ },
+ "quality": {
+  "issues": [],
+  "status": "unchecked"
+ },
+ "record_id": "021a778b-4bed-5221-a1c2-121ccf53a0b4",
+ "record_type": "activity",
+ "schema_version": "1.0.0",
+ "scope": {
+  "subject_id": "fixture-subject",
+  "tenant_id": "fixture-tenant"
+ },
+ "source_sport": "running",
+ "sport": "running",
+ "sub_sport": null,
+ "swim_environment": null,
+ "total_ascent": {
+  "original_unit": null,
+  "original_value": null,
+  "status": "missing",
+  "unit": null,
+  "value": null
+ },
+ "total_descent": {
+  "original_unit": null,
+  "original_value": null,
+  "status": "missing",
+  "unit": null,
+  "value": null
+ },
+ "total_energy": {
+  "original_unit": null,
+  "original_value": null,
+  "status": "missing",
+  "unit": null,
+  "value": null
+ },
+ "workout_id": "f2edd26f-a750-59b0-9990-f6b45e8d13d7"
+}
