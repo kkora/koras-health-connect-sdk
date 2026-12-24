@@ -11,6 +11,7 @@ The engine starts no threads or schedulers; the consumer invokes it.
 from __future__ import annotations
 
 import functools
+import threading
 import uuid
 from collections.abc import Sequence
 from datetime import datetime
@@ -146,13 +147,22 @@ class SyncEngine:
         self.retry = retry or RetryPolicy(sdk.config.retry)
         self.max_pages = max_pages
         self._candidates: dict[tuple[str, str], list[DuplicateCandidate]] = {}
+        self._state_lock = threading.RLock()  # shared by purge and publication of derived state
         # Derived per-scope state is dropped when consent for a source is revoked.
         sdk.revocation.on_revoke(self._purge_scope)
 
     def _purge_scope(self, tenant_id: str, subject_id: str, source_id: str) -> None:
-        self.dedup.purge(tenant_id, subject_id, source_id)
-        self.conflicts.purge(tenant_id, subject_id, source_id)
-        self._candidates.pop((tenant_id, subject_id), None)
+        with self._state_lock:
+            self.dedup.purge(tenant_id, subject_id, source_id)
+            self.conflicts.purge(tenant_id, subject_id, source_id)
+            self._candidates.pop((tenant_id, subject_id), None)
+
+    def _after_run(self, ctx: RequestContext, token: CancellationToken) -> None:
+        """Release the revocation registration; if the run was stopped by revocation, purge any derived
+        state that a concurrent step may have re-populated after the revocation listener ran."""
+        self.sdk.revocation.release_operation(ctx.tenant_id, ctx.subject_id, ctx.source_id, token)
+        if token.cancelled:  # only the revocation coordinator cancels this token
+            self._purge_scope(ctx.tenant_id, ctx.subject_id, ctx.source_id)
 
     def candidates(self, ctx: RequestContext) -> list[DuplicateCandidate]:
         """Duplicate candidates recorded for the context's tenant and subject only."""
@@ -220,7 +230,7 @@ class SyncEngine:
             status = SyncRunStatus.PARTIAL if stats["persisted"] else SyncRunStatus.FAILED
             code = translate_exception(exc, correlation_id=ctx.correlation_id).code
         finally:
-            self.sdk.revocation.release_operation(ctx.tenant_id, ctx.subject_id, ctx.source_id, token)
+            self._after_run(ctx, token)
         final = self.checkpoints.get(key)
         return self._finish(
             ctx,
@@ -299,7 +309,7 @@ class SyncEngine:
                     )
                     cp = self._advance(key, self.checkpoints.get(key), None, True, accepted, stats)
                 finally:
-                    self.sdk.revocation.release_operation(ctx.tenant_id, ctx.subject_id, ctx.source_id, token)
+                    self._after_run(ctx, token)
                 results.append(
                     self._finish(
                         ctx,
@@ -401,7 +411,8 @@ class SyncEngine:
                 continue
             cands = self.dedup.candidates(ctx, checked)
             if cands:
-                self._candidates.setdefault((ctx.tenant_id, ctx.subject_id), []).extend(cands)
+                with self._state_lock:
+                    self._candidates.setdefault((ctx.tenant_id, ctx.subject_id), []).extend(cands)
                 stats["cands"] += len(cands)
             seen.add(checked.record_id)
             accepted.append(checked)
@@ -418,7 +429,8 @@ class SyncEngine:
         except Exception as exc:
             raise translate_exception(exc, correlation_id=ctx.correlation_id) from exc
         validate_ack(batch, ack)
-        self.dedup.commit(ctx, accepted)
+        with self._state_lock:
+            self.dedup.commit(ctx, accepted)
         stats["persisted"] += len(accepted)
         self.sdk.audit.record(ctx, AuditAction.RECORDS_PERSISTED, OperationOutcome.SUCCESS, record_count=len(accepted))
 

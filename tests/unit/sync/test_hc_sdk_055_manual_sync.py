@@ -85,6 +85,10 @@ def test_revocation_mid_run_stops_before_commit():
     sink.persist = revoke_then_persist
     r = eng.run(ctx(), ACT)
     assert r.status.value == "cancelled" and r.checkpoint_version is None
+    persisted = sink.records(ctx().scope)
+    # dedup state committed after the revocation listener ran is purged when the run ends
+    assert persisted and all(eng.dedup.lookup(ctx(), rec) is None for rec in persisted)
+    assert eng.candidates(ctx()) == [] and eng.conflicts.list(ctx()) == []
 
 
 def test_concurrent_runs_same_scope_do_not_double_commit():
