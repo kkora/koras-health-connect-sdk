@@ -509,6 +509,10 @@ class SyncEngine:
     def reset_plan(self, ctx: RequestContext, query: ReadQuery, *, checkpoint_extra: str = "") -> ResetPlan:
         """Describe what an explicit reset would do: drop the cursor and the interrupted run's progress, and
         resume incremental reads from the last *completed* watermark minus the lookback."""
+        self._require_sync_context(ctx)
+        decision, denial = self._authorize(ctx, query.categories)
+        if decision is None:
+            raise PolicyDeniedError(code=denial or "HC-POL-001")
         key = CheckpointKey.for_query(ctx, query, extra=checkpoint_extra)
         cp = self.checkpoints.get(key)
         return ResetPlan(
@@ -536,9 +540,11 @@ class SyncEngine:
             committed_at=self.sdk.clock.now(),
             pending_watermark=None,
         )
-        if not self.checkpoints.compare_and_set(key, cp.version, new):
-            raise ConcurrencyConflictError("Checkpoint changed concurrently.")
+        # Audit first: the audit logger is fail-closed, so an unavailable sink blocks the reset itself.
         self.sdk.audit.record(ctx, AuditAction.CHECKPOINT_RESET, OperationOutcome.SUCCESS, decision=decision)
+        if not self.checkpoints.compare_and_set(key, cp.version, new):
+            self.sdk.audit.record(ctx, AuditAction.CHECKPOINT_RESET, OperationOutcome.FAILED, decision=decision)
+            raise ConcurrencyConflictError("Checkpoint changed concurrently.")
         return new
 
     def accept_conflict(self, ctx: RequestContext, conflict_id: str) -> SyncResult:

@@ -117,6 +117,8 @@ def test_reset_is_authorized_and_audited():
     e["sdk"].revocation.revoke("tenant-a", "subject-1", "g-cloud")
     with pytest.raises(PolicyDeniedError):
         e["engine"].reset(e["ctx"], Q)
+    with pytest.raises(PolicyDeniedError):
+        e["engine"].reset_plan(e["ctx"], Q)
     f = cloud_env()
     f["transport"].add("GET", URL, expired)
     f["engine"].run(f["ctx"], Q, mode="incremental")
@@ -133,3 +135,30 @@ def test_negative_lookback_rejected():
     e = cloud_env()
     with pytest.raises(ValueError):
         SyncEngine(e["sdk"], InMemoryRecordSink(), InMemoryCheckpointStore(), incremental_lookback=timedelta(-1))
+
+
+def test_unavailable_audit_sink_blocks_the_reset():
+    from koras_health_connect.core.errors import PolicyDeniedError
+
+    e = cloud_env()
+
+    def expired(_form):
+        raise CursorExpiredError()
+
+    e["transport"].add("GET", URL, expired)
+    e["engine"].run(e["ctx"], Q, mode="incremental")
+    plan = e["engine"].reset_plan(e["ctx"], Q)
+
+    def broken(_event):
+        raise RuntimeError("sink down")
+
+    e["audit"].append = broken
+    with pytest.raises(PolicyDeniedError, match="HC-POL-005"):
+        e["engine"].reset(e["ctx"], Q)
+    assert plan.required and e["engine"].checkpoints.get(next(iter_keys(e))).status.value == "reset_required"
+
+
+def iter_keys(e):
+    from koras_health_connect.synchronization.checkpoint import CheckpointKey
+
+    yield CheckpointKey.for_query(e["ctx"], Q)
