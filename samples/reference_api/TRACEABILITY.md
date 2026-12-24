@@ -24,3 +24,106 @@ Postman scenario (run in this order by `tooling/postman/run_newman.py`).
 | 17 | Revoke consent | DELETE | `/v1/consents/pm-grant` | 200 | HC-SDK-079 |
 | 18 | Stored records removed after revocation | GET | `/v1/records?source_id=synthetic` | 200 | HC-SDK-079 |
 | 19 | Sync after revocation is denied | POST | `/v1/sources/synthetic/sync` | 200 | HC-SDK-079, HC-SDK-082 |
+
+## Feature coverage (all 95 features)
+
+Features without a Postman request are SDK-only (library behaviour with no reference API endpoint); their
+coverage is the automated pytest suite. Counts come from the evidence ledger of the last full run.
+
+| Feature | Name | Status | Postman requests | Automated tests (passed/total) | Test modules |
+|---|---|---|---|---|---|
+| HC-SDK-001 | Garmin integration | BLOCKED_EXTERNAL_PERMISSION | #3 | 4/4 | `test_provider_catalog_and_denials` |
+| HC-SDK-002 | Strava integration | POLICY_HOLD | #3, #9 | 18/18 | `test_independent_review_w1_regressions`, `test_independent_review_w3w4_regressions`, `test_provider_catalog_and_denials` (+1) |
+| HC-SDK-003 | Apple HealthKit integration | BLOCKED_ENVIRONMENT | SDK-only | 9/9 | `test_native_handoff`, `test_provider_catalog_and_denials` |
+| HC-SDK-004 | Android Health Connect integration | BLOCKED_ENVIRONMENT | SDK-only | 14/14 | `test_native_handoff`, `test_provider_catalog_and_denials` |
+| HC-SDK-005 | Fitbit integration | BLOCKED_EXTERNAL_PERMISSION | SDK-only | 4/4 | `test_provider_catalog_and_denials` |
+| HC-SDK-006 | WHOOP integration | BLOCKED_EXTERNAL_PERMISSION | SDK-only | 4/4 | `test_provider_catalog_and_denials` |
+| HC-SDK-007 | Oura integration | POLICY_HOLD | #3 | 18/18 | `test_independent_review_w1_regressions`, `test_independent_review_w3w4_regressions`, `test_provider_catalog_and_denials` (+1) |
+| HC-SDK-008 | Polar integration | BLOCKED_EXTERNAL_PERMISSION | SDK-only | 4/4 | `test_provider_catalog_and_denials` |
+| HC-SDK-009 | COROS integration | BLOCKED_EXTERNAL_PERMISSION | SDK-only | 4/4 | `test_provider_catalog_and_denials` |
+| HC-SDK-010 | Samsung Health integration | BLOCKED_ENVIRONMENT | SDK-only | 9/9 | `test_native_handoff`, `test_provider_catalog_and_denials` |
+| HC-SDK-011 | Suunto integration | BLOCKED_EXTERNAL_PERMISSION | SDK-only | 4/4 | `test_provider_catalog_and_denials` |
+| HC-SDK-012 | FIT file import | COMPLETE_LOCAL | SDK-only | 24/24 | `test_hc_sdk_012_fit`, `test_independent_review_w2_regressions` |
+| HC-SDK-013 | GPX file import | COMPLETE_LOCAL | #10, #12 | 11/11 | `test_hc_sdk_013_gpx`, `test_independent_review_w2_regressions`, `test_reference_api` |
+| HC-SDK-014 | TCX file import | COMPLETE_LOCAL | SDK-only | 13/13 | `test_hc_sdk_014_tcx`, `test_independent_review_w2_regressions`, `test_independent_review_w3w4_regressions` |
+| HC-SDK-015 | CSV and JSON import | COMPLETE_LOCAL | SDK-only | 25/25 | `test_hc_sdk_015_tabular`, `test_independent_review_w2_regressions` |
+| HC-SDK-016 | OAuth 2.0 authentication | COMPLETE_LOCAL | SDK-only | 27/27 | `test_hc_sdk_016_oauth`, `test_independent_review_w3w4_regressions` |
+| HC-SDK-017 | Automatic token refresh | COMPLETE_LOCAL | SDK-only | 9/9 | `test_hc_sdk_017_token_refresh`, `test_independent_review_w3w4_regressions` |
+| HC-SDK-018 | Secure token storage | COMPLETE_LOCAL | SDK-only | 7/7 | `test_hc_sdk_018_token_storage` |
+| HC-SDK-019 | Multiple provider connections | COMPLETE_LOCAL | SDK-only | 4/4 | `test_hc_sdk_019_multiple_connections` |
+| HC-SDK-020 | Connection health monitoring | COMPLETE_LOCAL | SDK-only | 3/3 | `test_hc_sdk_020_connection_health` |
+| HC-SDK-021 | Reconnection management | COMPLETE_LOCAL | SDK-only | 9/9 | `test_hc_sdk_021_reconnection`, `test_independent_review_w3w4_regressions` |
+| HC-SDK-022 | Consent and permission management | COMPLETE_LOCAL | #5, #11 | 20/20 | `test_hc_sdk_022_consent`, `test_reference_api` |
+| HC-SDK-023 | Provider capability discovery | COMPLETE_LOCAL | SDK-only | 3/3 | `test_hc_sdk_023_capability_discovery` |
+| HC-SDK-024 | Connection revocation | COMPLETE_LOCAL | SDK-only | 15/15 | `test_hc_sdk_024_revocation`, `test_independent_review_w3w4_regressions` |
+| HC-SDK-025 | Provider account mapping | COMPLETE_LOCAL | SDK-only | 3/3 | `test_hc_sdk_025_account_mapping` |
+| HC-SDK-026 | Running activities | COMPLETE_LOCAL | SDK-only | 9/9 | `test_hc_sdk_026_running`, `test_independent_review_w2_regressions` |
+| HC-SDK-027 | Walking activities | COMPLETE_LOCAL | SDK-only | 5/5 | `test_hc_sdk_027_walking` |
+| HC-SDK-028 | Cycling activities | COMPLETE_LOCAL | SDK-only | 3/3 | `test_hc_sdk_028_cycling` |
+| HC-SDK-029 | Swimming activities | COMPLETE_LOCAL | SDK-only | 3/3 | `test_hc_sdk_029_swimming` |
+| HC-SDK-030 | Strength training | COMPLETE_LOCAL | SDK-only | 3/3 | `test_hc_sdk_030_strength` |
+| HC-SDK-031 | Multisport and triathlon | COMPLETE_LOCAL | SDK-only | 3/3 | `test_hc_sdk_031_multisport` |
+| HC-SDK-032 | Heart rate | COMPLETE_LOCAL | SDK-only | 5/5 | `test_hc_sdk_032_heart_rate`, `test_independent_review_w2_regressions` |
+| HC-SDK-033 | Resting heart rate | COMPLETE_LOCAL | SDK-only | 3/3 | `test_hc_sdk_033_resting_hr` |
+| HC-SDK-034 | Heart rate variability (HRV) | COMPLETE_LOCAL | SDK-only | 4/4 | `test_hc_sdk_034_hrv` |
+| HC-SDK-035 | VO₂ max | COMPLETE_LOCAL | SDK-only | 2/2 | `test_hc_sdk_035_vo2max` |
+| HC-SDK-036 | Sleep duration and stages | COMPLETE_LOCAL | SDK-only | 3/3 | `test_hc_sdk_036_sleep` |
+| HC-SDK-037 | Recovery and readiness | COMPLETE_LOCAL | SDK-only | 3/3 | `test_hc_sdk_037_recovery` |
+| HC-SDK-038 | Stress levels | COMPLETE_LOCAL | SDK-only | 2/2 | `test_hc_sdk_038_stress` |
+| HC-SDK-039 | Blood oxygen | COMPLETE_LOCAL | SDK-only | 2/2 | `test_hc_sdk_039_spo2` |
+| HC-SDK-040 | Respiratory rate | COMPLETE_LOCAL | SDK-only | 2/2 | `test_hc_sdk_040_respiratory` |
+| HC-SDK-041 | Body weight and composition | COMPLETE_LOCAL | SDK-only | 3/3 | `test_hc_sdk_041_body_composition` |
+| HC-SDK-042 | Calories and energy expenditure | COMPLETE_LOCAL | SDK-only | 4/4 | `test_hc_sdk_042_energy` |
+| HC-SDK-043 | Steps and daily activity | COMPLETE_LOCAL | SDK-only | 4/4 | `test_hc_sdk_043_steps` |
+| HC-SDK-044 | Nutrition and hydration | COMPLETE_LOCAL | SDK-only | 3/3 | `test_hc_sdk_044_nutrition` |
+| HC-SDK-045 | GPS and elevation | COMPLETE_LOCAL | SDK-only | 4/4 | `test_hc_sdk_045_gps` |
+| HC-SDK-046 | Training load | COMPLETE_LOCAL | SDK-only | 3/3 | `test_hc_sdk_046_training_load` |
+| HC-SDK-047 | Running dynamics | COMPLETE_LOCAL | SDK-only | 3/3 | `test_hc_sdk_047_running_dynamics` |
+| HC-SDK-048 | Power, cadence and speed | COMPLETE_LOCAL | SDK-only | 4/4 | `test_hc_sdk_048_power_cadence_speed` |
+| HC-SDK-049 | Workout laps and splits | COMPLETE_LOCAL | SDK-only | 4/4 | `test_hc_sdk_049_laps` |
+| HC-SDK-050 | Personal records and race results | COMPLETE_LOCAL | SDK-only | 4/4 | `test_hc_sdk_050_performance` |
+| HC-SDK-051 | Initial historical data import | COMPLETE_LOCAL | #12 | 8/8 | `test_hc_sdk_051_initial_import`, `test_independent_review_w2_regressions`, `test_reference_api` |
+| HC-SDK-052 | Incremental synchronization | COMPLETE_LOCAL | SDK-only | 11/11 | `test_hc_sdk_052_incremental`, `test_independent_review_w3w4_regressions` |
+| HC-SDK-053 | Webhook-based synchronization | COMPLETE_LOCAL | SDK-only | 7/7 | `test_hc_sdk_053_webhook` |
+| HC-SDK-054 | Scheduled synchronization | COMPLETE_LOCAL | SDK-only | 6/6 | `test_hc_sdk_054_scheduled` |
+| HC-SDK-055 | Manual synchronization | COMPLETE_LOCAL | #4, #6 | 15/15 | `test_hc_sdk_055_manual_sync`, `test_reference_api` |
+| HC-SDK-056 | Failed synchronization retry | COMPLETE_LOCAL | SDK-only | 12/12 | `test_hc_sdk_056_retry`, `test_reference_api` |
+| HC-SDK-057 | Cross-provider activity deduplication | COMPLETE_LOCAL | #7 | 6/6 | `test_hc_sdk_057_dedup`, `test_independent_review_w2_regressions` |
+| HC-SDK-058 | Data conflict resolution | COMPLETE_LOCAL | SDK-only | 8/8 | `test_hc_sdk_058_conflict`, `test_independent_review_w2_regressions` |
+| HC-SDK-059 | Historical backfill | COMPLETE_LOCAL | SDK-only | 6/6 | `test_hc_sdk_059_backfill` |
+| HC-SDK-060 | Synchronization checkpoint and status | COMPLETE_LOCAL | #6, #7 | 8/8 | `test_hc_sdk_060_checkpoint` |
+| HC-SDK-061 | Unified activity schema | COMPLETE_LOCAL | SDK-only | 11/11 | `test_hc_sdk_061_activity_schema` |
+| HC-SDK-062 | Unified wellness schema | COMPLETE_LOCAL | SDK-only | 6/6 | `test_hc_sdk_062_wellness_schema` |
+| HC-SDK-063 | Unified sleep schema | COMPLETE_LOCAL | SDK-only | 4/4 | `test_hc_sdk_063_sleep_schema` |
+| HC-SDK-064 | Unified workout schema | COMPLETE_LOCAL | SDK-only | 8/8 | `test_hc_sdk_064_workout_schema` |
+| HC-SDK-065 | Unified body measurement schema | COMPLETE_LOCAL | SDK-only | 7/7 | `test_hc_sdk_065_body_schema` |
+| HC-SDK-066 | Metric and imperial conversion | COMPLETE_LOCAL | SDK-only | 24/24 | `test_hc_sdk_066_units` |
+| HC-SDK-067 | Time zone normalization | COMPLETE_LOCAL | SDK-only | 17/17 | `test_hc_sdk_067_timezones` |
+| HC-SDK-068 | Data provenance and source tracking | COMPLETE_LOCAL | SDK-only | 7/7 | `test_hc_sdk_068_provenance` |
+| HC-SDK-069 | Data quality validation | COMPLETE_LOCAL | SDK-only | 20/20 | `test_hc_sdk_069_quality`, `test_independent_review_w3w4_regressions` |
+| HC-SDK-070 | Provider-specific metric preservation | COMPLETE_LOCAL | SDK-only | 7/7 | `test_hc_sdk_070_provider_metrics`, `test_independent_review_w1_regressions` |
+| HC-SDK-071 | User and tenant isolation | COMPLETE_LOCAL | #8 | 6/6 | `test_hc_sdk_071_isolation`, `test_independent_review_w1_regressions` |
+| HC-SDK-072 | Encryption | COMPLETE_LOCAL | SDK-only | 7/7 | `test_hc_sdk_072_encryption` |
+| HC-SDK-073 | Data classification | COMPLETE_LOCAL | SDK-only | 17/17 | `test_hc_sdk_073_classification` |
+| HC-SDK-074 | Provider-specific usage policies | COMPLETE_LOCAL | SDK-only | 16/16 | `test_hc_sdk_074_source_policy`, `test_independent_review_w1_regressions` |
+| HC-SDK-075 | AI disclosure permission enforcement | COMPLETE_LOCAL | #13 | 14/14 | `test_hc_sdk_075_ai_disclosure`, `test_independent_review_w1_regressions`, `test_reference_api` |
+| HC-SDK-076 | GPS and sensitive data protection | COMPLETE_LOCAL | #13 | 7/7 | `test_hc_sdk_076_sensitive`, `test_reference_api` |
+| HC-SDK-077 | Data retention enforcement | COMPLETE_LOCAL | SDK-only | 5/5 | `test_hc_sdk_077_retention`, `test_independent_review_w1_regressions` |
+| HC-SDK-078 | User data deletion | COMPLETE_LOCAL | #15 | 8/8 | `test_hc_sdk_078_deletion`, `test_reference_api` |
+| HC-SDK-079 | Consent revocation enforcement | COMPLETE_LOCAL | #17, #18, #19 | 11/11 | `test_hc_sdk_079_revocation`, `test_independent_review_w1_regressions`, `test_reference_api` |
+| HC-SDK-080 | Audit logging | COMPLETE_LOCAL | #16 | 6/6 | `test_hc_sdk_080_audit`, `test_independent_review_w1_regressions`, `test_reference_api` |
+| HC-SDK-081 | Data portability | COMPLETE_LOCAL | #14 | 12/12 | `test_hc_sdk_081_portability`, `test_independent_review_w1_regressions`, `test_reference_api` |
+| HC-SDK-082 | Fail-closed data access policy | COMPLETE_LOCAL | #4, #19 | 19/19 | `test_hc_sdk_082_fail_closed`, `test_reference_api` |
+| HC-SDK-083 | Standard provider adapter interface | COMPLETE_LOCAL | SDK-only | 16/16 | `test_architecture`, `test_hc_sdk_083_adapter_interface`, `test_independent_review_w1_regressions` |
+| HC-SDK-084 | SDK configuration and initialization | COMPLETE_LOCAL | SDK-only | 11/11 | `test_hc_sdk_084_config` |
+| HC-SDK-085 | Typed data contracts | COMPLETE_LOCAL | #8 | 18/18 | `test_architecture`, `test_hc_sdk_085_contracts` |
+| HC-SDK-086 | SDK error handling | COMPLETE_LOCAL | SDK-only | 41/41 | `test_hc_sdk_086_errors` |
+| HC-SDK-087 | Provider capability registry | COMPLETE_LOCAL | #3 | 5/5 | `test_hc_sdk_087_registry`, `test_independent_review_w1_regressions` |
+| HC-SDK-088 | Synthetic provider simulator | COMPLETE_LOCAL | #6 | 12/12 | `test_hc_sdk_088_synthetic` |
+| HC-SDK-089 | Developer documentation | COMPLETE_LOCAL | SDK-only | 6/6 | `test_hc_sdk_089_docs` |
+| HC-SDK-090 | Sample applications | COMPLETE_LOCAL | #1, #2 | 28/28 | `test_hc_sdk_090_samples`, `test_postman_artifacts`, `test_reference_api` |
+| HC-SDK-091 | SDK versioning | COMPLETE_LOCAL | SDK-only | 17/17 | `test_hc_sdk_091_versioning` |
+| HC-SDK-092 | Provider contract testing | COMPLETE_LOCAL | SDK-only | 9/9 | `test_hc_sdk_092_contract_suite`, `test_independent_review_w1_regressions` |
+| HC-SDK-093 | SDK observability | COMPLETE_LOCAL | SDK-only | 13/13 | `test_hc_sdk_093_observability` |
+| HC-SDK-094 | Extensible provider registration | COMPLETE_LOCAL | SDK-only | 4/4 | `test_hc_sdk_094_extensions` |
+| HC-SDK-095 | Backward compatibility | COMPLETE_LOCAL | SDK-only | 11/11 | `test_hc_sdk_095_backward_compatibility` |

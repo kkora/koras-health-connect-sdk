@@ -370,7 +370,43 @@ def traceability() -> str:
     ]
     for n, (_folder, name, method, path, _body, status, features, _s) in enumerate(STEPS, 1):
         lines.append(f"| {n} | {name} | {method} | `{path}` | {status} | {', '.join(features)} |")
+    lines += ["", *feature_coverage()]
     return "\n".join(lines) + "\n"
+
+
+def feature_coverage() -> list[str]:
+    """Every baseline feature with its Postman requests (if it is exposed over HTTP) and its automated pytest
+    coverage from the committed evidence ledger (planning/implementation/evidence.json)."""
+    features = json.loads((ROOT / "planning" / "features.json").read_text(encoding="utf-8"))["records"]
+    status = {
+        r["id"]: r["final_status"]
+        for r in json.loads((ROOT / "planning/implementation/feature-status.json").read_text(encoding="utf-8"))[
+            "features"
+        ]
+    }
+    ledger = json.loads((ROOT / "planning/implementation/evidence.json").read_text(encoding="utf-8"))
+    tests = {e["id"]: e["tests"] for e in (ledger["features"] if isinstance(ledger, dict) else ledger)}
+    requests: dict[str, list[int]] = {}
+    for n, step in enumerate(STEPS, 1):
+        for fid in step[6]:
+            requests.setdefault(fid, []).append(n)
+    lines = [
+        "## Feature coverage (all 95 features)",
+        "",
+        "Features without a Postman request are SDK-only (library behaviour with no reference API endpoint); their",
+        "coverage is the automated pytest suite. Counts come from the evidence ledger of the last full run.",
+        "",
+        "| Feature | Name | Status | Postman requests | Automated tests (passed/total) | Test modules |",
+        "|---|---|---|---|---|---|",
+    ]
+    for f in features:
+        fid, ts = f["id"], tests.get(f["id"], [])
+        passed = sum(t["outcome"] == "passed" for t in ts)
+        modules = sorted({t["test"].split("::")[0].rsplit(".", 1)[-1] for t in ts})
+        reqs = ", ".join(f"#{n}" for n in requests.get(fid, [])) or "SDK-only"
+        shown = ", ".join(f"`{m}`" for m in modules[:3]) + (f" (+{len(modules) - 3})" if len(modules) > 3 else "")
+        lines.append(f"| {fid} | {f['name']} | {status.get(fid, '?')} | {reqs} | {passed}/{len(ts)} | {shown or '—'} |")
+    return lines
 
 
 def openapi() -> dict[str, Any]:

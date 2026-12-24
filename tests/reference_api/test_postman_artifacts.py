@@ -47,3 +47,32 @@ def test_environment_ships_placeholders_only_and_targets_loopback():
     assert values["apiKey"].startswith("paste-")  # no key is ever committed
     fixture = (POSTMAN / "fixtures" / "synthetic-run.gpx").read_bytes()
     assert b"<gpx" in fixture and b'creator="koras-synthetic"' in fixture  # generated, not a real route
+
+
+def test_collection_covers_every_exposed_endpoint():
+    import re
+
+    spec = json.loads((ROOT / "samples" / "reference_api" / "openapi.json").read_text(encoding="utf-8"))
+    col = json.loads((POSTMAN / "koras-reference-api.postman_collection.json").read_text(encoding="utf-8"))
+    exercised = set()
+    for item in col["item"][0]["item"]:
+        req = item["request"]
+        path = "/" + "/".join(req["url"]["path"])
+        exercised.add((req["method"], path))
+    missing = []
+    for template, ops in spec["paths"].items():
+        pattern = re.compile("^" + re.sub(r"\{[^/]+\}", "[^/]+", template) + "$")
+        for method in ops:
+            if not any(m == method.upper() and pattern.match(p) for m, p in exercised):
+                missing.append(f"{method.upper()} {template}")
+    assert missing == []
+
+
+def test_every_feature_is_mapped_to_postman_or_automated_tests():
+    text = (ROOT / "samples" / "reference_api" / "TRACEABILITY.md").read_text(encoding="utf-8")
+    rows = [ln for ln in text.splitlines() if ln.startswith("| HC-SDK-")]
+    assert len(rows) == 95
+    for row in rows:
+        cells = [c.strip() for c in row.strip("|").split("|")]
+        passed, total = (int(x) for x in cells[4].split("/"))
+        assert total > 0 and passed == total, row
