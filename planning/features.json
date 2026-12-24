@@ -1,0 +1,3723 @@
+{
+  "version": "0.1-proposed",
+  "count": 95,
+  "records": [
+    {
+      "id": "HC-SDK-001",
+      "name": "Garmin integration",
+      "domain": "Provider connectivity",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "providers/garmin",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-087",
+        "HC-SDK-092",
+        "HC-SDK-016",
+        "HC-SDK-017",
+        "HC-SDK-018",
+        "HC-SDK-022",
+        "HC-SDK-023",
+        "HC-SDK-025",
+        "HC-SDK-052",
+        "HC-SDK-060",
+        "HC-SDK-074",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-001",
+      "test_id": "T-HC-SDK-001",
+      "evidence_id": "E-HC-SDK-001",
+      "scope": "Read only approved Garmin Health/Activity endpoints through a registered, entitled integration; normalize only approved data types.",
+      "acceptance": "Approved entitlement and terms/redistribution record precede connector implementation; permitted fixture fields normalize with provenance; missing scopes and revoked consent fail closed; no API call without gate.",
+      "tests": "Mock scoped consent, pagination, throttling, revocation, unavailable data, normalization and sandbox contract after approval.",
+      "risks": [
+        "R01",
+        "R02",
+        "R09",
+        "R10"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D10",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-001.md"
+    },
+    {
+      "id": "HC-SDK-002",
+      "name": "Strava integration",
+      "domain": "Provider connectivity",
+      "wave": "W4",
+      "scope_disposition": "POLICY_HOLD",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "providers/strava",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-087",
+        "HC-SDK-092",
+        "HC-SDK-016",
+        "HC-SDK-022",
+        "HC-SDK-023",
+        "HC-SDK-074",
+        "HC-SDK-075",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-002",
+      "test_id": "T-HC-SDK-002",
+      "evidence_id": "E-HC-SDK-002",
+      "scope": "Retain the proposed Strava capability solely for traceability while its previous exclusion is reconciled; no connector or alternative ingestion path that defeats the restriction.",
+      "acceptance": "Policy-hold remains until documented legal and owner reconsideration; disabled approach rejects all Strava API requests and AI disclosure; permitted alternatives are separately approved.",
+      "tests": "Negative provider registration, network-block and AI disclosure tests; no live call or copied source data.",
+      "risks": [
+        "R01",
+        "R02",
+        "R09",
+        "R10"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D09",
+        "SDK-D10",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-002.md"
+    },
+    {
+      "id": "HC-SDK-003",
+      "name": "Apple HealthKit integration",
+      "domain": "Provider connectivity",
+      "wave": "W5",
+      "scope_disposition": "CONDITIONAL_MOBILE",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "mobile/ios",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-085",
+        "HC-SDK-087",
+        "HC-SDK-092",
+        "HC-SDK-022",
+        "HC-SDK-023",
+        "HC-SDK-025",
+        "HC-SDK-060",
+        "HC-SDK-068",
+        "HC-SDK-074",
+        "HC-SDK-079",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G8",
+      "requirement_id": "REQ-HC-SDK-003",
+      "test_id": "T-HC-SDK-003",
+      "evidence_id": "E-HC-SDK-003",
+      "scope": "Native Swift HealthKit bridge reads only explicitly authorized data types on supported devices and emits canonical envelopes through a consented handoff; no server-side HealthKit connection.",
+      "acceptance": "Unsupported devices, missing authorization and revoked permission result in no export; paged samples preserve source/time; consented handoff is scoped and documented.",
+      "tests": "Native permission/device tests, synthetic handoff contract and denied/export scenarios; real device use only after approval.",
+      "risks": [
+        "R01",
+        "R02",
+        "R09",
+        "R10",
+        "R17"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D10",
+        "SDK-D18",
+        "SDK-D19"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-003.md"
+    },
+    {
+      "id": "HC-SDK-004",
+      "name": "Android Health Connect integration",
+      "domain": "Provider connectivity",
+      "wave": "W5",
+      "scope_disposition": "CONDITIONAL_MOBILE",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "mobile/android",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-085",
+        "HC-SDK-087",
+        "HC-SDK-092",
+        "HC-SDK-022",
+        "HC-SDK-023",
+        "HC-SDK-025",
+        "HC-SDK-060",
+        "HC-SDK-068",
+        "HC-SDK-074",
+        "HC-SDK-079",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G8",
+      "requirement_id": "REQ-HC-SDK-004",
+      "test_id": "T-HC-SDK-004",
+      "evidence_id": "E-HC-SDK-004",
+      "scope": "Native Kotlin Android Health Connect bridge reads supported, authorized on-device records and provides a controlled handoff; no assumptions of background/history permission.",
+      "acceptance": "Availability, per-type and background/history scopes checked; denied or revoked access prevents collection; change tokens and deletion records handled according to approved platform behavior.",
+      "tests": "Native availability, permission-revocation, changes-token expiry and handoff contract tests.",
+      "risks": [
+        "R01",
+        "R02",
+        "R09",
+        "R10",
+        "R17"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D10",
+        "SDK-D18",
+        "SDK-D19"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-004.md"
+    },
+    {
+      "id": "HC-SDK-005",
+      "name": "Fitbit integration",
+      "domain": "Provider connectivity",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "providers/fitbit",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-087",
+        "HC-SDK-092",
+        "HC-SDK-016",
+        "HC-SDK-017",
+        "HC-SDK-018",
+        "HC-SDK-022",
+        "HC-SDK-023",
+        "HC-SDK-025",
+        "HC-SDK-052",
+        "HC-SDK-060",
+        "HC-SDK-074",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-005",
+      "test_id": "T-HC-SDK-005",
+      "evidence_id": "E-HC-SDK-005",
+      "scope": "Read permitted Fitbit health/activity records only after current platform path, app approval and metric entitlements are verified; no automatic migration assumptions.",
+      "acceptance": "Capability registry advertises only reviewed endpoints/types and scopes; pagination/revocation/source mapping correct; absence never fabricated.",
+      "tests": "Mock OAuth, expired token, scope denial, pagination and field mapping; approved sandbox contract.",
+      "risks": [
+        "R01",
+        "R02",
+        "R09",
+        "R10"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D10",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-005.md"
+    },
+    {
+      "id": "HC-SDK-006",
+      "name": "WHOOP integration",
+      "domain": "Provider connectivity",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "providers/whoop",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-087",
+        "HC-SDK-092",
+        "HC-SDK-016",
+        "HC-SDK-017",
+        "HC-SDK-018",
+        "HC-SDK-022",
+        "HC-SDK-023",
+        "HC-SDK-025",
+        "HC-SDK-052",
+        "HC-SDK-060",
+        "HC-SDK-074",
+        "HC-SDK-075",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-006",
+      "test_id": "T-HC-SDK-006",
+      "evidence_id": "E-HC-SDK-006",
+      "scope": "Read entitled WHOOP workout/recovery/sleep records via approved API and terms; preserve vendor strain/recovery metrics without computing equivalents.",
+      "acceptance": "Legal/owner review identifies data-use and AI limitations, scope-specific access and permitted release; absent/revoked scopes fail closed; no unapproved forwarding.",
+      "tests": "Mock approved endpoint versions/schema, scopes, invalid tokens, rate limits, pagination and denial of AI/export unless approved.",
+      "risks": [
+        "R01",
+        "R02",
+        "R09",
+        "R10"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D10",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-006.md"
+    },
+    {
+      "id": "HC-SDK-007",
+      "name": "Oura integration",
+      "domain": "Provider connectivity",
+      "wave": "W4",
+      "scope_disposition": "POLICY_HOLD",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "providers/oura",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-087",
+        "HC-SDK-092",
+        "HC-SDK-016",
+        "HC-SDK-022",
+        "HC-SDK-023",
+        "HC-SDK-074",
+        "HC-SDK-075",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-007",
+      "test_id": "T-HC-SDK-007",
+      "evidence_id": "E-HC-SDK-007",
+      "scope": "Retain Oura capability for traceability only while prior exclusion is reconciled; no API integration or bypass pending qualified legal and owner reconsideration.",
+      "acceptance": "Policy-hold prevents connector activation and data/AI disclosure; approval must record specific allowed purposes and distribution rights before any reconsidered implementation.",
+      "tests": "Negative registry, policy, network-block and disclosure tests; no Oura calls/data.",
+      "risks": [
+        "R01",
+        "R02",
+        "R09",
+        "R10"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D09",
+        "SDK-D10",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-007.md"
+    },
+    {
+      "id": "HC-SDK-008",
+      "name": "Polar integration",
+      "domain": "Provider connectivity",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "providers/polar",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-087",
+        "HC-SDK-092",
+        "HC-SDK-016",
+        "HC-SDK-017",
+        "HC-SDK-018",
+        "HC-SDK-022",
+        "HC-SDK-023",
+        "HC-SDK-025",
+        "HC-SDK-052",
+        "HC-SDK-060",
+        "HC-SDK-074",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-008",
+      "test_id": "T-HC-SDK-008",
+      "evidence_id": "E-HC-SDK-008",
+      "scope": "Read approved Polar AccessLink activity and wellness records using the selected authorized API version and consent scopes.",
+      "acceptance": "App and consent prerequisites documented; supported records map only available fields; version changes are covered and cross-user reads rejected.",
+      "tests": "Mock user registration, OAuth, scope/consent, pages, webhook events and contract samples.",
+      "risks": [
+        "R01",
+        "R02",
+        "R09",
+        "R10"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D10",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-008.md"
+    },
+    {
+      "id": "HC-SDK-009",
+      "name": "COROS integration",
+      "domain": "Provider connectivity",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "providers/coros",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-087",
+        "HC-SDK-092",
+        "HC-SDK-016",
+        "HC-SDK-017",
+        "HC-SDK-018",
+        "HC-SDK-022",
+        "HC-SDK-023",
+        "HC-SDK-025",
+        "HC-SDK-052",
+        "HC-SDK-060",
+        "HC-SDK-074",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-009",
+      "test_id": "T-HC-SDK-009",
+      "evidence_id": "E-HC-SDK-009",
+      "scope": "Read authorized COROS partner API records only when onboarding, public adapter rights and integration path are confirmed; no use of official provider MCP as a bypass.",
+      "acceptance": "Document partner approval and data/release scope; tests preserve source and reject out-of-scope requests; no partner key in repository.",
+      "tests": "Synthetic OAuth and push/pull events, scope refusal, source mapping, contract tests after entitlement.",
+      "risks": [
+        "R01",
+        "R02",
+        "R09",
+        "R10"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D10",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-009.md"
+    },
+    {
+      "id": "HC-SDK-010",
+      "name": "Samsung Health integration",
+      "domain": "Provider connectivity",
+      "wave": "W5",
+      "scope_disposition": "CONDITIONAL_MOBILE",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "mobile/android/samsung",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-085",
+        "HC-SDK-087",
+        "HC-SDK-092",
+        "HC-SDK-022",
+        "HC-SDK-023",
+        "HC-SDK-025",
+        "HC-SDK-060",
+        "HC-SDK-068",
+        "HC-SDK-074",
+        "HC-SDK-079",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G8",
+      "requirement_id": "REQ-HC-SDK-010",
+      "test_id": "T-HC-SDK-010",
+      "evidence_id": "E-HC-SDK-010",
+      "scope": "Read eligible data from Samsung Health through approved Android SDK and application registration, with separate review of library redistribution.",
+      "acceptance": "Missing partner authorization, unsupported device or missing permission blocks access; vendor binary not redistributed absent rights; handoff is consent-scoped.",
+      "tests": "Device/emulator limitations documented; permitted real-device tests plus synthetic handoff, denial and revocation.",
+      "risks": [
+        "R01",
+        "R02",
+        "R09",
+        "R10",
+        "R17"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D10",
+        "SDK-D18",
+        "SDK-D19"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-010.md"
+    },
+    {
+      "id": "HC-SDK-011",
+      "name": "Suunto integration",
+      "domain": "Provider connectivity",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "providers/suunto",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-087",
+        "HC-SDK-092",
+        "HC-SDK-016",
+        "HC-SDK-017",
+        "HC-SDK-018",
+        "HC-SDK-022",
+        "HC-SDK-023",
+        "HC-SDK-025",
+        "HC-SDK-052",
+        "HC-SDK-060",
+        "HC-SDK-074",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-011",
+      "test_id": "T-HC-SDK-011",
+      "evidence_id": "E-HC-SDK-011",
+      "scope": "Read licensed Suunto Cloud records after partner application, subscription credentials and approved data-use scope are established.",
+      "acceptance": "Approved API path/limits and field matrix recorded; no unauthorized endpoints; records normalize with provenance and scope checks.",
+      "tests": "Mock OAuth/key handling, rate-limit and pagination conditions, invalid consent and approved contract fixtures.",
+      "risks": [
+        "R01",
+        "R02",
+        "R09",
+        "R10"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D10",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-011.md"
+    },
+    {
+      "id": "HC-SDK-012",
+      "name": "FIT file import",
+      "domain": "Provider connectivity",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "file_import/fit",
+      "dependencies": [
+        "HC-SDK-061",
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-071",
+        "HC-SDK-073",
+        "HC-SDK-076",
+        "HC-SDK-082",
+        "HC-SDK-083",
+        "HC-SDK-092"
+      ],
+      "gate": "SDK-G2",
+      "requirement_id": "REQ-HC-SDK-012",
+      "test_id": "T-HC-SDK-012",
+      "evidence_id": "E-HC-SDK-012",
+      "scope": "Parse user-authorized FIT workout files offline using reviewed format/library licensing, bounded size, record counts and malformed-data handling.",
+      "acceptance": "Valid synthetic FIT yields canonical workout with source and supported measurements; corrupt/oversized input is rejected predictably; no network, vendor binaries or restricted fixtures.",
+      "tests": "Golden synthetic valid file, CRC/truncation/developer fields, limits/fuzz, unit/time/privacy checks.",
+      "risks": [
+        "R01",
+        "R03",
+        "R06",
+        "R10"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D11",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-012.md"
+    },
+    {
+      "id": "HC-SDK-013",
+      "name": "GPX file import",
+      "domain": "Provider connectivity",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "file_import/gpx",
+      "dependencies": [
+        "HC-SDK-061",
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-071",
+        "HC-SDK-073",
+        "HC-SDK-076",
+        "HC-SDK-082",
+        "HC-SDK-083",
+        "HC-SDK-092"
+      ],
+      "gate": "SDK-G2",
+      "requirement_id": "REQ-HC-SDK-013",
+      "test_id": "T-HC-SDK-013",
+      "evidence_id": "E-HC-SDK-013",
+      "scope": "Parse authorized GPX tracks/segments and time/elevation where present, with XML parsing protected against external entities.",
+      "acceptance": "Valid multi-segment synthetic GPX maps tracks/time/elevation without fabricated fields; DTD/external entity and resource-limit violations fail; precise routes protected.",
+      "tests": "Valid/invalid XML, multi-segment/missing time, namespace, XXE/entity growth and sensitive location tests.",
+      "risks": [
+        "R01",
+        "R03",
+        "R06",
+        "R10"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D11",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-013.md"
+    },
+    {
+      "id": "HC-SDK-014",
+      "name": "TCX file import",
+      "domain": "Provider connectivity",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "file_import/tcx",
+      "dependencies": [
+        "HC-SDK-061",
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-071",
+        "HC-SDK-073",
+        "HC-SDK-076",
+        "HC-SDK-082",
+        "HC-SDK-083",
+        "HC-SDK-092"
+      ],
+      "gate": "SDK-G2",
+      "requirement_id": "REQ-HC-SDK-014",
+      "test_id": "T-HC-SDK-014",
+      "evidence_id": "E-HC-SDK-014",
+      "scope": "Parse authorized TCX workouts and lap/trackpoint data offline under bounded XML parser rules.",
+      "acceptance": "Synthetic TCX maps sport/laps, time and measured fields with provenance; unsupported extensions tagged, malicious or malformed XML denied.",
+      "tests": "Multi-lap, absent samples, unknown extension, malformed XML, XXE and size fixture tests.",
+      "risks": [
+        "R01",
+        "R03",
+        "R06",
+        "R10"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D11",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-014.md"
+    },
+    {
+      "id": "HC-SDK-015",
+      "name": "CSV and JSON import",
+      "domain": "Provider connectivity",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "file_import/tabular",
+      "dependencies": [
+        "HC-SDK-061",
+        "HC-SDK-062",
+        "HC-SDK-063",
+        "HC-SDK-064",
+        "HC-SDK-065",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-071",
+        "HC-SDK-073",
+        "HC-SDK-076",
+        "HC-SDK-082",
+        "HC-SDK-083",
+        "HC-SDK-092"
+      ],
+      "gate": "SDK-G2",
+      "requirement_id": "REQ-HC-SDK-015",
+      "test_id": "T-HC-SDK-015",
+      "evidence_id": "E-HC-SDK-015",
+      "scope": "Accept documented CSV column mappings and versioned JSON canonical/import formats under bounded streaming validation; reject ambiguous schema and formula injection on export.",
+      "acceptance": "Explicit mapping required; row-level errors and limits are deterministic; canonical JSON validates; no spreadsheet formula execution or automatic network access.",
+      "tests": "Encoding/delimiter/header, null/units, malformed/large JSON, row errors and formula-safe export fixtures.",
+      "risks": [
+        "R01",
+        "R03",
+        "R06",
+        "R10"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D11",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-015.md"
+    },
+    {
+      "id": "HC-SDK-016",
+      "name": "OAuth 2.0 authentication",
+      "domain": "Connection management",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "authentication",
+      "dependencies": [
+        "HC-SDK-018",
+        "HC-SDK-022",
+        "HC-SDK-071",
+        "HC-SDK-074",
+        "HC-SDK-082",
+        "HC-SDK-084",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-016",
+      "test_id": "T-HC-SDK-016",
+      "evidence_id": "E-HC-SDK-016",
+      "scope": "Provide OAuth authorization-code flow integration via maintained library, with state/PKCE where appropriate, exact callback handling and least scopes; consumers own callback endpoints.",
+      "acceptance": "State mismatch, redirect mismatch, token error and unapproved provider fail closed; token/secret values never exposed in logs; only approved flows supported.",
+      "tests": "Mock OAuth callback success, state/PKCE mismatch, invalid client, scopes, denial and no token leakage.",
+      "risks": [
+        "R01",
+        "R04",
+        "R05",
+        "R09"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D10",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-016.md"
+    },
+    {
+      "id": "HC-SDK-017",
+      "name": "Automatic token refresh",
+      "domain": "Connection management",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "authentication",
+      "dependencies": [
+        "HC-SDK-016",
+        "HC-SDK-018",
+        "HC-SDK-020",
+        "HC-SDK-022",
+        "HC-SDK-079",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-017",
+      "test_id": "T-HC-SDK-017",
+      "evidence_id": "E-HC-SDK-017",
+      "scope": "Coordinate refresh per scoped connection, safe token replacement, bounded retries and reconnect on nonrecoverable grant failures.",
+      "acceptance": "Concurrent refresh does not overwrite rotated tokens; expired/revoked grant yields typed reconnect state; secret values remain redacted.",
+      "tests": "Concurrent/race, rotation, invalid_grant, transient error and cancellation tests.",
+      "risks": [
+        "R01",
+        "R04",
+        "R05",
+        "R09"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D10",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-017.md"
+    },
+    {
+      "id": "HC-SDK-018",
+      "name": "Secure token storage",
+      "domain": "Connection management",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "authentication",
+      "dependencies": [
+        "HC-SDK-071",
+        "HC-SDK-072",
+        "HC-SDK-073",
+        "HC-SDK-082",
+        "HC-SDK-084",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-018",
+      "test_id": "T-HC-SDK-018",
+      "evidence_id": "E-HC-SDK-018",
+      "scope": "Define secure token-store interface bound to subject/tenant/provider, with metadata separation and injected consumer-managed encrypted vault; no plaintext default.",
+      "acceptance": "Unencrypted or missing vault adapter rejected outside synthetic testing; no cross-context lookup; deletion and rotation auditable without secret values.",
+      "tests": "Two-scope isolation, vault error, concurrent replacement, redaction and deletion tests.",
+      "risks": [
+        "R01",
+        "R04",
+        "R05",
+        "R09"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D10",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-018.md"
+    },
+    {
+      "id": "HC-SDK-019",
+      "name": "Multiple provider connections",
+      "domain": "Connection management",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "connections",
+      "dependencies": [
+        "HC-SDK-018",
+        "HC-SDK-022",
+        "HC-SDK-023",
+        "HC-SDK-025",
+        "HC-SDK-071",
+        "HC-SDK-079"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-019",
+      "test_id": "T-HC-SDK-019",
+      "evidence_id": "E-HC-SDK-019",
+      "scope": "Support several independently consented provider connections per subject/tenant without implicit data joining or credential reuse.",
+      "acceptance": "Two connections maintain separate scopes, tokens and capability settings; revoking one does not invoke or silently revoke the other.",
+      "tests": "Multi-provider synthetic isolation, parallel failure, revocation and duplicate connection tests.",
+      "risks": [
+        "R01",
+        "R04",
+        "R05",
+        "R09"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D10",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-019.md"
+    },
+    {
+      "id": "HC-SDK-020",
+      "name": "Connection health monitoring",
+      "domain": "Connection management",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "connections",
+      "dependencies": [
+        "HC-SDK-018",
+        "HC-SDK-022",
+        "HC-SDK-025",
+        "HC-SDK-086",
+        "HC-SDK-093"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-020",
+      "test_id": "T-HC-SDK-020",
+      "evidence_id": "E-HC-SDK-020",
+      "scope": "Expose minimal, redacted connection state and diagnostics based on known token metadata and approved operations; not an unsolicited provider poll.",
+      "acceptance": "States distinguish connected, expired, revoked, unavailable and unknown; diagnostics never leak secrets/user data or claim access without evidence.",
+      "tests": "State transitions, failure mapping, no-network default and telemetry redaction tests.",
+      "risks": [
+        "R01",
+        "R04",
+        "R05",
+        "R09"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D10",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-020.md"
+    },
+    {
+      "id": "HC-SDK-021",
+      "name": "Reconnection management",
+      "domain": "Connection management",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "connections",
+      "dependencies": [
+        "HC-SDK-016",
+        "HC-SDK-018",
+        "HC-SDK-020",
+        "HC-SDK-022",
+        "HC-SDK-024",
+        "HC-SDK-025",
+        "HC-SDK-079"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-021",
+      "test_id": "T-HC-SDK-021",
+      "evidence_id": "E-HC-SDK-021",
+      "scope": "Reconnect a specific provider connection with renewed consent while preserving identity and preventing stale grants from reactivation.",
+      "acceptance": "New consent version and token replace old state atomically; failed reconnect remains denied; old connection cannot accidentally change another user's scope.",
+      "tests": "Revoked/stale grants, mismatched account, cancellation and reconnect failure tests.",
+      "risks": [
+        "R01",
+        "R04",
+        "R05",
+        "R09"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D10",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-021.md"
+    },
+    {
+      "id": "HC-SDK-022",
+      "name": "Consent and permission management",
+      "domain": "Connection management",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "privacy",
+      "dependencies": [
+        "HC-SDK-071",
+        "HC-SDK-073",
+        "HC-SDK-085",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-022",
+      "test_id": "T-HC-SDK-022",
+      "evidence_id": "E-HC-SDK-022",
+      "scope": "Define versioned consent grants by subject, tenant, source, data category, purpose, disclosure, scope, expiry and revocation state.",
+      "acceptance": "Missing, expired, unsigned/untrusted consumer-bound grant or mismatched purpose denies access; consent never overrides provider policy.",
+      "tests": "Synthetic allowed and denied consent matrix, expiry, wrong tenant/user and scope mismatch.",
+      "risks": [
+        "R01",
+        "R04",
+        "R05",
+        "R09"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D10",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-022.md"
+    },
+    {
+      "id": "HC-SDK-023",
+      "name": "Provider capability discovery",
+      "domain": "Connection management",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "connections",
+      "dependencies": [
+        "HC-SDK-022",
+        "HC-SDK-074",
+        "HC-SDK-082",
+        "HC-SDK-087"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-023",
+      "test_id": "T-HC-SDK-023",
+      "evidence_id": "E-HC-SDK-023",
+      "scope": "Resolve provider capabilities through explicit approved configuration and authorized discovery, distinguishing unknown/unsupported/denied/available.",
+      "acceptance": "No capability inferred from marketing or provider presence; disabled/unknown source returns unavailable; capabilities scoped per connection.",
+      "tests": "Synthetic provider snapshots, unknown types, revoked grants and denied live discovery tests.",
+      "risks": [
+        "R01",
+        "R04",
+        "R05",
+        "R09"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D10",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-023.md"
+    },
+    {
+      "id": "HC-SDK-024",
+      "name": "Connection revocation",
+      "domain": "Connection management",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "connections",
+      "dependencies": [
+        "HC-SDK-018",
+        "HC-SDK-022",
+        "HC-SDK-025",
+        "HC-SDK-079",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-024",
+      "test_id": "T-HC-SDK-024",
+      "evidence_id": "E-HC-SDK-024",
+      "scope": "Revoke local authorization and remove credential access; optionally call approved provider revocation endpoint only through explicit consented flow.",
+      "acceptance": "Local access disabled immediately; failed upstream revoke is tracked without marking it successful; other connections unaffected.",
+      "tests": "Local revoke, provider endpoint unavailable, racing sync and repeat revoke.",
+      "risks": [
+        "R01",
+        "R04",
+        "R05",
+        "R09"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D10",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-024.md"
+    },
+    {
+      "id": "HC-SDK-025",
+      "name": "Provider account mapping",
+      "domain": "Connection management",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "connections",
+      "dependencies": [
+        "HC-SDK-071",
+        "HC-SDK-068",
+        "HC-SDK-087",
+        "HC-SDK-022",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-025",
+      "test_id": "T-HC-SDK-025",
+      "evidence_id": "E-HC-SDK-025",
+      "scope": "Map provider-issued account identity to a consumer-owned subject and connection without relying on email/name matching.",
+      "acceptance": "Collision and account mismatch rejected; mapping stable per tenant and provider; no raw account identifiers in public logs.",
+      "tests": "Subject-binding, account switching, collision and cross-tenant mapping tests.",
+      "risks": [
+        "R01",
+        "R04",
+        "R05",
+        "R09"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D10",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-025.md"
+    },
+    {
+      "id": "HC-SDK-026",
+      "name": "Running activities",
+      "domain": "Fitness and health data",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/activity",
+      "dependencies": [
+        "HC-SDK-061",
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069"
+      ],
+      "gate": "SDK-G3",
+      "requirement_id": "REQ-HC-SDK-026",
+      "test_id": "T-HC-SDK-026",
+      "evidence_id": "E-HC-SDK-026",
+      "scope": "Normalize source running sessions, elapsed/moving timing and reported distance; do not compute coaching or performance predictions.",
+      "acceptance": "Supported running records map sport, time, distance and unit; missing metrics remain unknown; each record preserves source identity.",
+      "tests": "Synthetic run/session, pause/missing distance, mixed units and source provenance.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-026.md"
+    },
+    {
+      "id": "HC-SDK-027",
+      "name": "Walking activities",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/activity",
+      "dependencies": [
+        "HC-SDK-061",
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-027",
+      "test_id": "T-HC-SDK-027",
+      "evidence_id": "E-HC-SDK-027",
+      "scope": "Normalize walking sessions separately from running, preserving source totals and timing.",
+      "acceptance": "Walking type is not misclassified as running; source-specific terms mapped explicitly; unknown categories retained.",
+      "tests": "Walking vs run fixture, missing duration, units and unsupported activity subtype.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-027.md"
+    },
+    {
+      "id": "HC-SDK-028",
+      "name": "Cycling activities",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/activity",
+      "dependencies": [
+        "HC-SDK-061",
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-028",
+      "test_id": "T-HC-SDK-028",
+      "evidence_id": "E-HC-SDK-028",
+      "scope": "Normalize cycling workouts and measured distance/time, with optional source power/cadence.",
+      "acceptance": "Missing sensors stay absent; speed/power units explicit; stationary cycling need not have GPS.",
+      "tests": "Road/indoor cycling, missing GPS and power, typed provenance.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-028.md"
+    },
+    {
+      "id": "HC-SDK-029",
+      "name": "Swimming activities",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/activity",
+      "dependencies": [
+        "HC-SDK-061",
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-029",
+      "test_id": "T-HC-SDK-029",
+      "evidence_id": "E-HC-SDK-029",
+      "scope": "Normalize pool/open-water swim sessions, source laps/lengths and distance where available.",
+      "acceptance": "Pool length units distinguished from total distance; no synthetic route; open-water and pool type explicit.",
+      "tests": "Pool yards/meters, open-water missing GPS, laps/lengths and missing fields.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-029.md"
+    },
+    {
+      "id": "HC-SDK-030",
+      "name": "Strength training",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/activity",
+      "dependencies": [
+        "HC-SDK-061",
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-030",
+      "test_id": "T-HC-SDK-030",
+      "evidence_id": "E-HC-SDK-030",
+      "scope": "Normalize strength sessions, source exercise sets/repetitions/loads when supplied; no exercise recommendation.",
+      "acceptance": "Sets/reps/load retained with units and source; sparse or unknown exercises preserved without guessing.",
+      "tests": "Bodyweight/load, missing set entries, unsupported exercise and mixed units.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-030.md"
+    },
+    {
+      "id": "HC-SDK-031",
+      "name": "Multisport and triathlon",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/activity",
+      "dependencies": [
+        "HC-SDK-061",
+        "HC-SDK-064",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-026"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-031",
+      "test_id": "T-HC-SDK-031",
+      "evidence_id": "E-HC-SDK-031",
+      "scope": "Preserve multisport session parent/leg/transition identities, timing and available leg data without double-counting total session.",
+      "acceptance": "Leg relationships validated; overlap/transition handled explicitly; totals not double-counted or invented.",
+      "tests": "Synthetic triathlon transitions, missing leg, overlap and nested source IDs.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-031.md"
+    },
+    {
+      "id": "HC-SDK-032",
+      "name": "Heart rate",
+      "domain": "Fitness and health data",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/wellness",
+      "dependencies": [
+        "HC-SDK-062",
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069"
+      ],
+      "gate": "SDK-G3",
+      "requirement_id": "REQ-HC-SDK-032",
+      "test_id": "T-HC-SDK-032",
+      "evidence_id": "E-HC-SDK-032",
+      "scope": "Represent reported heart-rate samples and source summaries in bpm with observation time and provenance.",
+      "acceptance": "Absent, invalid or unsupported samples distinguish missing vs zero; source average/max not silently recomputed.",
+      "tests": "Synthetic samples/summary, invalid bpm, timestamp missing and provenance.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-032.md"
+    },
+    {
+      "id": "HC-SDK-033",
+      "name": "Resting heart rate",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/wellness",
+      "dependencies": [
+        "HC-SDK-062",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-033",
+      "test_id": "T-HC-SDK-033",
+      "evidence_id": "E-HC-SDK-033",
+      "scope": "Represent source-reported resting heart rate with method/window metadata if available; no clinical interpretation.",
+      "acceptance": "Resting vs workout measurements remain distinct; source/window retained, unknown method explicit.",
+      "tests": "RHR vs HR series, date/window and source differences.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-033.md"
+    },
+    {
+      "id": "HC-SDK-034",
+      "name": "Heart rate variability (HRV)",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/wellness",
+      "dependencies": [
+        "HC-SDK-062",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-070"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-034",
+      "test_id": "T-HC-SDK-034",
+      "evidence_id": "E-HC-SDK-034",
+      "scope": "Represent reported HRV with source metric method (e.g. RMSSD or SDNN), units and measurement window.",
+      "acceptance": "Methods are not treated as interchangeable; absent method marked unknown; provider values preserved.",
+      "tests": "Synthetic HRV methods, unknown method, units and window.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-034.md"
+    },
+    {
+      "id": "HC-SDK-035",
+      "name": "VO₂ max",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/wellness",
+      "dependencies": [
+        "HC-SDK-062",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-070"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-035",
+      "test_id": "T-HC-SDK-035",
+      "evidence_id": "E-HC-SDK-035",
+      "scope": "Represent source-estimated VO2 max and context; no new VO2 max estimation or diagnostic claim.",
+      "acceptance": "Units/method/context retained; incompatible estimates not merged; no value fabricated for missing source.",
+      "tests": "Synthetic measurements, missing method, alternate unit and source context.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-035.md"
+    },
+    {
+      "id": "HC-SDK-036",
+      "name": "Sleep duration and stages",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/sleep",
+      "dependencies": [
+        "HC-SDK-063",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-070"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-036",
+      "test_id": "T-HC-SDK-036",
+      "evidence_id": "E-HC-SDK-036",
+      "scope": "Normalize sleep sessions and source stages with time zones, intervals and unknown stage labels.",
+      "acceptance": "Stage mapping traceable; unknown stage retained; inconsistent intervals flagged, no stage inference.",
+      "tests": "Overnight/DST, overlap, gaps, unknown stage and segment totals.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-036.md"
+    },
+    {
+      "id": "HC-SDK-037",
+      "name": "Recovery and readiness",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/wellness",
+      "dependencies": [
+        "HC-SDK-062",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-070"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-037",
+      "test_id": "T-HC-SDK-037",
+      "evidence_id": "E-HC-SDK-037",
+      "scope": "Preserve source-specific recovery/readiness/score values with scale, methodology label if supplied and window.",
+      "acceptance": "Scores from different vendors not equated or transformed into a universal score; no score generated.",
+      "tests": "Different score scales, missing value and metadata; policy-filtered output.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-037.md"
+    },
+    {
+      "id": "HC-SDK-038",
+      "name": "Stress levels",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/wellness",
+      "dependencies": [
+        "HC-SDK-062",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-070"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-038",
+      "test_id": "T-HC-SDK-038",
+      "evidence_id": "E-HC-SDK-038",
+      "scope": "Preserve source-reported stress measures and scale/window; no mental-health diagnosis.",
+      "acceptance": "Raw source scale and timestamp preserved; no assumed equivalence between providers.",
+      "tests": "Different stress scales, missing source window, unsupported units.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-038.md"
+    },
+    {
+      "id": "HC-SDK-039",
+      "name": "Blood oxygen",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/wellness",
+      "dependencies": [
+        "HC-SDK-062",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-073"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-039",
+      "test_id": "T-HC-SDK-039",
+      "evidence_id": "E-HC-SDK-039",
+      "scope": "Represent reported blood oxygen percentage with source/time and quality information, not diagnosis.",
+      "acceptance": "Valid source values map to explicit percentage; impossible/unsupported values flagged; no alert or conclusion generated.",
+      "tests": "Synthetic percent unit/range, missing samples, quality flags.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-039.md"
+    },
+    {
+      "id": "HC-SDK-040",
+      "name": "Respiratory rate",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/wellness",
+      "dependencies": [
+        "HC-SDK-062",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-040",
+      "test_id": "T-HC-SDK-040",
+      "evidence_id": "E-HC-SDK-040",
+      "scope": "Normalize source-reported respiratory rates with breaths/minute and observation window.",
+      "acceptance": "Source and method preserved; missing samples never inferred; units explicit.",
+      "tests": "Sleep and activity respiratory samples, invalid values and missing timestamps.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-040.md"
+    },
+    {
+      "id": "HC-SDK-041",
+      "name": "Body weight and composition",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/body",
+      "dependencies": [
+        "HC-SDK-065",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-073"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-041",
+      "test_id": "T-HC-SDK-041",
+      "evidence_id": "E-HC-SDK-041",
+      "scope": "Represent reported weight and body-composition measures with unit, method and observation time.",
+      "acceptance": "Composition types distinct; non-comparable methods not conflated; protected classification applies.",
+      "tests": "kg/lb, body-fat percentage, unknown method, missing fields and privacy.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-041.md"
+    },
+    {
+      "id": "HC-SDK-042",
+      "name": "Calories and energy expenditure",
+      "domain": "Fitness and health data",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/wellness",
+      "dependencies": [
+        "HC-SDK-062",
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069"
+      ],
+      "gate": "SDK-G3",
+      "requirement_id": "REQ-HC-SDK-042",
+      "test_id": "T-HC-SDK-042",
+      "evidence_id": "E-HC-SDK-042",
+      "scope": "Represent reported activity energy and daily energy with kcal/kJ units and source context.",
+      "acceptance": "Active vs total energy not conflated; conversions documented; no calorie prescription.",
+      "tests": "Synthetic energy values and active/total categories, missing data and conversions.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-042.md"
+    },
+    {
+      "id": "HC-SDK-043",
+      "name": "Steps and daily activity",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/wellness",
+      "dependencies": [
+        "HC-SDK-062",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-043",
+      "test_id": "T-HC-SDK-043",
+      "evidence_id": "E-HC-SDK-043",
+      "scope": "Represent reported steps and daily activity totals with the source observation window and aggregation basis.",
+      "acceptance": "Daily totals retain source local-day context; overlapping source totals are not summed automatically.",
+      "tests": "Day boundaries, overlapping sources, missing time zone, integer counts.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-043.md"
+    },
+    {
+      "id": "HC-SDK-044",
+      "name": "Nutrition and hydration",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/wellness",
+      "dependencies": [
+        "HC-SDK-062",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-073"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-044",
+      "test_id": "T-HC-SDK-044",
+      "evidence_id": "E-HC-SDK-044",
+      "scope": "Normalize reported nutrition/hydration logs with explicit quantities and units; no diet recommendations or inference.",
+      "acceptance": "Only supplied entries map; units and meal/observation context preserved; no targets recommended.",
+      "tests": "Synthetic log units, missing label, negative/invalid quantity, consent refusal.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-044.md"
+    },
+    {
+      "id": "HC-SDK-045",
+      "name": "GPS and elevation",
+      "domain": "Fitness and health data",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/location",
+      "dependencies": [
+        "HC-SDK-061",
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-076",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G3",
+      "requirement_id": "REQ-HC-SDK-045",
+      "test_id": "T-HC-SDK-045",
+      "evidence_id": "E-HC-SDK-045",
+      "scope": "Represent authorized GPS trackpoints and source elevation values with coordinate/time accuracy and explicit sensitive classification.",
+      "acceptance": "Route access requires explicit purpose and location scope; invalid coordinates rejected; no route in logs or default export.",
+      "tests": "Bounds, altitude units, missing route, GPX/TCX map and negative disclosure tests.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-045.md"
+    },
+    {
+      "id": "HC-SDK-046",
+      "name": "Training load",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/wellness",
+      "dependencies": [
+        "HC-SDK-062",
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-070"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-046",
+      "test_id": "T-HC-SDK-046",
+      "evidence_id": "E-HC-SDK-046",
+      "scope": "Preserve reported training-load measures with method, score scale and aggregation window; no computed load model.",
+      "acceptance": "Vendor scores are not equivalent and no model fills missing load; source identifier retained.",
+      "tests": "Synthetic source-specific load types, missing method and overlapping windows.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-046.md"
+    },
+    {
+      "id": "HC-SDK-047",
+      "name": "Running dynamics",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/activity",
+      "dependencies": [
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-070"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-047",
+      "test_id": "T-HC-SDK-047",
+      "evidence_id": "E-HC-SDK-047",
+      "scope": "Represent source running dynamics such as vertical oscillation and ground contact time with documented units.",
+      "acceptance": "Unknown/missing dynamics not fabricated; measurement types remain distinct.",
+      "tests": "Synthetic dynamics samples with units/cadence context and unsupported metrics.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-047.md"
+    },
+    {
+      "id": "HC-SDK-048",
+      "name": "Power, cadence and speed",
+      "domain": "Fitness and health data",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/activity",
+      "dependencies": [
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069"
+      ],
+      "gate": "SDK-G3",
+      "requirement_id": "REQ-HC-SDK-048",
+      "test_id": "T-HC-SDK-048",
+      "evidence_id": "E-HC-SDK-048",
+      "scope": "Represent source power, cadence and speed samples/summaries as typed units; cadence semantics tied to sport.",
+      "acceptance": "Watts, speed and cadence units separated; missing sensors absent; cycling versus running cadence labeled.",
+      "tests": "Synthetic units, zero vs absent, sport-specific cadence and timestamp alignment.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-048.md"
+    },
+    {
+      "id": "HC-SDK-049",
+      "name": "Workout laps and splits",
+      "domain": "Fitness and health data",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/activity",
+      "dependencies": [
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069"
+      ],
+      "gate": "SDK-G3",
+      "requirement_id": "REQ-HC-SDK-049",
+      "test_id": "T-HC-SDK-049",
+      "evidence_id": "E-HC-SDK-049",
+      "scope": "Normalize provided workout laps and splits, retaining hierarchy, intervals and totals exactly when available.",
+      "acceptance": "Lap identities and order deterministic; overlaps flagged; no splits invented or totals silently corrected.",
+      "tests": "Multi-lap, manual/automatic lap, overlapping intervals and missing totals.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-049.md"
+    },
+    {
+      "id": "HC-SDK-050",
+      "name": "Personal records and race results",
+      "domain": "Fitness and health data",
+      "wave": "W3",
+      "scope_disposition": "PROPOSED_LATER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "metrics/activity",
+      "dependencies": [
+        "HC-SDK-061",
+        "HC-SDK-064",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-070"
+      ],
+      "gate": "SDK-G3 (expanded scope)",
+      "requirement_id": "REQ-HC-SDK-050",
+      "test_id": "T-HC-SDK-050",
+      "evidence_id": "E-HC-SDK-050",
+      "scope": "Preserve imported source-reported records and race results with distance category, elapsed time and provenance; no leaderboard reconstruction.",
+      "acceptance": "Disputed/missing timing remains explicit; records not inferred from arbitrary activities; no external race scraping.",
+      "tests": "Synthetic race result/record, duplicate result, invalid duration and unsupported distance.",
+      "risks": [
+        "R02",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-050.md"
+    },
+    {
+      "id": "HC-SDK-051",
+      "name": "Initial historical data import",
+      "domain": "Synchronization",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "synchronization",
+      "dependencies": [
+        "HC-SDK-055",
+        "HC-SDK-060",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-071",
+        "HC-SDK-082",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G4",
+      "requirement_id": "REQ-HC-SDK-051",
+      "test_id": "T-HC-SDK-051",
+      "evidence_id": "E-HC-SDK-051",
+      "scope": "Perform initial authorized import through adapters, bounded batches and a consumer transaction/acknowledgment interface without an assumed history horizon.",
+      "acceptance": "Available requested window imported; partial/cancelled batch does not advance durable checkpoint; unauthorized data denied.",
+      "tests": "Synthetic multiple-page/file backfill, out-of-order record, cancellation and failed acknowledgment.",
+      "risks": [
+        "R04",
+        "R05",
+        "R07"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-051.md"
+    },
+    {
+      "id": "HC-SDK-052",
+      "name": "Incremental synchronization",
+      "domain": "Synchronization",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "synchronization",
+      "dependencies": [
+        "HC-SDK-051",
+        "HC-SDK-056",
+        "HC-SDK-060",
+        "HC-SDK-079",
+        "HC-SDK-082",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-052",
+      "test_id": "T-HC-SDK-052",
+      "evidence_id": "E-HC-SDK-052",
+      "scope": "Use provider-supported opaque cursors/time windows for incremental reads; checkpoint after durable consumer acknowledgment only.",
+      "acceptance": "Repeat, overlapping window or failed acknowledgment yields replay-safe results; expired cursor requires explicit reset plan.",
+      "tests": "Mock continuation, repeated page, out-of-order events, stale cursor and persistence fault.",
+      "risks": [
+        "R04",
+        "R05",
+        "R07"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-052.md"
+    },
+    {
+      "id": "HC-SDK-053",
+      "name": "Webhook-based synchronization",
+      "domain": "Synchronization",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "synchronization",
+      "dependencies": [
+        "HC-SDK-052",
+        "HC-SDK-056",
+        "HC-SDK-060",
+        "HC-SDK-079",
+        "HC-SDK-082",
+        "HC-SDK-086",
+        "HC-SDK-093"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-053",
+      "test_id": "T-HC-SDK-053",
+      "evidence_id": "E-HC-SDK-053",
+      "scope": "Define library primitives for verified webhook payloads and event handling; consumer owns HTTPS endpoint, secret management and job dispatch.",
+      "acceptance": "Unsupported/invalid signature or replay rejected; valid permitted event triggers scoped synchronization, not direct untrusted mutation.",
+      "tests": "Mock signature, timestamp skew, replay, invalid tenant, delivery retry and denial.",
+      "risks": [
+        "R04",
+        "R05",
+        "R07"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-053.md"
+    },
+    {
+      "id": "HC-SDK-054",
+      "name": "Scheduled synchronization",
+      "domain": "Synchronization",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "synchronization",
+      "dependencies": [
+        "HC-SDK-052",
+        "HC-SDK-055",
+        "HC-SDK-056",
+        "HC-SDK-060",
+        "HC-SDK-079",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-054",
+      "test_id": "T-HC-SDK-054",
+      "evidence_id": "E-HC-SDK-054",
+      "scope": "Expose schedule-safe invocation and checkpoint coordination primitives, not a hosted scheduler.",
+      "acceptance": "Concurrent invocations for same scope are serialized/idempotent; revoked grant interrupts next work unit; no scheduler or service starts by default.",
+      "tests": "Synthetic overlapping invocations, lock failure, cancellation and revoked grant.",
+      "risks": [
+        "R04",
+        "R05",
+        "R07"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-054.md"
+    },
+    {
+      "id": "HC-SDK-055",
+      "name": "Manual synchronization",
+      "domain": "Synchronization",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "synchronization",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-084",
+        "HC-SDK-086",
+        "HC-SDK-088",
+        "HC-SDK-060",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G4",
+      "requirement_id": "REQ-HC-SDK-055",
+      "test_id": "T-HC-SDK-055",
+      "evidence_id": "E-HC-SDK-055",
+      "scope": "Expose explicit manual import/sync invocation with scoped context, bounded work, cancellation and result status.",
+      "acceptance": "No automatic network by default; consumer controls invocation; invalid context denied; status does not expose raw data.",
+      "tests": "Fake provider/file manual run, user cancellation, invalid config and redacted result.",
+      "risks": [
+        "R04",
+        "R05",
+        "R07"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-055.md"
+    },
+    {
+      "id": "HC-SDK-056",
+      "name": "Failed synchronization retry",
+      "domain": "Synchronization",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "synchronization",
+      "dependencies": [
+        "HC-SDK-086",
+        "HC-SDK-093",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G4",
+      "requirement_id": "REQ-HC-SDK-056",
+      "test_id": "T-HC-SDK-056",
+      "evidence_id": "E-HC-SDK-056",
+      "scope": "Bound retries for transient failures with jitter, caps, cancellation and provider limits; never retry authorization/validation failures blindly.",
+      "acceptance": "Transient failures retry within configured budget; permanent/denied failures stop; Retry-After honored when supported.",
+      "tests": "Synthetic 429, timeout, 5xx, 401/403, capped attempts, deterministic clock and cancellation.",
+      "risks": [
+        "R04",
+        "R05",
+        "R07"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-056.md"
+    },
+    {
+      "id": "HC-SDK-057",
+      "name": "Cross-provider activity deduplication",
+      "domain": "Synchronization",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "synchronization",
+      "dependencies": [
+        "HC-SDK-060",
+        "HC-SDK-061",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-071",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G4",
+      "requirement_id": "REQ-HC-SDK-057",
+      "test_id": "T-HC-SDK-057",
+      "evidence_id": "E-HC-SDK-057",
+      "scope": "Detect exact duplicate identity idempotently and propose conservative cross-source candidates without destructive merging.",
+      "acceptance": "Exact source retries do not duplicate; suspected matches retain separate provenance; no cross-user/tenant comparisons.",
+      "tests": "Exact duplicate, similar-but-distinct sessions, multi-source candidates, collision and tenant isolation.",
+      "risks": [
+        "R04",
+        "R05",
+        "R07"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-057.md"
+    },
+    {
+      "id": "HC-SDK-058",
+      "name": "Data conflict resolution",
+      "domain": "Synchronization",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "synchronization",
+      "dependencies": [
+        "HC-SDK-057",
+        "HC-SDK-068",
+        "HC-SDK-069",
+        "HC-SDK-071",
+        "HC-SDK-074",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G4",
+      "requirement_id": "REQ-HC-SDK-058",
+      "test_id": "T-HC-SDK-058",
+      "evidence_id": "E-HC-SDK-058",
+      "scope": "Represent conflicts explicitly with source, version, quality and deterministic policy; preserve conflicting originals unless consumer policy approves resolution.",
+      "acceptance": "Unresolved conflict remains visible; no silent destructive overwrite; source-specific policy and scope enforced.",
+      "tests": "Different sources/values, concurrent edits, policy-disabled merge and deterministic resolution.",
+      "risks": [
+        "R04",
+        "R05",
+        "R07"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-058.md"
+    },
+    {
+      "id": "HC-SDK-059",
+      "name": "Historical backfill",
+      "domain": "Synchronization",
+      "wave": "W4",
+      "scope_disposition": "CONDITIONAL_PROVIDER",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "synchronization",
+      "dependencies": [
+        "HC-SDK-051",
+        "HC-SDK-052",
+        "HC-SDK-056",
+        "HC-SDK-060",
+        "HC-SDK-074",
+        "HC-SDK-079",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G7",
+      "requirement_id": "REQ-HC-SDK-059",
+      "test_id": "T-HC-SDK-059",
+      "evidence_id": "E-HC-SDK-059",
+      "scope": "Execute explicit bounded historical backfill only where user scope, provider history rights/rate limits and requested dates permit.",
+      "acceptance": "Backfill tracks windows independently, dedupes replay; provider limits enforced and canceled/denied backfill stops.",
+      "tests": "Synthetic historical range, partial pages, quota, cursor transitions and revocation.",
+      "risks": [
+        "R04",
+        "R05",
+        "R07"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-059.md"
+    },
+    {
+      "id": "HC-SDK-060",
+      "name": "Synchronization checkpoint and status",
+      "domain": "Synchronization",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "synchronization",
+      "dependencies": [
+        "HC-SDK-068",
+        "HC-SDK-071",
+        "HC-SDK-082",
+        "HC-SDK-085",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G4",
+      "requirement_id": "REQ-HC-SDK-060",
+      "test_id": "T-HC-SDK-060",
+      "evidence_id": "E-HC-SDK-060",
+      "scope": "Define opaque checkpoint/status contract by tenant, subject, provider/connection, query fingerprint and schema version; consumer persists atomically.",
+      "acceptance": "Checkpoint advances after explicit durable acknowledgement and never on partial failure; mismatched context/version rejected; no token or health values leaked.",
+      "tests": "Replay, failure before/after ack, concurrent updates, invalid scope and rollback tests.",
+      "risks": [
+        "R04",
+        "R05",
+        "R07"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D13"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-060.md"
+    },
+    {
+      "id": "HC-SDK-061",
+      "name": "Unified activity schema",
+      "domain": "Universal data model",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "models",
+      "dependencies": [
+        "HC-SDK-085",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-061",
+      "test_id": "T-HC-SDK-061",
+      "evidence_id": "E-HC-SDK-061",
+      "scope": "Define canonical activity/session schema with typed identity, sport, intervals, optional totals and provenance.",
+      "acceptance": "Schema validates required identifiers/time and optional unknown values; activity type extensible with explicit unknown.",
+      "tests": "Schema fixtures, missing identity, negative duration, serialization round trip.",
+      "risks": [
+        "R04",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-061.md"
+    },
+    {
+      "id": "HC-SDK-062",
+      "name": "Unified wellness schema",
+      "domain": "Universal data model",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "models",
+      "dependencies": [
+        "HC-SDK-085",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-062",
+      "test_id": "T-HC-SDK-062",
+      "evidence_id": "E-HC-SDK-062",
+      "scope": "Define canonical wellness observation/samples and aggregates with metric type, unit, time/window, source and quality.",
+      "acceptance": "Sample versus aggregate distinguished; unknown values not represented as zero; unsupported metrics retained only when allowed.",
+      "tests": "Schema, unit/time, null/absent, unknown metric and window fixtures.",
+      "risks": [
+        "R04",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-062.md"
+    },
+    {
+      "id": "HC-SDK-063",
+      "name": "Unified sleep schema",
+      "domain": "Universal data model",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "models",
+      "dependencies": [
+        "HC-SDK-085",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-063",
+      "test_id": "T-HC-SDK-063",
+      "evidence_id": "E-HC-SDK-063",
+      "scope": "Define canonical sleep session/stage interval schema with source labels, quality and optional summaries.",
+      "acceptance": "Interval bounds and stages validated; unknown stage explicit; source timestamps round trip.",
+      "tests": "Overnight/DST, unknown stage, gaps/overlap validation and serialization.",
+      "risks": [
+        "R04",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-063.md"
+    },
+    {
+      "id": "HC-SDK-064",
+      "name": "Unified workout schema",
+      "domain": "Universal data model",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "models",
+      "dependencies": [
+        "HC-SDK-085",
+        "HC-SDK-061",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-064",
+      "test_id": "T-HC-SDK-064",
+      "evidence_id": "E-HC-SDK-064",
+      "scope": "Define canonical workout structure for exercise, laps, trackpoints and samples, without requiring GPS or all sensors.",
+      "acceptance": "Optional measurements preserve absence; nested identity/hierarchy validate; source units preserved.",
+      "tests": "Synthetic workout nested laps and tracks, missing sensors, invalid references.",
+      "risks": [
+        "R04",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-064.md"
+    },
+    {
+      "id": "HC-SDK-065",
+      "name": "Unified body measurement schema",
+      "domain": "Universal data model",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "models",
+      "dependencies": [
+        "HC-SDK-085",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-065",
+      "test_id": "T-HC-SDK-065",
+      "evidence_id": "E-HC-SDK-065",
+      "scope": "Define canonical body-observation types with numeric value, unit, method, timestamp and provenance.",
+      "acceptance": "Typed metric and units validated; missing values explicit; no inferred clinical status.",
+      "tests": "Schema fixtures for mass/composition, invalid units, absent method.",
+      "risks": [
+        "R04",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-065.md"
+    },
+    {
+      "id": "HC-SDK-066",
+      "name": "Metric and imperial conversion",
+      "domain": "Universal data model",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "normalization",
+      "dependencies": [
+        "HC-SDK-085",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-066",
+      "test_id": "T-HC-SDK-066",
+      "evidence_id": "E-HC-SDK-066",
+      "scope": "Provide deterministic documented unit conversions without losing original units or source precision; central registry for unknown/incompatible units.",
+      "acceptance": "Compatible units round-trip within declared tolerance; incompatible units rejected; original value/unit retained when allowed.",
+      "tests": "Metres/miles, kg/lb, kcal/kJ, speed, precision, invalid conversions.",
+      "risks": [
+        "R04",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-066.md"
+    },
+    {
+      "id": "HC-SDK-067",
+      "name": "Time zone normalization",
+      "domain": "Universal data model",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "normalization",
+      "dependencies": [
+        "HC-SDK-085",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-067",
+      "test_id": "T-HC-SDK-067",
+      "evidence_id": "E-HC-SDK-067",
+      "scope": "Normalize timestamps to UTC while retaining original offset/time zone, source local date and unknown-zone marker.",
+      "acceptance": "DST ambiguity/nonexistent local time handled explicitly; no guessed time zone; ordering deterministic.",
+      "tests": "Offset/UTC, DST fold/gap, missing zone and timezone round-trip.",
+      "risks": [
+        "R04",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-067.md"
+    },
+    {
+      "id": "HC-SDK-068",
+      "name": "Data provenance and source tracking",
+      "domain": "Universal data model",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "models",
+      "dependencies": [
+        "HC-SDK-085",
+        "HC-SDK-071"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-068",
+      "test_id": "T-HC-SDK-068",
+      "evidence_id": "E-HC-SDK-068",
+      "scope": "Attach source identity, source record ID/version, ingestion/observation time, transformation lineage and permission reference to each normalized record.",
+      "acceptance": "Provenance required; data origin cannot be silently overwritten; raw payload not copied by default.",
+      "tests": "Round trip, missing sources, transformation lineage, tampering and tenant scope tests.",
+      "risks": [
+        "R04",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-068.md"
+    },
+    {
+      "id": "HC-SDK-069",
+      "name": "Data quality validation",
+      "domain": "Universal data model",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "normalization",
+      "dependencies": [
+        "HC-SDK-061",
+        "HC-SDK-062",
+        "HC-SDK-063",
+        "HC-SDK-064",
+        "HC-SDK-065",
+        "HC-SDK-066",
+        "HC-SDK-067",
+        "HC-SDK-068",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-069",
+      "test_id": "T-HC-SDK-069",
+      "evidence_id": "E-HC-SDK-069",
+      "scope": "Validate schema, dimensions, temporal bounds, quality flags and malformed/unsupported records; return structured errors without exposing raw health data.",
+      "acceptance": "Bad input cannot silently yield a trusted canonical record; missing vs invalid distinct; warnings deterministic.",
+      "tests": "Property-based boundary, malformed fields, missing data, schema mismatch and redaction.",
+      "risks": [
+        "R04",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-069.md"
+    },
+    {
+      "id": "HC-SDK-070",
+      "name": "Provider-specific metric preservation",
+      "domain": "Universal data model",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "normalization",
+      "dependencies": [
+        "HC-SDK-068",
+        "HC-SDK-073",
+        "HC-SDK-074",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-070",
+      "test_id": "T-HC-SDK-070",
+      "evidence_id": "E-HC-SDK-070",
+      "scope": "Allow approved namespaced extension values with preserved original source units/method and explicit schema metadata; no auto-disclosure.",
+      "acceptance": "Unknown/provider-specific metric retained only if allowed; deny by default on external or AI access; collision-free namespaces.",
+      "tests": "Extension registry, unknown namespaces, policy rejection and serialization tests.",
+      "risks": [
+        "R04",
+        "R08",
+        "R11"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D17"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-070.md"
+    },
+    {
+      "id": "HC-SDK-071",
+      "name": "User and tenant isolation",
+      "domain": "Security and privacy",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "privacy",
+      "dependencies": [
+        "HC-SDK-085",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G1 / G5",
+      "requirement_id": "REQ-HC-SDK-071",
+      "test_id": "T-HC-SDK-071",
+      "evidence_id": "E-HC-SDK-071",
+      "scope": "Bind all operations to an explicit consumer-owned tenant/subject/connection context; no global mutable user state.",
+      "acceptance": "Missing or inconsistent context rejects operations; cross-context records/checkpoints cannot be read or resolved.",
+      "tests": "Two-tenant/two-user negative tests, absent context, forged record binding.",
+      "risks": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D12",
+        "SDK-D13",
+        "SDK-D14"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-071.md"
+    },
+    {
+      "id": "HC-SDK-072",
+      "name": "Encryption",
+      "domain": "Security and privacy",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "privacy",
+      "dependencies": [
+        "HC-SDK-071",
+        "HC-SDK-073",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G1 / G5",
+      "requirement_id": "REQ-HC-SDK-072",
+      "test_id": "T-HC-SDK-072",
+      "evidence_id": "E-HC-SDK-072",
+      "scope": "Define encrypted persistence/secret-store capabilities and secure transport expectations through injected adapters; no custom cryptography or plaintext production storage.",
+      "acceptance": "Production mode rejects missing secure storage adapter when persistence required; test adapters isolated; no payload/token logs.",
+      "tests": "Synthetic failure of encryption capability, interface conformance, config and redaction.",
+      "risks": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D12",
+        "SDK-D13",
+        "SDK-D14"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-072.md"
+    },
+    {
+      "id": "HC-SDK-073",
+      "name": "Data classification",
+      "domain": "Security and privacy",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "privacy",
+      "dependencies": [
+        "HC-SDK-085"
+      ],
+      "gate": "SDK-G1 / G5",
+      "requirement_id": "REQ-HC-SDK-073",
+      "test_id": "T-HC-SDK-073",
+      "evidence_id": "E-HC-SDK-073",
+      "scope": "Classify data and metadata into sensitivity categories (health, location, identity, secret, ordinary operation) with field-level classifications.",
+      "acceptance": "Every canonical field classifiable; new/unknown field classified restrictive by default; classification available to policy.",
+      "tests": "Field inventory, unknown field, secret/location/health class and policy mapping.",
+      "risks": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D12",
+        "SDK-D13",
+        "SDK-D14"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-073.md"
+    },
+    {
+      "id": "HC-SDK-074",
+      "name": "Provider-specific usage policies",
+      "domain": "Security and privacy",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "privacy",
+      "dependencies": [
+        "HC-SDK-071",
+        "HC-SDK-073",
+        "HC-SDK-022",
+        "HC-SDK-085"
+      ],
+      "gate": "SDK-G1 / G5",
+      "requirement_id": "REQ-HC-SDK-074",
+      "test_id": "T-HC-SDK-074",
+      "evidence_id": "E-HC-SDK-074",
+      "scope": "Define explicit source policy rules for allowed purposes, types, retention, disclosure, redistribution/AI use and versioned approvals; no assumptions about legal rights.",
+      "acceptance": "Unreviewed source/purpose denies; consent alone insufficient; provider restrictions cannot be relaxed by consumer config.",
+      "tests": "Deny-by-default, conflicting policy/consent, stale policy and purpose/destination matrix.",
+      "risks": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D12",
+        "SDK-D13",
+        "SDK-D14"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-074.md"
+    },
+    {
+      "id": "HC-SDK-075",
+      "name": "AI disclosure permission enforcement",
+      "domain": "Security and privacy",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "privacy",
+      "dependencies": [
+        "HC-SDK-022",
+        "HC-SDK-074",
+        "HC-SDK-076",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G1 / G5",
+      "requirement_id": "REQ-HC-SDK-075",
+      "test_id": "T-HC-SDK-075",
+      "evidence_id": "E-HC-SDK-075",
+      "scope": "Enforce a dedicated AI disclosure policy decision over authorized fields and destination/purpose; SDK remains MCP-independent.",
+      "acceptance": "No AI/LLM data release unless source policy and consent explicitly allow; location/unknown extensions denied unless specifically authorized.",
+      "tests": "Synthetic AI-policy deny/allow, prohibited source, revoked consent, field filtering and destination mismatch.",
+      "risks": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D12",
+        "SDK-D13",
+        "SDK-D14"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-075.md"
+    },
+    {
+      "id": "HC-SDK-076",
+      "name": "GPS and sensitive data protection",
+      "domain": "Security and privacy",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "privacy",
+      "dependencies": [
+        "HC-SDK-073",
+        "HC-SDK-074",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G1 / G5",
+      "requirement_id": "REQ-HC-SDK-076",
+      "test_id": "T-HC-SDK-076",
+      "evidence_id": "E-HC-SDK-076",
+      "scope": "Protect precise route coordinates and sensitive health details via restrictive classification, field filtering and redacted telemetry; no automatic route sharing.",
+      "acceptance": "Unauthorized route fields excluded from output/logs; permitted export distinct from AI disclosure; errors avoid raw samples.",
+      "tests": "Route denial, redacted log/export, explicit consent and sensitive field negative tests.",
+      "risks": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D12",
+        "SDK-D13",
+        "SDK-D14"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-076.md"
+    },
+    {
+      "id": "HC-SDK-077",
+      "name": "Data retention enforcement",
+      "domain": "Security and privacy",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "privacy",
+      "dependencies": [
+        "HC-SDK-071",
+        "HC-SDK-022",
+        "HC-SDK-074",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G1 / G5",
+      "requirement_id": "REQ-HC-SDK-077",
+      "test_id": "T-HC-SDK-077",
+      "evidence_id": "E-HC-SDK-077",
+      "scope": "Expose source- and purpose-specific retention decisions and expiration/deletion request hooks; consumer implements underlying storage schedule.",
+      "acceptance": "Expired records denied even if backend retains them; retention metadata and deletion obligation explicit; backend compliance not asserted by SDK.",
+      "tests": "Fake clock, expiration, provider-specific shorter policy and missing policy.",
+      "risks": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D12",
+        "SDK-D13",
+        "SDK-D14"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-077.md"
+    },
+    {
+      "id": "HC-SDK-078",
+      "name": "User data deletion",
+      "domain": "Security and privacy",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "privacy",
+      "dependencies": [
+        "HC-SDK-071",
+        "HC-SDK-074",
+        "HC-SDK-077",
+        "HC-SDK-079",
+        "HC-SDK-080",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G1 / G5",
+      "requirement_id": "REQ-HC-SDK-078",
+      "test_id": "T-HC-SDK-078",
+      "evidence_id": "E-HC-SDK-078",
+      "scope": "Define scoped idempotent deletion orchestration contract and evidence receipt from consumer storage; no claim of deletion without acknowledgment.",
+      "acceptance": "Request scoped to authorized subject; repeat safe; partial failure remains incomplete; no upstream deletion without explicit permission.",
+      "tests": "Synthetic storage partial/full delete, wrong scope, repeated request and evidence completeness.",
+      "risks": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D12",
+        "SDK-D13",
+        "SDK-D14"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-078.md"
+    },
+    {
+      "id": "HC-SDK-079",
+      "name": "Consent revocation enforcement",
+      "domain": "Security and privacy",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "privacy",
+      "dependencies": [
+        "HC-SDK-022",
+        "HC-SDK-071",
+        "HC-SDK-074",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G1 / G5",
+      "requirement_id": "REQ-HC-SDK-079",
+      "test_id": "T-HC-SDK-079",
+      "evidence_id": "E-HC-SDK-079",
+      "scope": "Invalidate access decisions, credentials and future processing when consent is revoked; coordinate cancellation and downstream deletion obligations.",
+      "acceptance": "Revocation immediately denies subsequent decisions and prevents checkpoint advancement on cancelled work; downstream cleanup tracked.",
+      "tests": "Race between consent revoke and processing; stale grant, already revoked and cleanup failure.",
+      "risks": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D12",
+        "SDK-D13",
+        "SDK-D14"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-079.md"
+    },
+    {
+      "id": "HC-SDK-080",
+      "name": "Audit logging",
+      "domain": "Security and privacy",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "privacy",
+      "dependencies": [
+        "HC-SDK-071",
+        "HC-SDK-073",
+        "HC-SDK-082",
+        "HC-SDK-093"
+      ],
+      "gate": "SDK-G1 / G5",
+      "requirement_id": "REQ-HC-SDK-080",
+      "test_id": "T-HC-SDK-080",
+      "evidence_id": "E-HC-SDK-080",
+      "scope": "Expose structured minimal audit events for scoped decisions and state transitions with injected append-only consumer sink.",
+      "acceptance": "Audit events include action/outcome/policy version and correlation without raw payload/secret; required sink failure blocks sensitive operation.",
+      "tests": "Redaction, sink failure, event ordering and cross-context event filtering.",
+      "risks": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D12",
+        "SDK-D13",
+        "SDK-D14"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-080.md"
+    },
+    {
+      "id": "HC-SDK-081",
+      "name": "Data portability",
+      "domain": "Security and privacy",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "privacy",
+      "dependencies": [
+        "HC-SDK-068",
+        "HC-SDK-071",
+        "HC-SDK-073",
+        "HC-SDK-074",
+        "HC-SDK-076",
+        "HC-SDK-080",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G1 / G5",
+      "requirement_id": "REQ-HC-SDK-081",
+      "test_id": "T-HC-SDK-081",
+      "evidence_id": "E-HC-SDK-081",
+      "scope": "Define export portability interface for allowed canonical data with provenance and safe formatting; consumer owns export delivery/authorization.",
+      "acceptance": "Export includes only source/purpose-permitted data and explicit format; no unrestricted aggregate export, no hidden location/secret leakage.",
+      "tests": "Synthetic export policy matrix, denial, schema roundtrip, CSV injection and partial failure.",
+      "risks": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D12",
+        "SDK-D13",
+        "SDK-D14"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-081.md"
+    },
+    {
+      "id": "HC-SDK-082",
+      "name": "Fail-closed data access policy",
+      "domain": "Security and privacy",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "privacy",
+      "dependencies": [
+        "HC-SDK-071",
+        "HC-SDK-073",
+        "HC-SDK-074",
+        "HC-SDK-022",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G1 / G5",
+      "requirement_id": "REQ-HC-SDK-082",
+      "test_id": "T-HC-SDK-082",
+      "evidence_id": "E-HC-SDK-082",
+      "scope": "Centralize fail-closed decision engine: deny missing context/consent, unknown source/types/purpose or policy errors; issue scoped allow decisions only.",
+      "acceptance": "Any unresolved/invalid policy context denies; failures propagate typed error; caller cannot bypass by using adapter directly through public API.",
+      "tests": "Negative policy matrix, adapter bypass, policy outage, fail-closed exceptions and scope mismatch.",
+      "risks": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D08",
+        "SDK-D12",
+        "SDK-D13",
+        "SDK-D14"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-082.md"
+    },
+    {
+      "id": "HC-SDK-083",
+      "name": "Standard provider adapter interface",
+      "domain": "Developer experience",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "abstractions",
+      "dependencies": [
+        "HC-SDK-085",
+        "HC-SDK-086",
+        "HC-SDK-071",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-083",
+      "test_id": "T-HC-SDK-083",
+      "evidence_id": "E-HC-SDK-083",
+      "scope": "Define versioned provider adapter protocol for capabilities and read pages using scoped context; no vendor-specific imports or hosted orchestration.",
+      "acceptance": "Synthetic adapter conforms; disallowed policy cannot trigger provider reads; cancellation and typed errors standardized.",
+      "tests": "Protocol conformance, invalid adapter, cancellation and forbidden direct invocation tests.",
+      "risks": [
+        "R03",
+        "R10",
+        "R12",
+        "R16"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-083.md"
+    },
+    {
+      "id": "HC-SDK-084",
+      "name": "SDK configuration and initialization",
+      "domain": "Developer experience",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "core",
+      "dependencies": [
+        "HC-SDK-085",
+        "HC-SDK-086",
+        "HC-SDK-091"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-084",
+      "test_id": "T-HC-SDK-084",
+      "evidence_id": "E-HC-SDK-084",
+      "scope": "Define validated immutable SDK configuration and initialization, dependency injection and disabled-by-default live integrations.",
+      "acceptance": "Invalid configuration fails without secrets; synthetic/file mode works with zero network; optional provider opt-in explicit.",
+      "tests": "Configuration defaults/invalid inputs, repeat initialization and no-network initialization.",
+      "risks": [
+        "R03",
+        "R10",
+        "R12",
+        "R16"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-084.md"
+    },
+    {
+      "id": "HC-SDK-085",
+      "name": "Typed data contracts",
+      "domain": "Developer experience",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "abstractions",
+      "dependencies": [],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-085",
+      "test_id": "T-HC-SDK-085",
+      "evidence_id": "E-HC-SDK-085",
+      "scope": "Define typed public data/operation contracts, versioned schema envelope, context, identifiers, result/error and extension semantics.",
+      "acceptance": "Schema contracts documented and serializable; backwards-compatible evolution rules specified; no private platform dependency.",
+      "tests": "Contract/schema generation review, serialization fixture and public API snapshot.",
+      "risks": [
+        "R03",
+        "R10",
+        "R12",
+        "R16"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-085.md"
+    },
+    {
+      "id": "HC-SDK-086",
+      "name": "SDK error handling",
+      "domain": "Developer experience",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "core",
+      "dependencies": [],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-086",
+      "test_id": "T-HC-SDK-086",
+      "evidence_id": "E-HC-SDK-086",
+      "scope": "Define typed failures distinguishing validation, authorization, policy, transport, transient, rate-limit, unavailable and cancellation; safe outward messages.",
+      "acceptance": "Error categories deterministic and original causes redacted; retryability explicit; no free-text provider secrets in public output.",
+      "tests": "Failure mapping, redaction, exception translation and cancellation tests.",
+      "risks": [
+        "R03",
+        "R10",
+        "R12",
+        "R16"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-086.md"
+    },
+    {
+      "id": "HC-SDK-087",
+      "name": "Provider capability registry",
+      "domain": "Developer experience",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "core",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-084",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-087",
+      "test_id": "T-HC-SDK-087",
+      "evidence_id": "E-HC-SDK-087",
+      "scope": "Register source IDs, declared capabilities, contract version and policy readiness with controlled lookup; distinguish candidate vs enabled.",
+      "acceptance": "Unknown/duplicate/disabled source fails closed; registry contains no implicit permissions or live network discovery.",
+      "tests": "Synthetic registration collisions, disabled source and incompatible version.",
+      "risks": [
+        "R03",
+        "R10",
+        "R12",
+        "R16"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-087.md"
+    },
+    {
+      "id": "HC-SDK-088",
+      "name": "Synthetic provider simulator",
+      "domain": "Developer experience",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "testing",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-084",
+        "HC-SDK-087",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-088",
+      "test_id": "T-HC-SDK-088",
+      "evidence_id": "E-HC-SDK-088",
+      "scope": "Provide deterministic synthetic provider with configurable pages, cursors, errors and revocation without real health data or network.",
+      "acceptance": "Same seed produces repeatable records; simulator can provoke retries, pagination, denial and malformed data; no external endpoint.",
+      "tests": "Reproducibility, isolated fixtures, network-denied and injected-fault tests.",
+      "risks": [
+        "R03",
+        "R10",
+        "R12",
+        "R16"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-088.md"
+    },
+    {
+      "id": "HC-SDK-089",
+      "name": "Developer documentation",
+      "domain": "Developer experience",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "docs",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-084",
+        "HC-SDK-085",
+        "HC-SDK-091",
+        "HC-SDK-092"
+      ],
+      "gate": "SDK-G6",
+      "requirement_id": "REQ-HC-SDK-089",
+      "test_id": "T-HC-SDK-089",
+      "evidence_id": "E-HC-SDK-089",
+      "scope": "Publish usage/configuration/API and privacy integration guides using synthetic examples and clear provider status labels.",
+      "acceptance": "Fresh developer can follow offline example; every public contract and supported feature documented; blocked providers clearly labeled.",
+      "tests": "Docs build/link check, sample smoke, privacy terminology and feature trace.",
+      "risks": [
+        "R03",
+        "R10",
+        "R12",
+        "R16"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D06",
+        "SDK-D07",
+        "SDK-D16",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-089.md"
+    },
+    {
+      "id": "HC-SDK-090",
+      "name": "Sample applications",
+      "domain": "Developer experience",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "samples",
+      "dependencies": [
+        "HC-SDK-055",
+        "HC-SDK-088",
+        "HC-SDK-089",
+        "HC-SDK-082"
+      ],
+      "gate": "SDK-G6",
+      "requirement_id": "REQ-HC-SDK-090",
+      "test_id": "T-HC-SDK-090",
+      "evidence_id": "E-HC-SDK-090",
+      "scope": "Provide runnable offline/sample programs for synthetic provider and approved file import with redacted output; no credentials or real data.",
+      "acceptance": "Samples run in isolated environment without contacting external providers; failure/consent example present; dependency versions declared.",
+      "tests": "Clean environment smoke, network denial, fixture scan and output redaction.",
+      "risks": [
+        "R03",
+        "R10",
+        "R12",
+        "R16"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D06",
+        "SDK-D07",
+        "SDK-D16",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-090.md"
+    },
+    {
+      "id": "HC-SDK-091",
+      "name": "SDK versioning",
+      "domain": "Developer experience",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "distribution",
+      "dependencies": [],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-091",
+      "test_id": "T-HC-SDK-091",
+      "evidence_id": "E-HC-SDK-091",
+      "scope": "Define semantic versioning and public API compatibility policy, schema versioning and release notes; registry publication separately gated.",
+      "acceptance": "Versions and breaking change rules documented; package and schema version boundaries explicit; no implicit release.",
+      "tests": "Version contract/metadata review and compatibility policy fixtures.",
+      "risks": [
+        "R03",
+        "R10",
+        "R12",
+        "R16"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D06",
+        "SDK-D07",
+        "SDK-D16",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-091.md"
+    },
+    {
+      "id": "HC-SDK-092",
+      "name": "Provider contract testing",
+      "domain": "Developer experience",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "testing",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-085",
+        "HC-SDK-086",
+        "HC-SDK-088",
+        "HC-SDK-091"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-092",
+      "test_id": "T-HC-SDK-092",
+      "evidence_id": "E-HC-SDK-092",
+      "scope": "Define reusable adapter contract test suite with synthetic fixtures and capability/authorization, pagination/error and privacy assertions.",
+      "acceptance": "Each enabled adapter must pass full applicable contract suite; unsupported capability explicitly reported; no live test by default.",
+      "tests": "Contract suite positive, intentionally nonconformant adapter, network-denied and fixture provenance.",
+      "risks": [
+        "R03",
+        "R10",
+        "R12",
+        "R16"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-092.md"
+    },
+    {
+      "id": "HC-SDK-093",
+      "name": "SDK observability",
+      "domain": "Developer experience",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "observability",
+      "dependencies": [
+        "HC-SDK-071",
+        "HC-SDK-073",
+        "HC-SDK-086"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-093",
+      "test_id": "T-HC-SDK-093",
+      "evidence_id": "E-HC-SDK-093",
+      "scope": "Expose optional structured telemetry hooks with bounded cardinality, error category and timing; no required hosted telemetry backend.",
+      "acceptance": "Telemetry can be disabled; no user/tenant identifiers, tokens, routes or raw health data in default emitted diagnostics.",
+      "tests": "Redaction, cardinality, disabled sink, error handling and structured event tests.",
+      "risks": [
+        "R03",
+        "R10",
+        "R12",
+        "R16"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-093.md"
+    },
+    {
+      "id": "HC-SDK-094",
+      "name": "Extensible provider registration",
+      "domain": "Developer experience",
+      "wave": "W1",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "core",
+      "dependencies": [
+        "HC-SDK-083",
+        "HC-SDK-084",
+        "HC-SDK-087",
+        "HC-SDK-092"
+      ],
+      "gate": "SDK-G1",
+      "requirement_id": "REQ-HC-SDK-094",
+      "test_id": "T-HC-SDK-094",
+      "evidence_id": "E-HC-SDK-094",
+      "scope": "Provide controlled explicit extension registration via dependency injection; no automatic untrusted plugin loading.",
+      "acceptance": "Extension must declare contract version and policy metadata; invalid/conflicting adapter rejected; no arbitrary network access on registration.",
+      "tests": "External synthetic adapter, version mismatch, duplicate ID, disabled/malicious registration.",
+      "risks": [
+        "R03",
+        "R10",
+        "R12",
+        "R16"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D07",
+        "SDK-D12",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-094.md"
+    },
+    {
+      "id": "HC-SDK-095",
+      "name": "Backward compatibility",
+      "domain": "Developer experience",
+      "wave": "W2",
+      "scope_disposition": "PROPOSED_MVP",
+      "implementation": "NOT_STARTED",
+      "formal_acceptance": "NOT_ACCEPTED",
+      "component": "distribution",
+      "dependencies": [
+        "HC-SDK-085",
+        "HC-SDK-089",
+        "HC-SDK-091",
+        "HC-SDK-092"
+      ],
+      "gate": "SDK-G6",
+      "requirement_id": "REQ-HC-SDK-095",
+      "test_id": "T-HC-SDK-095",
+      "evidence_id": "E-HC-SDK-095",
+      "scope": "Establish backwards compatibility verification for documented public contracts and persisted schemas; consumers can pin versions.",
+      "acceptance": "Baseline API/schema snapshots and migration notes checked; incompatible changes require major-version decision; no support claims without tests.",
+      "tests": "API snapshot diffs, schema round trip, sample install and upgrade fixture.",
+      "risks": [
+        "R03",
+        "R10",
+        "R12",
+        "R16"
+      ],
+      "owner_decisions": [
+        "SDK-D04",
+        "SDK-D05",
+        "SDK-D06",
+        "SDK-D07",
+        "SDK-D16",
+        "SDK-D18"
+      ],
+      "spec_path": "docs/features/specs/HC-SDK-095.md"
+    }
+  ]
+}

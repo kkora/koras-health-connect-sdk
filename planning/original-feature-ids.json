@@ -1,0 +1,382 @@
+[
+  {
+    "id": "HC-SDK-001",
+    "name": "Garmin integration"
+  },
+  {
+    "id": "HC-SDK-002",
+    "name": "Strava integration"
+  },
+  {
+    "id": "HC-SDK-003",
+    "name": "Apple HealthKit integration"
+  },
+  {
+    "id": "HC-SDK-004",
+    "name": "Android Health Connect integration"
+  },
+  {
+    "id": "HC-SDK-005",
+    "name": "Fitbit integration"
+  },
+  {
+    "id": "HC-SDK-006",
+    "name": "WHOOP integration"
+  },
+  {
+    "id": "HC-SDK-007",
+    "name": "Oura integration"
+  },
+  {
+    "id": "HC-SDK-008",
+    "name": "Polar integration"
+  },
+  {
+    "id": "HC-SDK-009",
+    "name": "COROS integration"
+  },
+  {
+    "id": "HC-SDK-010",
+    "name": "Samsung Health integration"
+  },
+  {
+    "id": "HC-SDK-011",
+    "name": "Suunto integration"
+  },
+  {
+    "id": "HC-SDK-012",
+    "name": "FIT file import"
+  },
+  {
+    "id": "HC-SDK-013",
+    "name": "GPX file import"
+  },
+  {
+    "id": "HC-SDK-014",
+    "name": "TCX file import"
+  },
+  {
+    "id": "HC-SDK-015",
+    "name": "CSV and JSON import"
+  },
+  {
+    "id": "HC-SDK-016",
+    "name": "OAuth 2.0 authentication"
+  },
+  {
+    "id": "HC-SDK-017",
+    "name": "Automatic token refresh"
+  },
+  {
+    "id": "HC-SDK-018",
+    "name": "Secure token storage"
+  },
+  {
+    "id": "HC-SDK-019",
+    "name": "Multiple provider connections"
+  },
+  {
+    "id": "HC-SDK-020",
+    "name": "Connection health monitoring"
+  },
+  {
+    "id": "HC-SDK-021",
+    "name": "Reconnection management"
+  },
+  {
+    "id": "HC-SDK-022",
+    "name": "Consent and permission management"
+  },
+  {
+    "id": "HC-SDK-023",
+    "name": "Provider capability discovery"
+  },
+  {
+    "id": "HC-SDK-024",
+    "name": "Connection revocation"
+  },
+  {
+    "id": "HC-SDK-025",
+    "name": "Provider account mapping"
+  },
+  {
+    "id": "HC-SDK-026",
+    "name": "Running activities"
+  },
+  {
+    "id": "HC-SDK-027",
+    "name": "Walking activities"
+  },
+  {
+    "id": "HC-SDK-028",
+    "name": "Cycling activities"
+  },
+  {
+    "id": "HC-SDK-029",
+    "name": "Swimming activities"
+  },
+  {
+    "id": "HC-SDK-030",
+    "name": "Strength training"
+  },
+  {
+    "id": "HC-SDK-031",
+    "name": "Multisport and triathlon"
+  },
+  {
+    "id": "HC-SDK-032",
+    "name": "Heart rate"
+  },
+  {
+    "id": "HC-SDK-033",
+    "name": "Resting heart rate"
+  },
+  {
+    "id": "HC-SDK-034",
+    "name": "Heart rate variability (HRV)"
+  },
+  {
+    "id": "HC-SDK-035",
+    "name": "VO₂ max"
+  },
+  {
+    "id": "HC-SDK-036",
+    "name": "Sleep duration and stages"
+  },
+  {
+    "id": "HC-SDK-037",
+    "name": "Recovery and readiness"
+  },
+  {
+    "id": "HC-SDK-038",
+    "name": "Stress levels"
+  },
+  {
+    "id": "HC-SDK-039",
+    "name": "Blood oxygen"
+  },
+  {
+    "id": "HC-SDK-040",
+    "name": "Respiratory rate"
+  },
+  {
+    "id": "HC-SDK-041",
+    "name": "Body weight and composition"
+  },
+  {
+    "id": "HC-SDK-042",
+    "name": "Calories and energy expenditure"
+  },
+  {
+    "id": "HC-SDK-043",
+    "name": "Steps and daily activity"
+  },
+  {
+    "id": "HC-SDK-044",
+    "name": "Nutrition and hydration"
+  },
+  {
+    "id": "HC-SDK-045",
+    "name": "GPS and elevation"
+  },
+  {
+    "id": "HC-SDK-046",
+    "name": "Training load"
+  },
+  {
+    "id": "HC-SDK-047",
+    "name": "Running dynamics"
+  },
+  {
+    "id": "HC-SDK-048",
+    "name": "Power, cadence and speed"
+  },
+  {
+    "id": "HC-SDK-049",
+    "name": "Workout laps and splits"
+  },
+  {
+    "id": "HC-SDK-050",
+    "name": "Personal records and race results"
+  },
+  {
+    "id": "HC-SDK-051",
+    "name": "Initial historical data import"
+  },
+  {
+    "id": "HC-SDK-052",
+    "name": "Incremental synchronization"
+  },
+  {
+    "id": "HC-SDK-053",
+    "name": "Webhook-based synchronization"
+  },
+  {
+    "id": "HC-SDK-054",
+    "name": "Scheduled synchronization"
+  },
+  {
+    "id": "HC-SDK-055",
+    "name": "Manual synchronization"
+  },
+  {
+    "id": "HC-SDK-056",
+    "name": "Failed synchronization retry"
+  },
+  {
+    "id": "HC-SDK-057",
+    "name": "Cross-provider activity deduplication"
+  },
+  {
+    "id": "HC-SDK-058",
+    "name": "Data conflict resolution"
+  },
+  {
+    "id": "HC-SDK-059",
+    "name": "Historical backfill"
+  },
+  {
+    "id": "HC-SDK-060",
+    "name": "Synchronization checkpoint and status"
+  },
+  {
+    "id": "HC-SDK-061",
+    "name": "Unified activity schema"
+  },
+  {
+    "id": "HC-SDK-062",
+    "name": "Unified wellness schema"
+  },
+  {
+    "id": "HC-SDK-063",
+    "name": "Unified sleep schema"
+  },
+  {
+    "id": "HC-SDK-064",
+    "name": "Unified workout schema"
+  },
+  {
+    "id": "HC-SDK-065",
+    "name": "Unified body measurement schema"
+  },
+  {
+    "id": "HC-SDK-066",
+    "name": "Metric and imperial conversion"
+  },
+  {
+    "id": "HC-SDK-067",
+    "name": "Time zone normalization"
+  },
+  {
+    "id": "HC-SDK-068",
+    "name": "Data provenance and source tracking"
+  },
+  {
+    "id": "HC-SDK-069",
+    "name": "Data quality validation"
+  },
+  {
+    "id": "HC-SDK-070",
+    "name": "Provider-specific metric preservation"
+  },
+  {
+    "id": "HC-SDK-071",
+    "name": "User and tenant isolation"
+  },
+  {
+    "id": "HC-SDK-072",
+    "name": "Encryption"
+  },
+  {
+    "id": "HC-SDK-073",
+    "name": "Data classification"
+  },
+  {
+    "id": "HC-SDK-074",
+    "name": "Provider-specific usage policies"
+  },
+  {
+    "id": "HC-SDK-075",
+    "name": "AI disclosure permission enforcement"
+  },
+  {
+    "id": "HC-SDK-076",
+    "name": "GPS and sensitive data protection"
+  },
+  {
+    "id": "HC-SDK-077",
+    "name": "Data retention enforcement"
+  },
+  {
+    "id": "HC-SDK-078",
+    "name": "User data deletion"
+  },
+  {
+    "id": "HC-SDK-079",
+    "name": "Consent revocation enforcement"
+  },
+  {
+    "id": "HC-SDK-080",
+    "name": "Audit logging"
+  },
+  {
+    "id": "HC-SDK-081",
+    "name": "Data portability"
+  },
+  {
+    "id": "HC-SDK-082",
+    "name": "Fail-closed data access policy"
+  },
+  {
+    "id": "HC-SDK-083",
+    "name": "Standard provider adapter interface"
+  },
+  {
+    "id": "HC-SDK-084",
+    "name": "SDK configuration and initialization"
+  },
+  {
+    "id": "HC-SDK-085",
+    "name": "Typed data contracts"
+  },
+  {
+    "id": "HC-SDK-086",
+    "name": "SDK error handling"
+  },
+  {
+    "id": "HC-SDK-087",
+    "name": "Provider capability registry"
+  },
+  {
+    "id": "HC-SDK-088",
+    "name": "Synthetic provider simulator"
+  },
+  {
+    "id": "HC-SDK-089",
+    "name": "Developer documentation"
+  },
+  {
+    "id": "HC-SDK-090",
+    "name": "Sample applications"
+  },
+  {
+    "id": "HC-SDK-091",
+    "name": "SDK versioning"
+  },
+  {
+    "id": "HC-SDK-092",
+    "name": "Provider contract testing"
+  },
+  {
+    "id": "HC-SDK-093",
+    "name": "SDK observability"
+  },
+  {
+    "id": "HC-SDK-094",
+    "name": "Extensible provider registration"
+  },
+  {
+    "id": "HC-SDK-095",
+    "name": "Backward compatibility"
+  }
+]
