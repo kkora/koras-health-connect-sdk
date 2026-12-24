@@ -70,11 +70,16 @@ class _Collector:
         self.warnings: list[QualityIssue] = []
         self.has_error = False
         self.dropped = 0
+        self.stopped_early = False
 
     @property
     def issues(self) -> list[QualityIssue]:
         room = max(0, self.MAX_STORED - len(self.errors))
         return self.errors + self.warnings[:room]
+
+    @property
+    def truncated(self) -> bool:
+        return self.dropped > 0 or self.stopped_early or len(self.errors) + len(self.warnings) > self.MAX_STORED
 
     @property
     def errors_full(self) -> bool:
@@ -158,7 +163,8 @@ def _workout(w: WorkoutRecord, c: _Collector) -> None:
         c.range(s.temperature, "temperature", f"{p}.temperature")
         if s.distance is not None and s.distance < 0:
             c.add("OUT_OF_RANGE", f"{p}.distance")
-        if c.errors_full:
+        if c.errors_full and i < len(w.samples) - 1:
+            c.stopped_early = True
             break  # verdict is already INVALID and storage is full of errors
     prev_end = None
     for i, lap in enumerate(w.laps):
@@ -236,9 +242,11 @@ def validate_record(record: CanonicalRecord, *, now: datetime | None = None) -> 
         _sleep(record, c)
     elif isinstance(record, BodyMeasurement):
         _body(record, c)
-    if c.dropped:
-        c.issues.append(QualityIssue(code="ISSUES_TRUNCATED", path="<root>", severity=QualitySeverity.WARNING))
-    issues = tuple(sorted(set(c.issues), key=lambda i: (i.path, i.code, i.severity.value)))
+    collected = c.issues
+    if c.truncated:
+        marker = QualityIssue(code="ISSUES_TRUNCATED", path="<root>", severity=QualitySeverity.WARNING)
+        collected = [*collected[: _Collector.MAX_STORED - 1], marker]
+    issues = tuple(sorted(set(collected), key=lambda i: (i.path, i.code, i.severity.value)))
     if c.has_error:
         status = QualityStatus.INVALID
     elif issues:

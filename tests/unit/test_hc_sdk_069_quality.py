@@ -178,3 +178,14 @@ def test_many_errors_bounded_time():
     report = validate_record(w)
     assert time.perf_counter() - start < 2.0
     assert report.status is QualityStatus.INVALID and len(report.issues) <= 256
+
+
+def test_truncation_marker_present_when_cap_exceeded():
+    act = ActivityRecord(**envelope("a"))
+    w = WorkoutRecord(
+        **envelope("w", interval=interval(0, 100000)),
+        activity_id=act.record_id,
+        samples=tuple(Sample(time=instant(i), heart_rate=999.0) for i in range(600)),
+    )
+    report = validate_record(w)
+    assert "ISSUES_TRUNCATED" in codes(report) and len(report.issues) <= 256
