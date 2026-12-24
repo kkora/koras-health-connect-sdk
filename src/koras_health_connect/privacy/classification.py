@@ -4,8 +4,9 @@ Every field path is classified into a sensitivity level. Unknown or unmatched pa
 classified ``RESTRICTED_UNKNOWN``, which policy treats as the most restrictive level.
 
 Paths are dotted (``route.latitude``); list/tuple items are addressed with ``[]``
-(``laps[].distance.value``). Rules are matched in order with ``fnmatch`` semantics on the
-full path; record-type-specific rules are consulted before generic ones.
+(``laps[].distance.value``). Record-type rules classify paths generic rules do not cover
+(first type match). All matching
+rules are combined and the most restrictive level applies, so no rule can downgrade another.
 """
 
 from __future__ import annotations
@@ -40,7 +41,7 @@ SENSITIVITY_RANK: Mapping[Sensitivity, int] = {
     Sensitivity.RESTRICTED_UNKNOWN: 7,
 }
 
-#: Generic rules applying to all record types. Order matters: first match wins.
+#: Generic rules applying to all record types. The most restrictive matching rule applies.
 GENERIC_RULES: tuple[tuple[str, Sensitivity], ...] = (
     ("*token*", Sensitivity.SECRET),
     ("*secret*", Sensitivity.SECRET),
@@ -93,12 +94,15 @@ class FieldClassifier:
 
     def explain(self, record_type: str, path: str) -> tuple[Sensitivity, str | None]:
         """Return (sensitivity, matching rule pattern or None when falling back)."""
-        for pattern, level in self._typed.get(record_type, ()):
-            if fnmatchcase(path, pattern):
-                return level, pattern
-        for pattern, level in self._generic:
-            if fnmatchcase(path, pattern):
-                return level, pattern
+        typed = next(((lvl, pat) for pat, lvl in self._typed.get(record_type, ()) if fnmatchcase(path, pat)), None)
+        # All matching generic rules are considered and the most restrictive wins, so rule order
+        # cannot downgrade a path (e.g. "extensions[].location" stays RESTRICTED_UNKNOWN).
+        matches = [(level, pattern) for pattern, level in self._generic if fnmatchcase(path, pattern)]
+        if typed is not None:
+            # A type rule refines unmatched paths but can never downgrade a generic match.
+            matches.append(typed)
+        if matches:
+            return max(matches, key=lambda m: SENSITIVITY_RANK[m[0]])
         return Sensitivity.RESTRICTED_UNKNOWN, None
 
     def classify_model(self, model: type[BaseModel], record_type: str) -> dict[str, Sensitivity]:

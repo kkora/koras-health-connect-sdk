@@ -65,3 +65,13 @@ def test_request_context_fields_all_classifiable():
     classified = DEFAULT_CLASSIFIER.classify_model(RequestContext, "context")
     assert classified["tenant_id"] is Sensitivity.IDENTITY
     assert classified["correlation_id"] is Sensitivity.OPERATIONAL
+
+
+@pytest.mark.parametrize("path", ["extensions[].location", "extensions[].subject_id", "extensions[].name"])
+def test_extension_paths_never_downgraded(path):
+    assert DEFAULT_CLASSIFIER.classify("activity", path) is Sensitivity.RESTRICTED_UNKNOWN
+
+
+def test_type_rule_cannot_downgrade_generic_match():
+    c = DEFAULT_CLASSIFIER.with_rules("activity", [("route*", Sensitivity.ORDINARY)])
+    assert c.classify("activity", "route[].latitude") is Sensitivity.LOCATION
