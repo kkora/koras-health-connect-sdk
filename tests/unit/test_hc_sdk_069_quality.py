@@ -125,3 +125,27 @@ def test_property_heart_rate_boundaries(hr):
     a = ActivityRecord(**envelope(avg_heart_rate=measure(hr, "bpm")))
     report = validate_record(a)
     assert (report.status is QualityStatus.INVALID) == (not 20.0 <= hr <= 260.0)
+
+
+def test_error_beyond_storage_cap_still_invalidates():
+    act = ActivityRecord(**envelope("a"))
+    samples = tuple(Sample(time=instant(i), heart_rate=100.0) for i in range(400))
+    samples = (*samples[:-1], Sample(time=instant(399), heart_rate=999.0))
+    lots_of_warnings = tuple(reversed(samples))  # unordered → warnings first
+    w = WorkoutRecord(**envelope("w", interval=interval(0, 10)), activity_id=act.record_id, samples=lots_of_warnings)
+    report = validate_record(w)
+    assert report.status is QualityStatus.INVALID
+    assert any(i.severity.value == "error" for i in report.issues)
+
+
+def test_caller_supplied_quality_is_never_trusted():
+    from koras_health_connect.models.base import QualityReport
+
+    forged = ActivityRecord(
+        **envelope(avg_heart_rate=measure(999, "bpm"), quality=QualityReport(status=QualityStatus.VALID))
+    )
+    with pytest.raises(ContractValidationError):
+        ensure_trusted(forged)
+    data = forged.to_json_dict()
+    rec, _ = validate_payload(ActivityRecord, data)
+    assert rec is not None and rec.quality.status is QualityStatus.INVALID

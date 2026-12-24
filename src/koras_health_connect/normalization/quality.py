@@ -55,12 +55,30 @@ FUTURE_TOLERANCE = timedelta(days=1)
 
 
 class _Collector:
+    """Collects issues. Storage is capped, but error *detection* is not: ``has_error`` is set for
+    every error even when the issue itself is not stored, so truncation can never fail open.
+    Errors are stored preferentially over warnings."""
+
+    MAX_STORED = 256
+
     def __init__(self) -> None:
         self.issues: list[QualityIssue] = []
+        self.has_error = False
+        self.dropped = 0
 
     def add(self, code: str, path: str, severity: QualitySeverity = QualitySeverity.ERROR) -> None:
-        if len(self.issues) < 256:
-            self.issues.append(QualityIssue(code=code, path=path[:128], severity=severity))
+        issue = QualityIssue(code=code, path=path[:128], severity=severity)
+        if severity is QualitySeverity.ERROR:
+            self.has_error = True
+        if len(self.issues) < self.MAX_STORED - 1:  # reserve one slot for the truncation marker
+            self.issues.append(issue)
+            return
+        self.dropped += 1
+        if severity is QualitySeverity.ERROR:
+            for i, existing in enumerate(self.issues):
+                if existing.severity is QualitySeverity.WARNING:
+                    self.issues[i] = issue
+                    return
 
     def range(self, mv: MeasuredValue | float | None, key: str, path: str) -> None:
         value = mv.value if isinstance(mv, MeasuredValue) else mv
@@ -127,8 +145,6 @@ def _workout(w: WorkoutRecord, c: _Collector) -> None:
         c.range(s.temperature, "temperature", f"{p}.temperature")
         if s.distance is not None and s.distance < 0:
             c.add("OUT_OF_RANGE", f"{p}.distance")
-        if len(c.issues) >= 200:
-            break
     prev_end = None
     for i, lap in enumerate(w.laps):
         if prev_end is not None and lap.interval.start.utc < prev_end:
@@ -201,8 +217,10 @@ def validate_record(record: CanonicalRecord, *, now: datetime | None = None) -> 
         _sleep(record, c)
     elif isinstance(record, BodyMeasurement):
         _body(record, c)
+    if c.dropped:
+        c.issues.append(QualityIssue(code="ISSUES_TRUNCATED", path="<root>", severity=QualitySeverity.WARNING))
     issues = tuple(sorted(set(c.issues), key=lambda i: (i.path, i.code, i.severity.value)))
-    if any(i.severity is QualitySeverity.ERROR for i in issues):
+    if c.has_error:
         status = QualityStatus.INVALID
     elif issues:
         status = QualityStatus.WARNING
@@ -216,9 +234,15 @@ def apply_quality[R: CanonicalRecord](record: R, *, now: datetime | None = None)
     return record.validated_copy(quality=validate_record(record, now=now))
 
 
-def ensure_trusted(record: CanonicalRecord) -> None:
-    """Raise HC-VAL-001 unless the record has been checked and is VALID or WARNING."""
-    if record.quality.status not in (QualityStatus.VALID, QualityStatus.WARNING):
+def ensure_trusted(record: CanonicalRecord, *, now: datetime | None = None) -> None:
+    """Raise HC-VAL-001 unless the stored report *and* a fresh re-validation both pass.
+
+    The stored ``quality`` field is never trusted on its own, since it may come from input.
+    """
+    fresh = validate_record(record, now=now)
+    ok = (QualityStatus.VALID, QualityStatus.WARNING)
+    if record.quality.status not in ok or fresh.status not in ok:
+        record = record.validated_copy(quality=fresh) if fresh.status not in ok else record
         codes = ",".join(sorted({i.code for i in record.quality.issues}))[:256] or record.quality.status.value
         raise ContractValidationError("Record failed quality validation.", details={"codes": codes})
 
@@ -226,7 +250,7 @@ def ensure_trusted(record: CanonicalRecord) -> None:
 def validate_payload[R: CanonicalRecord](model: type[R], data: Any) -> tuple[R | None, tuple[QualityIssue, ...]]:
     """Validate untrusted input against a schema without exposing values in the result."""
     try:
-        return model.model_validate(data), ()
+        record = model.model_validate(data)
     except ValidationError as exc:
         issues = tuple(
             QualityIssue(
@@ -237,6 +261,8 @@ def validate_payload[R: CanonicalRecord](model: type[R], data: Any) -> tuple[R |
             for e in exc.errors()[:64]
         )
         return None, issues
+    # Caller-supplied quality is discarded and recomputed.
+    return apply_quality(record), ()
 
 
 def summarize(reports: Iterable[QualityReport]) -> dict[str, int]:
