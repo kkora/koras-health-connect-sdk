@@ -1,0 +1,84 @@
+import threading
+
+import pytest
+from tests.support.factories import ctx, grant, make_engine
+
+from koras_health_connect.abstractions.contracts import DataCategory, Operation
+from koras_health_connect.core.cancellation import CancellationToken
+from koras_health_connect.core.errors import NotFoundError, OperationCancelledError
+from koras_health_connect.privacy.revocation import CleanupStatus, RevocationCoordinator
+
+pytestmark = pytest.mark.feature("HC-SDK-079")
+
+
+def setup():
+    engine, store, clock = make_engine(grant())
+    return engine, store, RevocationCoordinator(store, clock)
+
+
+def test_revocation_denies_subsequent_decisions_and_cancels_work():
+    engine, store, coord = setup()
+    token = coord.register_operation("tenant-a", "subject-1", "synthetic")
+    other = coord.register_operation("tenant-a", "subject-1", "file.gpx")
+    seen = []
+    coord.on_revoke(lambda t, s, src: seen.append(src))
+    result = coord.revoke("tenant-a", "subject-1", "g1")
+    assert result.cancelled_operations == 1 and token.cancelled and not other.cancelled
+    with pytest.raises(OperationCancelledError):
+        token.raise_if_cancelled()
+    assert not engine.decide(ctx(), Operation.STORE, [DataCategory.ACTIVITY]).allowed
+    assert seen == ["synthetic"]
+
+
+def test_already_revoked_is_idempotent_and_unknown_grant_not_found():
+    _, _, coord = setup()
+    first = coord.revoke("tenant-a", "subject-1", "g1")
+    second = coord.revoke("tenant-a", "subject-1", "g1")
+    assert second.already_revoked and second.cleanup_tasks == () and len(first.cleanup_tasks) == 2
+    with pytest.raises(NotFoundError):
+        coord.revoke("tenant-a", "subject-1", "missing")
+    with pytest.raises(NotFoundError):
+        coord.revoke("tenant-b", "subject-1", "g1")
+
+
+def test_cleanup_tracking_requires_evidence_and_failures_stay_outstanding():
+    _, _, coord = setup()
+    tasks = coord.revoke("tenant-a", "subject-1", "g1").cleanup_tasks
+    with pytest.raises(ValueError):
+        coord.complete_cleanup(tasks[0].task_id, evidence_ref="")
+    coord.complete_cleanup(tasks[0].task_id, evidence_ref="consumer-receipt-1")
+    failed = coord.fail_cleanup(tasks[1].task_id)
+    assert failed.status is CleanupStatus.FAILED
+    outstanding = coord.outstanding("tenant-a", "subject-1")
+    assert [t.task_id for t in outstanding] == [tasks[1].task_id]
+
+
+def test_race_between_revoke_and_processing():
+    engine, store, coord = setup()
+    token = coord.register_operation("tenant-a", "subject-1", "synthetic")
+    decision = engine.decide(ctx(), Operation.STORE, [DataCategory.ACTIVITY])
+    processed = []
+    barrier = threading.Barrier(2)
+
+    def worker():
+        barrier.wait()
+        for i in range(10_000):
+            if token.cancelled:
+                break
+            processed.append(i)
+
+    t = threading.Thread(target=worker)
+    t.start()
+    barrier.wait()
+    coord.revoke("tenant-a", "subject-1", "g1")
+    t.join()
+    assert token.cancelled
+    assert not engine.recheck(decision, ctx())  # checkpoint commit would be refused
+
+
+def test_cancellation_token_semantics():
+    t = CancellationToken()
+    assert not t.cancelled and not t.wait(0)
+    t.cancel("x" * 100)
+    t.cancel("second")
+    assert t.reason == "x" * 64
