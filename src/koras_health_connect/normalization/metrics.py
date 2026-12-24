@@ -66,9 +66,93 @@ def heart_rate_issues(record: CanonicalRecord) -> list[QualityIssue]:
     return out
 
 
+# --- HC-SDK-042 Calories and energy expenditure ---------------------------------------------------
+class EnergyBreakdown(ContractModel):
+    """Active and total energy kept separate; canonical kcal with original unit retained."""
+
+    active: MeasuredValue
+    total: MeasuredValue
+    basis: str  # "session" | "daily"
+
+
+def energy_breakdown(record: CanonicalRecord) -> EnergyBreakdown | None:
+    if isinstance(record, ActivityRecord):
+        return EnergyBreakdown(active=record.active_energy, total=record.total_energy, basis="session")
+    return None
+
+
+ENERGY_METRICS = {"active_energy": "active", "total_energy": "total", "basal_energy": "basal"}
+
+
+def energy_issues(record: CanonicalRecord) -> list[QualityIssue]:
+    from koras_health_connect.models import WellnessObservation
+
+    out: list[QualityIssue] = []
+    if isinstance(record, WellnessObservation) and record.metric.value in ENERGY_METRICS:
+        if record.value.is_present and record.value.unit != "kcal":
+            out.append(_issue("ENERGY_UNIT_NOT_CANONICAL", "value", QualitySeverity.ERROR))
+        if record.kind.value == "sample":
+            out.append(_issue("ENERGY_SHOULD_BE_AGGREGATE", "kind"))
+    return out
+
+
+# --- HC-SDK-045 GPS and elevation -----------------------------------------------------------------
+class RouteSummary(ContractModel):
+    """Value-free route description safe for logs (no coordinates)."""
+
+    points: int
+    timed_points: int
+    with_altitude: int
+    with_accuracy: int
+
+
+def route_summary(workout: WorkoutRecord) -> RouteSummary:
+    r = workout.route
+    return RouteSummary(
+        points=len(r),
+        timed_points=sum(1 for p in r if p.time is not None),
+        with_altitude=sum(1 for p in r if p.altitude is not None),
+        with_accuracy=sum(1 for p in r if p.horizontal_accuracy is not None),
+    )
+
+
+#: Largest plausible jump between consecutive timed points (data-quality guard, ~1000 km/h).
+MAX_POINT_SPEED = 280.0  # m/s
+
+
+def _haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    import math
+
+    r = 6_371_008.8
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(min(1.0, math.sqrt(a)))
+
+
+def gps_issues(record: CanonicalRecord) -> list[QualityIssue]:
+    if not isinstance(record, WorkoutRecord) or len(record.route) < 2:
+        return []
+    out: list[QualityIssue] = []
+    prev = None
+    for i, pt in enumerate(record.route):
+        if prev is not None and prev.time is not None and pt.time is not None:
+            dt = (pt.time.utc - prev.time.utc).total_seconds()
+            if dt < 0:
+                out.append(_issue("ROUTE_TIME_REVERSED", f"route[{i}]"))
+                break
+            if dt > 0 and _haversine(prev.latitude, prev.longitude, pt.latitude, pt.longitude) / dt > MAX_POINT_SPEED:
+                out.append(_issue("ROUTE_POINT_JUMP", f"route[{i}]"))
+                break
+        prev = pt
+    return out
+
+
 def domain_issues(record: CanonicalRecord) -> list[QualityIssue]:
     out: list[QualityIssue] = []
     if isinstance(record, ActivityRecord):
         out.extend(running_issues(record))
     out.extend(heart_rate_issues(record))
+    out.extend(energy_issues(record))
+    out.extend(gps_issues(record))
     return out
