@@ -13,6 +13,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import re
 import secrets
 import threading
 from datetime import datetime, timedelta
@@ -119,6 +120,8 @@ def map_provider_error(resp: HttpResponse) -> HealthConnectError:
 
 
 class OAuthClient:
+    MAX_PENDING = 10_000  # outstanding authorization flows per client
+
     def __init__(
         self,
         sdk: HealthConnect,
@@ -165,8 +168,13 @@ class OAuthClient:
         if self.config.use_pkce:
             verifier, challenge = _pkce()
             params.update(code_challenge=challenge, code_challenge_method="S256")
-        expires = self._sdk.clock.now() + timedelta(seconds=self.config.state_ttl_seconds)
+        now = self._sdk.clock.now()
+        expires = now + timedelta(seconds=self.config.state_ttl_seconds)
         with self._lock:
+            for stale in [k for k, v in self._pending.items() if v.expires_at <= now]:
+                del self._pending[stale]  # abandoned flows never accumulate
+            if len(self._pending) >= self.MAX_PENDING:
+                raise RateLimitedError(details={"reason": "too_many_pending_authorizations"})
             self._pending[state] = _Pending(
                 ctx_fingerprint=_fingerprint(ctx),
                 connection_id=connection_id,
@@ -182,7 +190,9 @@ class OAuthClient:
         self, ctx: RequestContext, *, state: str, redirect_uri: str, code: str | None = None, error: str | None = None
     ) -> ConnectionKey:
         with self._lock:
-            pending = self._pending.pop(state, None)  # single use, even on failure
+            # Single use, even on failure: a state presented from the wrong context is consumed too, because a
+            # leaked state means the flow may be compromised (fail closed; the user simply starts again).
+            pending = self._pending.pop(state, None)
         if pending is not None:
             if ctx.connection_id is not None and ctx.connection_id != pending.connection_id:
                 raise AuthorizationError(code="HC-AUTH-003", details={"reason": "connection_mismatch"})
@@ -248,13 +258,13 @@ class OAuthClient:
             raise ContractValidationError("Token response missing access_token.", details={"check": "token_response"})
         if str(body.get("token_type", "bearer")).lower() != "bearer":
             raise ContractValidationError("Unsupported token type.", details={"check": "token_type"})
-        granted = frozenset(str(body.get("scope", " ".join(requested))).split())
+        raw_scope = body.get("scope", " ".join(requested))
+        if not isinstance(raw_scope, str):
+            raise ContractValidationError("Token response scope is not a string.", details={"check": "token_scope"})
+        granted = frozenset(t for t in re.split(r"[\s,]+", raw_scope) if t)  # space (RFC 6749) or comma delimited
         if not granted <= requested:
             raise AuthorizationError(code="HC-AUTH-003", details={"reason": "scope_escalation"})
-        expires_in = body.get("expires_in")
-        expires_at = None
-        if isinstance(expires_in, (int, float)) and expires_in > 0:
-            expires_at = self._sdk.clock.now() + timedelta(seconds=float(expires_in))
+        expires_at = self._expiry(body.get("expires_in"))
         refresh = body.get("refresh_token")
         return TokenSet(
             access_token=SecretStr(body["access_token"]),
@@ -262,6 +272,18 @@ class OAuthClient:
             expires_at=expires_at,
             scopes=granted,
         )
+
+    def _expiry(self, expires_in: object) -> datetime | None:
+        """``expires_in`` as a JSON number or numeric string. Absent means "unknown" (no expiry recorded); a
+        present but invalid value is rejected, never read as "never expires"."""
+        if expires_in is None:
+            return None
+        numeric = isinstance(expires_in, (int, float)) and not isinstance(expires_in, bool)
+        text = isinstance(expires_in, str) and re.fullmatch(r"\d{1,10}(\.\d{1,6})?", expires_in.strip()) is not None
+        seconds = float(expires_in) if numeric or text else None  # type: ignore[arg-type]
+        if seconds is None or not 0 < seconds <= 10 * 365 * 86400:
+            raise ContractValidationError("Invalid token expiry.", details={"check": "expires_in"})
+        return self._sdk.clock.now() + timedelta(seconds=seconds)
 
     def pending_count(self) -> int:
         with self._lock:

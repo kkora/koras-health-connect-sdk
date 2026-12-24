@@ -207,3 +207,85 @@ def test_mapper_expansion_beyond_page_size_fails_instead_of_truncating():
     e["transport"].add("GET", f"{API}/v1/activities", page([item(1), item(2)], nxt="n2"))
     r = e["engine"].run(e["ctx"], q)
     assert r.status.value == "failed" and r.records_persisted == 0 and r.checkpoint_version is None
+
+
+# --- T1: token response parsing, forced refresh and pending-state hygiene ---
+def _oauth_env():
+    from tests.unit.connections.live import grant_connection, live_sdk
+
+    sdk, verifier, tokens, transport, oauth, clock, sink = live_sdk()
+    grant_connection(sdk, verifier)
+    return sdk, tokens, transport, oauth, clock
+
+
+def _complete_with(body):
+    from tests.support.factories import ctx
+
+    sdk, tokens, transport, oauth, clock = _oauth_env()
+    req = oauth.begin(ctx(source="example_cloud"), "conn-1")
+    transport.add("POST", f"{BASE}/token", json_response(200, body))
+    key = oauth.complete(
+        ctx(source="example_cloud"), state=req.state, redirect_uri="https://consumer.test/callback", code="c"
+    )
+    return tokens.get(key), clock
+
+
+@pytest.mark.feature("HC-SDK-016")
+def test_string_expires_in_and_comma_delimited_scope_are_understood():
+    from datetime import timedelta
+
+    ts, clock = _complete_with(
+        {"access_token": "a", "token_type": "Bearer", "expires_in": "3600", "scope": "activity.read,sleep.read"}
+    )
+    assert ts.expires_at == clock.now() + timedelta(seconds=3600)
+    assert ts.scopes == frozenset({"activity.read", "sleep.read"})
+
+
+@pytest.mark.feature("HC-SDK-016")
+@pytest.mark.parametrize("bad", ["soon", -5, 0, True, "1e9", [3600]])
+def test_invalid_expires_in_is_rejected_not_treated_as_never_expiring(bad):
+    from koras_health_connect.core.errors import ContractValidationError
+
+    with pytest.raises(ContractValidationError):
+        _complete_with({"access_token": "a", "token_type": "Bearer", "expires_in": bad})
+
+
+@pytest.mark.feature("HC-SDK-016")
+def test_abandoned_authorization_states_are_purged():
+    from tests.support.factories import ctx
+
+    sdk, tokens, transport, oauth, clock = _oauth_env()
+    for _ in range(3):
+        oauth.begin(ctx(source="example_cloud"), "conn-1")
+    clock.advance(seconds=601)
+    oauth.begin(ctx(source="example_cloud"), "conn-1")
+    assert oauth.pending_count() == 1
+
+
+@pytest.mark.feature("HC-SDK-017")
+def test_provider_401_forces_exactly_one_refresh_of_an_unexpired_token():
+    from koras_health_connect.abstractions.adapter import ReadQuery
+    from koras_health_connect.abstractions.contracts import DataCategory
+    from tests.unit.connections.cloud import API, item, page
+    from tests.unit.connections.live import token_ok
+
+    e = cloud_env()  # the stored token has not expired
+    e["transport"].add("GET", f"{API}/v1/activities", json_response(401, {}), page([item(1)]))
+    e["transport"].add("POST", f"{BASE}/token", token_ok(access="at-new"))
+    r = e["engine"].run(e["ctx"], ReadQuery(categories=frozenset({DataCategory.ACTIVITY})))
+    assert r.status.value == "completed" and r.records_persisted == 1
+    refreshes = [x for x in e["transport"].requests if x.url == f"{BASE}/token"]
+    assert len(refreshes) == 1
+    assert e["tokens"].get(ConnectionKey.from_context(e["ctx"])).access_token.get_secret_value() == "at-new"
+
+
+@pytest.mark.feature("HC-SDK-017")
+def test_rejected_token_already_replaced_is_not_refreshed_again():
+    from tests.unit.connections.live import token_ok
+
+    e = cloud_env()
+    e["transport"].add("POST", f"{BASE}/token", token_ok(access="at-new"))
+    first = e["manager"].access_token(e["ctx"], e["oauth"], rejected_token="at-0")
+    second = e["manager"].access_token(e["ctx"], e["oauth"], rejected_token="at-0")  # stale rejection
+    assert first == second == "at-new"
+    assert len([x for x in e["transport"].requests if x.url == f"{BASE}/token"]) == 1

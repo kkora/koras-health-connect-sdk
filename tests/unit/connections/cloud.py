@@ -71,15 +71,7 @@ def cloud_env(connection="conn-1", subject="subject-1"):
     grant_connection(sdk, verifier, subject=subject)
     manager = ConnectionManager(sdk, tokens, retry=RetryPolicy(sdk.config.retry, sleeper=lambda s, c: False))
 
-    def token_provider(ctx, force):
-        if force:
-            stored = tokens.get(ConnectionKey.from_context(ctx))
-            tokens.rotate(
-                ConnectionKey.from_context(ctx),
-                stored.version,
-                stored.validated_copy(expires_at=clock.now() - timedelta(seconds=1)),
-            )
-        return manager.access_token(ctx, oauth)
+    token_provider = manager.token_provider(oauth)  # a 401 forces exactly one refresh
 
     adapter = CloudProviderAdapter(SPEC, mapper, transport, token_provider)
     entry = sdk.register_adapter(adapter)

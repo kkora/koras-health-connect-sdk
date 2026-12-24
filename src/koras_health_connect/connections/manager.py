@@ -16,6 +16,7 @@ import hashlib
 import hmac
 import secrets
 import threading
+from collections.abc import Callable
 from datetime import datetime
 from enum import StrEnum
 
@@ -317,8 +318,19 @@ class ConnectionManager:
         with self._lock:
             return self._locks.setdefault(self._key(ctx), threading.Lock())
 
-    def access_token(self, ctx: RequestContext, oauth: OAuthClient, *, margin_seconds: float = 60.0) -> str:
-        """Return a valid access token, refreshing at most once concurrently per connection."""
+    def access_token(
+        self,
+        ctx: RequestContext,
+        oauth: OAuthClient,
+        *,
+        margin_seconds: float = 60.0,
+        rejected_token: str | None = None,
+    ) -> str:
+        """Return a valid access token, refreshing at most once concurrently per connection.
+
+        ``rejected_token`` is the token a provider just answered 401 for: it forces a refresh unless another
+        caller already replaced it (then the newer token is returned without a second refresh).
+        """
         conn = self.get(ctx)
         if conn.state in (ConnectionState.REVOKED, ConnectionState.REAUTH_REQUIRED):
             raise ReauthorizationRequiredError()
@@ -327,8 +339,10 @@ class ConnectionManager:
             current = self._tokens.get(key)
             if current is None:
                 raise ReauthorizationRequiredError()
-            if not current.expired(self._sdk.clock.now(), margin_seconds):
-                return current.access_token.get_secret_value()  # another caller may already have refreshed
+            value = current.access_token.get_secret_value()
+            rejected = rejected_token is not None and hmac.compare_digest(value, rejected_token)
+            if not rejected and not current.expired(self._sdk.clock.now(), margin_seconds):
+                return value  # still valid, or another caller already refreshed
             if current.refresh_token is None:
                 self._set(ctx, state=ConnectionState.REAUTH_REQUIRED, last_error_code="HC-AUTH-004")
                 raise ReauthorizationRequiredError()
@@ -348,6 +362,23 @@ class ConnectionManager:
             )
             self._set(ctx, state=ConnectionState.CONNECTED, last_error_code=None)
             return rotated.access_token.get_secret_value()
+
+    def token_provider(self, oauth: OAuthClient) -> Callable[[RequestContext, bool], str]:
+        """A ``CloudProviderAdapter`` token callback: ``force`` (after a 401) refreshes the token last handed out
+        for that connection, once, even if it has not reached its expiry time."""
+        issued: dict[tuple[str, str, str], str] = {}
+        guard = threading.Lock()
+
+        def provide(ctx: RequestContext, force: bool) -> str:
+            k = self._key(ctx)
+            with guard:
+                last = issued.get(k) if force else None
+            token = self.access_token(ctx, oauth, rejected_token=last)
+            with guard:
+                issued[k] = token
+            return token
+
+        return provide
 
     # -- revocation (HC-SDK-024) ----------------------------------------------------------------------
     def revoke(self, ctx: RequestContext, *, oauth: OAuthClient | None = None, upstream: bool = False) -> Connection:
