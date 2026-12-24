@@ -102,3 +102,24 @@ def test_registration_racing_revocation_returns_cancelled_token():
     coord.revoke("tenant-a", "subject-1", "g1")
     late = coord.register_operation("tenant-a", "subject-1", "synthetic", decision_issued_at=decision.issued_at)
     assert late.cancelled
+
+
+def test_revoke_regrant_revoke_creates_new_cleanup():
+    _, store, coord = setup()
+    first = coord.revoke("tenant-a", "subject-1", "g1")
+    store.put(grant(version=2))
+    second = coord.revoke("tenant-a", "subject-1", "g1")
+    assert len(first.cleanup_tasks) == 2 and len(second.cleanup_tasks) == 2
+    assert {t.task_id for t in first.cleanup_tasks}.isdisjoint({t.task_id for t in second.cleanup_tasks})
+
+
+def test_revocation_marker_is_monotonic_and_after_store_update():
+    engine, store, coord = setup()
+    d = engine.decide(ctx(), Operation.STORE, [DataCategory.ACTIVITY])
+    coord.revoke("tenant-a", "subject-1", "g1")
+    key = ("tenant-a", "subject-1", "synthetic")
+    marker = coord._revoked_at[key]
+    assert marker >= d.issued_at
+    store.put(grant(version=2))
+    coord.revoke("tenant-a", "subject-1", "g1")
+    assert coord._revoked_at[key] >= marker

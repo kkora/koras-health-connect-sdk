@@ -68,7 +68,7 @@ class RevocationCoordinator:
         self._kinds = cleanup_kinds
         self._tokens: dict[_Key, set[CancellationToken]] = {}
         self._tasks: dict[str, CleanupTask] = {}
-        self._tasks_by_grant: dict[tuple[str, str, str], list[str]] = {}
+        self._tasks_by_grant: dict[tuple[str, str, str, int], list[str]] = {}
         self._revoked_at: dict[_Key, datetime] = {}
         self.listener_failures = 0
         self._listeners: list[Callable[[str, str, str], None]] = []
@@ -117,11 +117,16 @@ class RevocationCoordinator:
         source = grant.source_id
         key = (tenant_id, subject_id, source)
         with self._lock:
-            self._revoked_at[key] = updated.revoked_at or now
+            # Monotonic marker taken *after* the store applied the revocation, so a decision issued
+            # concurrently with the revoke is still treated as stale at registration.
+            marker = max(self._clock.now(), updated.revoked_at or now)
+            self._revoked_at[key] = max(self._revoked_at.get(key, marker), marker)
             tokens = list(self._tokens.pop(key, set()))
             # Tasks are created once per grant *before* any listener runs, so a failing listener can
             # never leave a revocation without tracked cleanup; a retry fills in missing kinds.
-            gkey = (tenant_id, subject_id, grant_id)
+            # Keyed by grant *version*: a re-granted (higher version) grant that is revoked again
+            # gets its own cleanup, while retries of the same revocation stay idempotent.
+            gkey = (tenant_id, subject_id, grant_id, updated.version)
             existing_kinds = {self._tasks[t].kind for t in self._tasks_by_grant.get(gkey, [])}
             tasks: list[CleanupTask] = []
             for kind in self._kinds:
