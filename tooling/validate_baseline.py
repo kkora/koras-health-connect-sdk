@@ -35,15 +35,15 @@ ROOT = Path(__file__).resolve().parent.parent
 BASELINE_COMMIT = "d16e931"
 
 _REG_ORIG = "registered={str((ROOT/'docs/governance'/path).resolve().relative_to(ROOT.resolve())) for path in paths}"
-_REG_FIX = "registered={((ROOT/'docs/governance'/path).resolve().relative_to(ROOT.resolve())).as_posix() for path in paths}"
+_REG_FIX = (
+    "registered={((ROOT/'docs/governance'/path).resolve().relative_to(ROOT.resolve())).as_posix() for path in paths}"
+)
 _ACT_ORIG = "actual={x.relative_to(ROOT).as_posix() for x in ROOT.rglob('*') if x.is_file()}"
 _ACT_FIX = "actual={x.relative_to(ROOT).as_posix() for x in ROOT.rglob('*') if x.is_file() and x.name!='LICENSE'}"
 
 
 def _export(commit: str, dest: Path) -> None:
-    data = subprocess.run(
-        ["git", "archive", "--format=tar", commit], cwd=ROOT, check=True, capture_output=True
-    ).stdout
+    data = subprocess.run(["git", "archive", "--format=tar", commit], cwd=ROOT, check=True, capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(data)) as tar:
         tar.extractall(dest, filter="data")
 
@@ -51,7 +51,7 @@ def _export(commit: str, dest: Path) -> None:
 def _run(validator: Path, cwd: Path) -> tuple[int, str]:
     env = dict(os.environ, PYTHONUTF8="1")
     proc = subprocess.run(
-        [sys.executable, str(validator)], cwd=cwd, env=env, capture_output=True, text=True
+        [sys.executable, str(validator)], check=False, cwd=cwd, env=env, capture_output=True, text=True
     )
     tail = (proc.stdout + proc.stderr).strip().splitlines()
     return proc.returncode, tail[-1] if tail else ""
