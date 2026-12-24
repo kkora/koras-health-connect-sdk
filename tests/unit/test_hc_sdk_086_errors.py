@@ -161,3 +161,18 @@ def test_translate_extra_forbidden_does_not_echo_key():
 )
 def test_redaction_fails_closed_on_long_quoted_and_precise_values(sample, secret):
     assert secret not in redact_text(sample, max_length=10_000)
+
+
+@pytest.mark.parametrize(
+    ("sample", "secrets"),
+    [
+        ('password="abc\\" token="LEAKME1"', ["abc", "LEAKME1"]),
+        ('password="abc\\\ncontinued" next', ["continued"]),
+        ('client_secret="ends with backslash\\', ["ends with backslash"]),
+        ("password='first' token='SECOND2'", ["first", "SECOND2"]),
+    ],
+)
+def test_quoted_redaction_conservative_on_escapes(sample, secrets):
+    out = redact_text(sample, max_length=10_000)
+    for secret in secrets:
+        assert secret not in out

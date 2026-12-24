@@ -25,14 +25,6 @@ _SENSITIVE_KEY_NAMES = (
 _RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     # bearer / basic credentials
     (re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}"), rf"\1 {REDACTED}"),
-    # key = quoted value: fail closed through the matching quote or end of input (escapes, newlines, other quote style)
-    (
-        re.compile(
-            rf"(?i)(?<![A-Za-z0-9])((?:[A-Za-z0-9]+[_-]){{0,4}}(?:{_SENSITIVE_KEY_NAMES})[\"']?\s*[:=]\s*)"
-            r"(?:\"(?:\\.|[^\"\\])*(?:\"|$)|'(?:\\.|[^'\\])*(?:'|$))"
-        ),
-        rf"\1'{REDACTED}'",
-    ),
     # key = unquoted value
     (
         re.compile(
@@ -63,9 +55,37 @@ def _bound(text: str) -> str:
     return (cut[:boundary] if boundary > 0 else "") + " [TRUNCATED]"
 
 
+_QUOTED_KEY = re.compile(
+    rf"(?i)(?<![A-Za-z0-9])((?:[A-Za-z0-9]+[_-]){{0,4}}(?:{_SENSITIVE_KEY_NAMES})[\"']?\s*[:=]\s*)([\"'])"
+)
+
+
+def _redact_quoted(text: str) -> str:
+    """Mask quoted values of sensitive keys, failing closed.
+
+    The value runs to the matching quote. If it is unterminated, or contains a backslash (whose
+    escaping semantics are ambiguous across formats), everything to the end of input is masked.
+    """
+    out: list[str] = []
+    pos = 0
+    while (m := _QUOTED_KEY.search(text, pos)) is not None:
+        quote = m.group(2)
+        value_start = m.end()
+        close = text.find(quote, value_start)
+        backslash = text.find("\\", value_start)
+        out.append(text[pos : m.end()])
+        if close == -1 or (backslash != -1 and backslash < close):
+            out.append(f"{REDACTED}{quote}")
+            return "".join(out)
+        out.append(f"{REDACTED}{quote}")
+        pos = close + 1
+    out.append(text[pos:])
+    return "".join(out)
+
+
 def redact_text(text: str, *, max_length: int = 512) -> str:
     """Return ``text`` with credential-, identity- and location-like substrings masked."""
-    out = _bound(text)
+    out = _redact_quoted(_bound(text))
     for pattern, replacement in _RULES:
         out = pattern.sub(replacement, out)
     if len(out) > max_length:
