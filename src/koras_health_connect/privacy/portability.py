@@ -14,6 +14,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 from collections.abc import Sequence
 from enum import StrEnum
 from typing import Any
@@ -27,9 +28,17 @@ from koras_health_connect.privacy.sensitive import disclosure_projection
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r", "\n", "\uff1d", "\uff0b", "\uff0d", "\uff20")
 
 
+_CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+
+
 def csv_safe(value: object) -> str:
-    """Neutralize spreadsheet formula injection by prefixing risky cells with an apostrophe."""
-    text = "" if value is None else str(value)
+    """Neutralize spreadsheet formula injection.
+
+    Control characters (CR, LF, tab, ...) are replaced with spaces so a value cannot start a new
+    row or cell, then a leading formula prefix is defused with an apostrophe. Cells are also
+    written fully quoted (``csv.QUOTE_ALL``).
+    """
+    text = _CONTROL.sub(" ", "" if value is None else str(value))
     stripped = text.lstrip(" ")
     if stripped.startswith(_FORMULA_PREFIXES):
         return "'" + text
@@ -38,7 +47,7 @@ def csv_safe(value: object) -> str:
 
 def write_csv(rows: Sequence[dict[str, object]], columns: Sequence[str]) -> str:
     buf = io.StringIO()
-    writer = csv.writer(buf, lineterminator="\n", quoting=csv.QUOTE_MINIMAL)
+    writer = csv.writer(buf, lineterminator="\n", quoting=csv.QUOTE_ALL)
     writer.writerow([csv_safe(c) for c in columns])
     for row in rows:
         writer.writerow([csv_safe(row.get(c)) for c in columns])

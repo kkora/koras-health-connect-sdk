@@ -84,3 +84,12 @@ def test_round_trip_of_json_export_values():
     rec = body["records"][0]
     assert rec["distance"]["value"] == 5000.0 and rec["distance"]["original_unit"] == "km"
     assert rec["extensions"][0]["namespace"] == "synthetic.effort_label"
+
+
+def test_csv_control_characters_and_full_quoting():
+    from koras_health_connect.privacy.portability import write_csv
+
+    out = write_csv([{"a": "ok\r\n=EVIL()", "b": "\t+cmd"}], ["a", "b"])
+    lines = out.strip().split("\n")
+    assert len(lines) == 2 and all(cell.startswith('"') for cell in lines[1].split(","))
+    assert "'" in lines[1].split(",")[1]
