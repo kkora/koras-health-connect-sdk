@@ -131,6 +131,19 @@ class WorkoutRecord(CanonicalRecord):
     swim_lengths: tuple[SwimLength, ...] = Field(default=(), max_length=10_000)
     strength_sets: tuple[StrengthSet, ...] = Field(default=(), max_length=10_000)
 
+    @property
+    def required_categories(self) -> frozenset[DataCategory]:
+        cats = set(super().required_categories)
+        if self.route:
+            cats.add(DataCategory.LOCATION)
+        if any(s.heart_rate is not None for s in self.samples) or any(
+            lap.avg_heart_rate.is_present or lap.max_heart_rate.is_present for lap in self.laps
+        ):
+            cats.add(DataCategory.HEART_RATE)
+        if any(lap.energy.is_present for lap in self.laps):
+            cats.add(DataCategory.ENERGY)
+        return frozenset(cats)
+
     @model_validator(mode="after")
     def _hierarchy(self) -> Self:
         indexes = [lap.index for lap in self.laps]

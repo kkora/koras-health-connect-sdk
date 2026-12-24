@@ -68,3 +68,27 @@ def test_route_classified_as_location_and_all_fields_classified():
     paths = field_paths(WorkoutRecord)
     assert [p for p in paths if c.explain("workout", p)[1] is None] == []
     assert all(c.classify("workout", p) is Sensitivity.LOCATION for p in paths if p.startswith("route"))
+
+
+def test_required_categories_reflect_contained_data():
+    from koras_health_connect.abstractions.contracts import DataCategory
+    from koras_health_connect.models.base import ProviderMetric
+
+    aid = activity().record_id
+    plain = WorkoutRecord(**envelope("w"), activity_id=aid)
+    assert plain.required_categories == {DataCategory.WORKOUT}
+    rich = WorkoutRecord(
+        **envelope("w2"),
+        activity_id=aid,
+        route=(TrackPoint(latitude=1, longitude=1),),
+        samples=(Sample(time=instant(), heart_rate=100.0),),
+        extensions=(ProviderMetric(namespace="vendor.extra", text_value="y"),),
+    )
+    assert rich.required_categories == {
+        DataCategory.WORKOUT,
+        DataCategory.LOCATION,
+        DataCategory.HEART_RATE,
+        DataCategory.PROVIDER_EXTENSION,
+    }
+    hr_activity = ActivityRecord(**envelope("a2", avg_heart_rate=measure(120, "bpm")))
+    assert DataCategory.HEART_RATE in hr_activity.required_categories

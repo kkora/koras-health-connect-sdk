@@ -95,6 +95,13 @@ class WellnessObservation(CanonicalRecord):
     def data_category(self) -> DataCategory:
         return _CATEGORY_BY_METRIC.get(self.metric, DataCategory.WELLNESS)
 
+    @property
+    def required_categories(self) -> frozenset[DataCategory]:
+        cats = {self.data_category}
+        if self.extensions:
+            cats.add(DataCategory.PROVIDER_EXTENSION)
+        return frozenset(cats)
+
     @model_validator(mode="after")
     def _shape(self) -> Self:
         if self.kind is ObservationKind.SAMPLE and self.aggregation not in (Aggregation.POINT, Aggregation.UNKNOWN):

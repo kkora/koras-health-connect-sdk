@@ -93,6 +93,14 @@ class CanonicalRecord(ContractModel):
     quality: QualityReport = Field(default_factory=QualityReport)
     extensions: tuple[ProviderMetric, ...] = Field(default=(), max_length=64)
 
+    @property
+    def required_categories(self) -> frozenset[DataCategory]:
+        """Every data category this instance contains; consent/policy must cover all of them."""
+        cats = {self.CATEGORY}
+        if self.extensions:
+            cats.add(DataCategory.PROVIDER_EXTENSION)
+        return frozenset(cats)
+
     @field_validator("record_id")
     @classmethod
     def _uuid(cls, v: str) -> str:

@@ -74,6 +74,15 @@ class ActivityRecord(CanonicalRecord):
     leg_index: int | None = Field(default=None, ge=0, le=64)
     workout_id: str | None = None
 
+    @property
+    def required_categories(self) -> frozenset[DataCategory]:
+        cats = set(super().required_categories)
+        if self.avg_heart_rate.is_present or self.max_heart_rate.is_present:
+            cats.add(DataCategory.HEART_RATE)
+        if self.active_energy.is_present or self.total_energy.is_present:
+            cats.add(DataCategory.ENERGY)
+        return frozenset(cats)
+
     @model_validator(mode="after")
     def _structure(self) -> Self:
         for name in ("elapsed_time", "moving_time", "distance", "total_ascent", "total_descent", "pool_length"):
