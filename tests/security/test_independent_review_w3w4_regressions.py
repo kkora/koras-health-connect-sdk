@@ -178,3 +178,32 @@ def test_failed_local_token_delete_still_revokes_upstream_and_marks_revoked():
         e["manager"]._on_consent_revoked("tenant-a", "subject-1", "example_cloud")
     conn = e["manager"].get(e["ctx"])
     assert conn.state.value == "revoked" and conn.upstream_revocation == "revoked"
+
+
+# --- H2: the cloud adapter must never drop records while advancing the cursor ---
+@pytest.mark.feature("HC-SDK-052")
+def test_provider_ignoring_limit_fails_the_page_without_advancing():
+    from koras_health_connect.abstractions.adapter import ReadQuery
+    from koras_health_connect.abstractions.contracts import DataCategory
+    from tests.unit.connections.cloud import API, item, page
+
+    e = cloud_env()
+    q = ReadQuery(categories=frozenset({DataCategory.ACTIVITY}), page_size=2)
+    e["transport"].add("GET", f"{API}/v1/activities", page([item(1), item(2), item(3)]))
+    r = e["engine"].run(e["ctx"], q)
+    assert r.status.value == "failed" and r.records_persisted == 0
+    assert r.checkpoint_version is None  # nothing committed, so nothing is skipped on the next run
+
+
+@pytest.mark.feature("HC-SDK-052")
+def test_mapper_expansion_beyond_page_size_fails_instead_of_truncating():
+    from koras_health_connect.abstractions.adapter import ReadQuery
+    from koras_health_connect.abstractions.contracts import DataCategory
+    from tests.unit.connections.cloud import API, item, mapper, page
+
+    e = cloud_env()
+    e["adapter"]._mapper = lambda raw, ctx: [*mapper(raw, ctx), *mapper({**raw, "id": raw["id"] + "-b"}, ctx)]
+    q = ReadQuery(categories=frozenset({DataCategory.ACTIVITY}), page_size=2)
+    e["transport"].add("GET", f"{API}/v1/activities", page([item(1), item(2)], nxt="n2"))
+    r = e["engine"].run(e["ctx"], q)
+    assert r.status.value == "failed" and r.records_persisted == 0 and r.checkpoint_version is None

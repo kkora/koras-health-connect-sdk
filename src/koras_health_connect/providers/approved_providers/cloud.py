@@ -165,9 +165,15 @@ class CloudProviderAdapter(ProviderAdapter):
         body = resp.json_body()
         if not isinstance(body, dict) or not isinstance(body.get(ep.items_field), list):
             raise ContractValidationError("Provider response missing items.", details={"check": "response_shape"})
+        items = body[ep.items_field]
+        limit = min(q.page_size, self._spec.max_page_size)
+        if len(items) > limit:  # never drop items silently: the cursor would move past them
+            raise ContractValidationError(
+                "Provider returned more items than requested.", details={"check": "page_limit_ignored"}
+            )
         records: list[CanonicalRecord] = []
         skipped = 0
-        for item in body[ep.items_field][: q.page_size]:
+        for item in items:
             if not isinstance(item, dict):
                 skipped += 1
                 continue
@@ -178,9 +184,13 @@ class CloudProviderAdapter(ProviderAdapter):
         raw_next = body.get(ep.next_field)
         nxt = raw_next if isinstance(raw_next, str) else ""
         complete = not nxt
+        if len(records) > q.page_size:  # a mapper expanded items; fail the page rather than lose records
+            raise ContractValidationError(
+                "Mapped records exceed the page size; request a smaller page.", details={"check": "page_expansion"}
+            )
         diags = (PageDiagnostic(code="ITEMS_SKIPPED", count=skipped),) if skipped else ()
         return SyncPage(
-            records=tuple(records[: q.page_size]),
+            records=tuple(records),
             complete=complete,
             next_cursor=None if complete else self._encode(nxt, ep.category),
             diagnostics=diags,
