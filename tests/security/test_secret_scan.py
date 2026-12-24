@@ -57,3 +57,11 @@ def test_repository_contains_no_credential_shaped_strings():
 def test_bomless_wide_encodings_are_scanned(tmp_path, encoding):
     (tmp_path / "wide.txt").write_bytes(("x AKIA" + "ABCDEFGHIJKLMNOP").encode(encoding))
     assert scan.scan([tmp_path / "wide.txt"], tmp_path)
+
+
+def test_missing_directory_fails_closed_and_artifact_dirs_are_scanned_fully(tmp_path):
+    assert scan.main([str(tmp_path / "does-not-exist")]) == 2
+    hidden = tmp_path / "pkg-1.0" / "build"
+    hidden.mkdir(parents=True)
+    (hidden / "leak.py").write_text("x = 'AKIA" + "ABCDEFGHIJKLMNOP'\n", encoding="utf-8")
+    assert scan.main([str(tmp_path)]) == 1  # SKIP_DIRS only applies to the working tree

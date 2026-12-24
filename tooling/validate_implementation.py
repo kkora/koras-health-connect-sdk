@@ -83,8 +83,11 @@ def baseline_preserved(r: Report) -> None:
                 ["git", "show", f"{BASELINE_COMMIT}:{rel}"], cwd=ROOT, capture_output=True, check=True
             ).stdout
         except (OSError, subprocess.CalledProcessError):
-            r.notes.append("baseline comparison skipped (no git checkout with the baseline commit)")
-            print("SKIP baseline comparison (no git history)")
+            if "--allow-missing-baseline" in sys.argv:  # e.g. an unpacked sdist
+                r.notes.append("baseline comparison skipped (--allow-missing-baseline; no git history)")
+                print("SKIP baseline comparison (no git history)")
+                return
+            r.check(False, f"baseline commit {BASELINE_COMMIT} unavailable (use a full clone)")
             return
         current = (ROOT / rel).read_bytes()
         r.check(current.replace(b"\r\n", b"\n") == original.replace(b"\r\n", b"\n"), f"baseline unchanged: {rel}")

@@ -61,7 +61,7 @@ def main() -> int:
         cwd=ROOT,
         env=env,
         stdout=subprocess.DEVNULL,  # the server prints the development key; keep it out of logs
-        stderr=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,  # never an unread pipe that could stall the server
     )
     try:
         base = f"http://127.0.0.1:{port}"
@@ -105,6 +105,9 @@ def main() -> int:
             junit.write_text(junit.read_text(encoding="utf-8").replace(key, "***"), encoding="utf-8")
         return code
     finally:
+        for report in (REPORTS / "newman-summary.json", REPORTS / "newman-junit.xml"):  # redact even on early exit
+            if report.exists() and key in (text := report.read_text(encoding="utf-8")):
+                report.write_text(text.replace(key, "***"), encoding="utf-8")
         server.terminate()
         try:
             server.wait(timeout=10)

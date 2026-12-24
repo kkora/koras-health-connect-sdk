@@ -413,3 +413,22 @@ def test_two_callers_rejected_on_the_same_token_refresh_once():
         t.join(5)
     assert got == {"a": "at-1", "b": "at-1"}
     assert len([x for x in e["transport"].requests if x.url == f"{BASE}/token"]) == 1
+
+
+@pytest.mark.feature("HC-SDK-024")
+def test_token_left_behind_by_a_failed_delete_is_never_served():
+    e = cloud_env()
+    real_delete = e["tokens"].delete
+
+    def broken_delete(*_a, **_k):
+        raise OSError("store down")
+
+    e["tokens"].delete = broken_delete
+    with pytest.raises(OSError):
+        e["manager"].revoke(e["ctx"])
+    e["tokens"].delete = real_delete
+    assert e["tokens"].get(ConnectionKey.from_context(e["ctx"])) is not None  # the token survived the failure
+    from koras_health_connect.core.errors import ReauthorizationRequiredError
+
+    with pytest.raises(ReauthorizationRequiredError):
+        e["manager"].access_token(e["ctx"], e["oauth"], rejected_token="at-0")  # even on the forced path

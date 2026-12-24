@@ -67,3 +67,15 @@ def test_windows_outside_declared_history_are_never_requested():
     cutoff = now - timedelta(days=90)
     assert len(r.results) == sum(1 for w in plan if w.end > cutoff) < len(plan)
     assert len(e["transport"].requests) == len(r.results)
+
+
+def test_windows_outside_history_are_reported_not_silently_dropped():
+    from tests.unit.connections.cloud import API, cloud_env, item, page
+
+    e = cloud_env()
+    now = e["clock"].now()
+    plan = BackfillPlanner(window_days=30).plan(now - timedelta(days=200), now, now=now, history_days=None)
+    e["transport"].add("GET", f"{API}/v1/activities", page([item(1)]))
+    r = run_backfill(e["engine"], e["ctx"], ReadQuery(categories=frozenset({DataCategory.ACTIVITY})), plan)
+    assert r.windows_outside_history > 0
+    assert r.windows_outside_history + len(r.results) == r.windows_planned

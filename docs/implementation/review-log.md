@@ -34,7 +34,7 @@ A local review is not a security audit, a penetration test or a provider's revie
 ## Waves 3 and 4 (metrics, sync, auth, connections): independent review at 7707164
 
 | ID | Finding | Severity | Disposition | Commit |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | H1 | Incremental watermark skipped late or unread records; `reset()` unaudited | HIGH | Fixed: pending vs committed watermark, lookback (L-09), authorized and audited reset | 35564a8, 382d67a |
 | H2 | Cloud adapter truncated records while advancing the cursor | HIGH | Fixed: the page fails instead | e5b1f98 |
 | H3 | Schedule lock allowed double runs (TTL not renewed, release without owner) | HIGH | Fixed: owner-token lease, renewed between pages, cancelled when lost | 3088ac4 |
@@ -62,3 +62,19 @@ Findings after the W3/W4 work covered:
 - OAuth pending-flow quotas.
 
 All were fixed with regression tests in the commits listed above.
+
+## Final independent review (7707164..e889554)
+
+No HIGH findings.
+
+| ID | Finding | Severity | Disposition | Commit |
+| --- | --- | --- | --- | --- |
+| M1 | A second OAuth flow on a CONNECTED connection overwrote its token, bypassing the reconnect account and consent checks; a rejected reconnect then deleted the overwritten token | MEDIUM | Fixed: a completed flow never overwrites a stored token; REAUTH_REQUIRED drops the unusable token; three tests that encoded the bug were corrected | 37adbb7 |
+| M2 | `revoke()` left the connection CONNECTED when the token store failed | MEDIUM | Fixed: REVOKED is set in a `finally` block; `access_token` re-checks the state under the connection lock | 37adbb7, this commit |
+| L1 | Two requests rejected on the same token triggered two refreshes | LOW | Fixed: each caller's last token is remembered per thread | 37adbb7 |
+| L2 | A rejected reconnect downgraded REVOKED to REAUTH_REQUIRED | LOW | Fixed | 37adbb7 |
+| L3 | The handoff replay guard burns an `envelope_id` before authorization | LOW | Accepted and documented (L-14): fails closed | — |
+| L4 | Secret scan reported 0 findings for a missing directory, and skipped `build/` inside artifacts | LOW | Fixed: exit 2 for a missing directory; artifacts are scanned without skips | this commit |
+| L5 | Conformance validator passed when the baseline commit was missing | LOW | Fixed: fails unless `--allow-missing-baseline` is given; the evidence-ledger caveat is documented in the validator | this commit |
+| L6 | Backfill windows outside the history window disappeared silently | LOW | Fixed: reported as `windows_outside_history` | this commit |
+| L7 | Newman runner piped unread server stderr; report redaction could be skipped by an early exit | LOW | Fixed: stderr goes to DEVNULL; redaction runs in `finally` | this commit |

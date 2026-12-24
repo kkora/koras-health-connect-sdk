@@ -71,8 +71,8 @@ def decode(data: bytes) -> str:
         return data.decode("latin-1")  # total: every byte maps, so nothing is ever skipped
 
 
-def _walk(base: Path) -> list[Path]:
-    return [p for p in base.rglob("*") if p.is_file() and not SKIP_DIRS & set(p.relative_to(base).parts)]
+def _walk(base: Path, *, skip: frozenset[str] | set[str] = SKIP_DIRS) -> list[Path]:
+    return [p for p in base.rglob("*") if p.is_file() and not skip & set(p.relative_to(base).parts)]
 
 
 def working_tree_files() -> list[Path]:
@@ -120,7 +120,10 @@ def main(argv: list[str] | None = None) -> int:
     findings: list[str] = []
     if args:
         for d in map(Path, args):
-            findings += scan(_walk(d), d)
+            if not d.is_dir():
+                print(f"secret scan: not a directory: {d}")
+                return 2  # fail closed: a mistyped path must not report "0 findings"
+            findings += scan(_walk(d, skip=frozenset()), d)  # artifacts: scan every member, no skips
     else:
         findings = scan(working_tree_files(), ROOT)
     for f in findings:

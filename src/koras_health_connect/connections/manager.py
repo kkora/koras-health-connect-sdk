@@ -354,6 +354,9 @@ class ConnectionManager:
             raise ReauthorizationRequiredError()
         key = ConnectionKey.from_context(ctx)
         with self._conn_lock(ctx):
+            # Re-check under the lock: a revoke that completed meanwhile wins even if its token delete failed.
+            if self.get(ctx).state in (ConnectionState.REVOKED, ConnectionState.REAUTH_REQUIRED):
+                raise ReauthorizationRequiredError()
             current = self._tokens.get(key)
             if current is None:
                 raise ReauthorizationRequiredError()

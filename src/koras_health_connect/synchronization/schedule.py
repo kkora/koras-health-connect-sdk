@@ -204,6 +204,7 @@ class BackfillPlanner:
 class BackfillResult(ContractModel):
     windows_planned: int
     windows_completed: int
+    windows_outside_history: int = 0  # skipped, never requested: older than the source's declared history
     stopped_reason: str | None = None
     results: tuple[SyncResult, ...] = ()
 
@@ -223,6 +224,7 @@ def run_backfill(
     used = 0
     stopped: str | None = None
     cutoff = engine.history_cutoff(ctx, base.categories)
+    outside = 0
     for w in windows:
         if cancel.cancelled:
             stopped = "cancelled"
@@ -231,7 +233,8 @@ def run_backfill(
             stopped = "quota_exhausted"
             break
         if cutoff is not None and w.end <= cutoff:
-            continue  # entirely outside the provider's history window: never requested
+            outside += 1
+            continue  # entirely outside the provider's history window: never requested, but reported
         q = base.model_copy(update={"start": w.start, "end": w.end, "cursor": None})
         remaining = None if max_requests is None else max_requests - used
         r = engine.run(
@@ -250,5 +253,9 @@ def run_backfill(
             break
     done = sum(1 for r in results if r.status in (SyncRunStatus.COMPLETED, SyncRunStatus.COMPLETED_WITH_CONFLICTS))
     return BackfillResult(
-        windows_planned=len(windows), windows_completed=done, stopped_reason=stopped, results=tuple(results)
+        windows_planned=len(windows),
+        windows_completed=done,
+        windows_outside_history=outside,
+        stopped_reason=stopped,
+        results=tuple(results),
     )
