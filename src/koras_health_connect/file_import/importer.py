@@ -79,6 +79,8 @@ def import_file(
     accepted: list[CanonicalRecord] = []
     rejected = 0
     for index, raw in enumerate(records):
+        if index % 100 == 0:
+            ic.deadline.check()
         cleaned, removed = sanitize_samples(raw)
         if removed:
             ic.issues.add("SAMPLE_VALUES_REMOVED", f"record:{index}", IssueSeverity.WARNING)
@@ -90,16 +92,12 @@ def import_file(
             continue
         accepted.append(checked)
     # An activity must not reference a workout that was rejected.
-    kept_ids = {r.record_id for r in accepted}
-    accepted = [
-        r.validated_copy(workout_id=None)
-        if isinstance(r, ActivityRecord)
-        and r.workout_id
-        and r.workout_id not in kept_ids
-        and any(x.record_id == r.workout_id for x in records)
-        else r
-        for r in accepted
-    ]
+    rejected_ids = {r.record_id for r in records} - {r.record_id for r in accepted}
+    if rejected_ids:
+        accepted = [
+            r.validated_copy(workout_id=None) if isinstance(r, ActivityRecord) and r.workout_id in rejected_ids else r
+            for r in accepted
+        ]
     return ImportResult(
         format=fmt,
         file_fingerprint=ic.fingerprint,

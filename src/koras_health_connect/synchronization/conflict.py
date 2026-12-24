@@ -80,9 +80,16 @@ class ConflictRegistry:
         incoming: object | None = None,
     ) -> Conflict:
         ordered = tuple(sorted(set(record_ids)))
-        cid = hashlib.sha256("|".join((ctx.tenant_id, ctx.subject_id, kind, *ordered, *fields)).encode()).hexdigest()[
-            :24
-        ]
+        incoming_digest = ""
+        if incoming is not None:
+            from koras_health_connect.synchronization.dedup import record_digest
+
+            incoming_digest = record_digest(incoming)  # type: ignore[arg-type]
+        # The incoming content is part of the identity: new content after a resolution opens a new conflict,
+        # and an accepted record can never be swapped for different content under the same conflict ID.
+        cid = hashlib.sha256(
+            "|".join((ctx.tenant_id, ctx.subject_id, kind, *ordered, *fields, incoming_digest)).encode()
+        ).hexdigest()[:24]
         conflict = Conflict(
             conflict_id=cid,
             kind=kind,
@@ -93,7 +100,7 @@ class ConflictRegistry:
             differing_fields=fields,
         )
         with self._lock:
-            if incoming is not None:
+            if incoming is not None and cid not in self._conflicts:
                 self._incoming[cid] = incoming
             return self._conflicts.setdefault(cid, conflict)
 

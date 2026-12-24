@@ -17,7 +17,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Protocol
 
-from pydantic import Field, StringConstraints
+from pydantic import Field, StringConstraints, model_validator
 
 from koras_health_connect.abstractions.adapter import OpaqueCursor, ReadQuery
 from koras_health_connect.abstractions.contracts import SCHEMA_VERSION, ContractModel, RecordScope, RequestContext
@@ -120,6 +120,13 @@ class RecordBatch(ContractModel):
     scope: RecordScope
     source_id: str
     records: tuple[AnyRecord, ...]
+
+    @model_validator(mode="after")
+    def _same_source_and_scope(self) -> RecordBatch:
+        for r in self.records:
+            if r.provenance.source_id != self.source_id or r.scope != self.scope:
+                raise ValueError("batch records must share the batch source and scope")
+        return self
 
     @property
     def record_ids(self) -> frozenset[str]:

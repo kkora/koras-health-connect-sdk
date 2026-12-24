@@ -177,3 +177,44 @@ def test_generic_training_label_not_guessed_as_strength():
     assert map_sport("fit", "training")[0].value == "other"
     assert ContractValidationError  # imported for completeness of the error taxonomy
     assert LAP and RECORD  # fixture specs used by other tests
+
+
+@pytest.mark.feature("HC-SDK-058")
+def test_conflict_acceptance_bound_to_source_and_content():
+    from koras_health_connect.core.errors import NotFoundError
+    from koras_health_connect.synchronization.conflict import ConflictKind
+    from tests.support.records import envelope
+    from tests.unit.sync.test_hc_sdk_051_initial_import import file_sdk
+
+    eng, sink, _ = file_sdk()
+    rec = ActivityRecord(**envelope("x", source="file.fit"))
+    c1 = eng.conflicts.record(
+        ctx(source="file.fit"),
+        ConflictKind.SAME_IDENTITY_DIFFERENT_CONTENT,
+        (rec.record_id,),
+        ("file.fit",),
+        ("distance",),
+        incoming=rec,
+    )
+    with pytest.raises(NotFoundError):
+        eng.accept_conflict(ctx(source="file.gpx"), c1.conflict_id)  # another source cannot persist it
+    changed = rec.validated_copy(sport="cycling")
+    c2 = eng.conflicts.record(
+        ctx(source="file.fit"),
+        ConflictKind.SAME_IDENTITY_DIFFERENT_CONTENT,
+        (rec.record_id,),
+        ("file.fit",),
+        ("distance",),
+        incoming=changed,
+    )
+    assert c1.conflict_id != c2.conflict_id  # different incoming content never reuses a conflict ID
+    assert eng.accept_conflict(ctx(source="file.fit"), c1.conflict_id).records_persisted == 1
+
+
+@pytest.mark.feature("HC-SDK-015")
+def test_csv_bound_applies_to_logical_rows_spanning_quoted_lines():
+    m = ColumnMapping(record_type="activity", start_column="start", fields={"sport": ColumnSpec(column="sport")})
+    body = '"' + ("a,\n" * 300_000) + '"'
+    data = f"start,sport\n2026-03-01T07:00:00Z,{body}\n".encode()
+    with pytest.raises(LimitExceededError):
+        import_file(ctx(source="file.csv"), data=data, mapping=m, limits=FileLimits(max_line_bytes=65536))

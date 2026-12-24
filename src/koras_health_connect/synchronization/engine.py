@@ -453,20 +453,50 @@ class SyncEngine:
         return accepted, pending
 
     def accept_conflict(self, ctx: RequestContext, conflict_id: str) -> SyncResult:
-        """Explicitly persist the retained incoming version of a conflict (consumer decision)."""
+        """Explicitly persist the retained incoming version of a conflict (consumer decision).
+
+        The record must belong to the context's tenant, subject *and* source; authorization is re-checked
+        before and after the write and the operation is registered for revocation like any sync run.
+        """
+        from koras_health_connect.core.errors import NotFoundError
+
         self._require_sync_context(ctx)
         record = self.conflicts.incoming(ctx, conflict_id)
-        result = SyncResult(run_id=uuid.uuid4().hex, mode=SyncMode.MANUAL, status=SyncRunStatus.FAILED)
-        if not isinstance(record, CanonicalRecord):
-            from koras_health_connect.core.errors import NotFoundError
-
+        if (
+            not isinstance(record, CanonicalRecord)
+            or record.provenance.source_id != ctx.source_id
+            or (record.scope.tenant_id, record.scope.subject_id) != (ctx.tenant_id, ctx.subject_id)
+        ):
             raise NotFoundError()
+        result = SyncResult(run_id=uuid.uuid4().hex, mode=SyncMode.MANUAL, status=SyncRunStatus.FAILED)
         decision, code = self._authorize(ctx, record.required_categories)
         if decision is None:
             return self._finish(ctx, result.model_copy(update={"status": SyncRunStatus.DENIED, "error_code": code}))
+        token = self.sdk.revocation.register_operation(
+            ctx.tenant_id, ctx.subject_id, ctx.source_id, decision_issued_at=decision.issued_at
+        )
+        combined = _Combined(token)
         stats = _new_stats(pages=0)
-        self._persist(ctx, [record], stats, [])
-        self.conflicts.mark_resolved(ctx, conflict_id, preferred_record_id=record.record_id, reason="accepted_incoming")
+        try:
+            self._ensure_still_authorized(ctx, decision, combined)
+            self._persist(ctx, [record], stats, [])
+            self._ensure_still_authorized(ctx, decision, combined)
+            self.conflicts.mark_resolved(
+                ctx, conflict_id, preferred_record_id=record.record_id, reason="accepted_incoming"
+            )
+        except OperationCancelledError as err:
+            return self._finish(
+                ctx,
+                result.model_copy(
+                    update={
+                        "status": SyncRunStatus.CANCELLED,
+                        "error_code": err.code,
+                        "records_persisted": stats["persisted"],
+                    }
+                ),
+            )
+        finally:
+            self._after_run(ctx, token)
         return self._finish(
             ctx, result.model_copy(update={"status": SyncRunStatus.COMPLETED, "records_persisted": stats["persisted"]})
         )

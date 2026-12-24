@@ -12,6 +12,7 @@ from __future__ import annotations
 import csv
 import io
 import math
+from collections.abc import Iterator
 from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, model_validator
@@ -124,6 +125,23 @@ class ColumnMapping(ContractModel):
         return cols
 
 
+def _bounded_lines(text: str, delimiter: str, ic: ImportContext) -> Iterator[str]:
+    """Feed the csv reader the same physical lines it would read, bounding each *logical* row (which may
+    span lines inside quotes) by characters and delimiters before the reader materializes it."""
+    max_delims = ic.limits.max_csv_columns * 4
+    chars = delims = 0
+    in_quotes = False
+    for line in io.StringIO(text, newline=""):
+        chars += len(line)
+        delims += line.count(delimiter)
+        in_quotes ^= line.count('"') % 2 == 1
+        if chars > ic.limits.max_line_bytes or delims > max_delims:
+            raise LimitExceededError(details={"limit": "max_line_bytes_or_columns"})
+        yield line
+        if not in_quotes:
+            chars = delims = 0
+
+
 def _decode(data: bytes) -> str:
     try:
         return data.decode("utf-8-sig")
@@ -135,12 +153,7 @@ def parse_csv(ic: ImportContext, data: bytes, mapping: object) -> list[Canonical
     if not isinstance(mapping, ColumnMapping):
         raise ContractValidationError("CSV import requires an explicit ColumnMapping.", details={"check": "mapping"})
     text = _decode(data)
-    # Bound every physical line before the csv module materializes it (no process-global csv settings).
-    max_delims = ic.limits.max_csv_columns * 4
-    for line_no, line in enumerate(text.splitlines(), start=1):
-        if len(line) > ic.limits.max_line_bytes or line.count(mapping.delimiter) > max_delims:
-            raise LimitExceededError(details={"limit": "max_line_bytes_or_columns", "line": line_no})
-    reader = csv.reader(io.StringIO(text, newline=""), delimiter=mapping.delimiter, strict=True)
+    reader = csv.reader(_bounded_lines(text, mapping.delimiter, ic), delimiter=mapping.delimiter, strict=True)
     try:
         header = next(reader)
     except StopIteration as exc:
