@@ -125,21 +125,28 @@ class ColumnMapping(ContractModel):
         return cols
 
 
-def _bounded_lines(text: str, delimiter: str, ic: ImportContext) -> Iterator[str]:
-    """Feed the csv reader the same physical lines it would read, bounding each *logical* row (which may
-    span lines inside quotes) by characters and delimiters before the reader materializes it."""
+class _RowBudget:
+    """Characters/delimiters consumed since the csv reader last returned a row. Reset by the caller after
+    every ``next(reader)`` (success or error), so the bound follows the reader's own row boundaries."""
+
+    def __init__(self) -> None:
+        self.chars = 0
+        self.delims = 0
+
+    def reset(self) -> None:
+        self.chars = self.delims = 0
+
+
+def _bounded_lines(text: str, delimiter: str, ic: ImportContext, budget: _RowBudget) -> Iterator[str]:
     max_delims = ic.limits.max_csv_columns * 4
-    chars = delims = 0
-    in_quotes = False
-    for line in io.StringIO(text, newline=""):
-        chars += len(line)
-        delims += line.count(delimiter)
-        in_quotes ^= line.count('"') % 2 == 1
-        if chars > ic.limits.max_line_bytes or delims > max_delims:
+    for n, line in enumerate(io.StringIO(text, newline="")):
+        budget.chars += len(line)
+        budget.delims += line.count(delimiter)
+        if budget.chars > ic.limits.max_line_bytes or budget.delims > max_delims:
             raise LimitExceededError(details={"limit": "max_line_bytes_or_columns"})
+        if n % 10_000 == 0:
+            ic.deadline.check()
         yield line
-        if not in_quotes:
-            chars = delims = 0
 
 
 def _decode(data: bytes) -> str:
@@ -153,9 +160,11 @@ def parse_csv(ic: ImportContext, data: bytes, mapping: object) -> list[Canonical
     if not isinstance(mapping, ColumnMapping):
         raise ContractValidationError("CSV import requires an explicit ColumnMapping.", details={"check": "mapping"})
     text = _decode(data)
-    reader = csv.reader(_bounded_lines(text, mapping.delimiter, ic), delimiter=mapping.delimiter, strict=True)
+    budget = _RowBudget()
+    reader = csv.reader(_bounded_lines(text, mapping.delimiter, ic, budget), delimiter=mapping.delimiter, strict=True)
     try:
         header = next(reader)
+        budget.reset()
     except StopIteration as exc:
         raise ContractValidationError("CSV is empty.", details={"check": "header"}) from exc
     except csv.Error as exc:
@@ -174,9 +183,11 @@ def parse_csv(ic: ImportContext, data: bytes, mapping: object) -> list[Canonical
     while True:
         try:
             row = next(reader)
+            budget.reset()
         except StopIteration:
             break
         except csv.Error:
+            budget.reset()
             row_no += 1
             ic.issues.add("MALFORMED_ROW", f"row:{row_no}")
             continue

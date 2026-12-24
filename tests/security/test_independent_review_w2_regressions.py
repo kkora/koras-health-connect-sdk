@@ -218,3 +218,11 @@ def test_csv_bound_applies_to_logical_rows_spanning_quoted_lines():
     data = f"start,sport\n2026-03-01T07:00:00Z,{body}\n".encode()
     with pytest.raises(LimitExceededError):
         import_file(ctx(source="file.csv"), data=data, mapping=m, limits=FileLimits(max_line_bytes=65536))
+
+
+@pytest.mark.feature("HC-SDK-015")
+def test_csv_bound_not_fooled_by_literal_quotes_in_unquoted_fields():
+    m = ColumnMapping(record_type="activity", start_column="start", fields={"sport": ColumnSpec(column="sport")})
+    data = ('start,sport\n2026-03-01T07:00:00Z,a"b,"\n' + 'x","y\n' * 200_000).encode()
+    with pytest.raises((LimitExceededError, ContractValidationError)):
+        import_file(ctx(source="file.csv"), data=data, mapping=m, limits=FileLimits(max_line_bytes=65536))
