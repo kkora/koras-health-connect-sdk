@@ -173,6 +173,11 @@ class SyncEngine:
             self.conflicts.purge(tenant_id, subject_id, source_id)
             self._candidates.pop((tenant_id, subject_id), None)
 
+    def purge_derived_state(self, tenant_id: str, subject_id: str, source_id: str) -> None:
+        """Drop derived per-scope state (dedup index, retained conflicts, duplicate candidates) for a subject and
+        source. Deletion handlers call this so a deletion receipt covers the engine's own state too."""
+        self._purge_scope(tenant_id, subject_id, source_id)
+
     def _after_run(self, ctx: RequestContext, token: CancellationToken) -> None:
         """Release the revocation registration; if the run was stopped by revocation, purge any derived
         state that a concurrent step may have re-populated after the revocation listener ran."""

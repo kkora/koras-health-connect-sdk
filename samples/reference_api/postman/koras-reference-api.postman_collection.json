@@ -221,7 +221,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"grant_id\": \"pm-grant\",\n  \"source_id\": \"synthetic\",\n  \"categories\": [\n    \"activity\",\n    \"heart_rate\",\n    \"workout\",\n    \"location\"\n  ],\n  \"purposes\": [\n    \"sync\",\n    \"ai_disclosure\",\n    \"export\",\n    \"deletion\"\n  ],\n  \"destinations\": [\n    \"consumer_storage\",\n    \"ai_assistant\",\n    \"user_export\"\n  ]\n}",
+              "raw": "{\n  \"grant_id\": \"pm-grant\",\n  \"source_id\": \"synthetic\",\n  \"categories\": [\n    \"activity\",\n    \"heart_rate\",\n    \"workout\",\n    \"location\"\n  ],\n  \"purposes\": [\n    \"sync\",\n    \"display\",\n    \"ai_disclosure\",\n    \"export\",\n    \"deletion\"\n  ],\n  \"destinations\": [\n    \"consumer_storage\",\n    \"user_display\",\n    \"ai_assistant\",\n    \"user_export\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -896,7 +896,59 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('revoked', () => pm.expect(pm.response.json().revoked).to.eql(true));"
+                  "pm.test('revoked with completed cleanup', () => { const b = pm.response.json();",
+                  "  pm.expect(b.revoked).to.eql(true);",
+                  "  b.cleanup_tasks.forEach(t => pm.expect(t.status).to.eql('completed')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "24413842-9534-57fa-b6ab-e533506bd7c8",
+          "name": "Records: Stored records removed after revocation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/records?source_id=synthetic",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "records"
+              ],
+              "query": [
+                {
+                  "key": "source_id",
+                  "value": "synthetic"
+                }
+              ]
+            },
+            "description": "Features: HC-SDK-079"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('nothing left', () => pm.expect(pm.response.json().count).to.eql(0));"
                 ]
               }
             }

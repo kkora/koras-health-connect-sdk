@@ -423,7 +423,7 @@
           "records"
         ],
         "summary": "Records",
-        "description": "Records this subject has stored from one source (canonical JSON).",
+        "description": "Display this subject's stored records from one source: only categories the policy and consent allow\nfor display, within retention, projected without identifiers; the decisions are audited.",
         "operationId": "records_v1_records_get",
         "parameters": [
           {

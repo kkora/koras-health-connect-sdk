@@ -22,4 +22,5 @@ Postman scenario (run in this order by `tooling/postman/run_newman.py`).
 | 15 | Delete activity data | POST | `/v1/deletions` | 202 | HC-SDK-078 |
 | 16 | Audit trail | GET | `/v1/audit` | 200 | HC-SDK-080 |
 | 17 | Revoke consent | DELETE | `/v1/consents/pm-grant` | 200 | HC-SDK-079 |
-| 18 | Sync after revocation is denied | POST | `/v1/sources/synthetic/sync` | 200 | HC-SDK-079, HC-SDK-082 |
+| 18 | Stored records removed after revocation | GET | `/v1/records?source_id=synthetic` | 200 | HC-SDK-079 |
+| 19 | Sync after revocation is denied | POST | `/v1/sources/synthetic/sync` | 200 | HC-SDK-079, HC-SDK-082 |

@@ -80,6 +80,7 @@ branch = true
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
+fail_under = 92  # baseline 94.15 % (2026-12-24) minus a 2-point platform allowance; see tooling/check_coverage.py
 exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@overload", "\\.\\.\\.$"]
 
 [tool.ruff]

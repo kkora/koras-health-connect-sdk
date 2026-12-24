@@ -33,8 +33,8 @@ CONSENT = {
     "grant_id": "pm-grant",
     "source_id": "synthetic",
     "categories": ["activity", "heart_rate", "workout", "location"],
-    "purposes": ["sync", "ai_disclosure", "export", "deletion"],
-    "destinations": ["consumer_storage", "ai_assistant", "user_export"],
+    "purposes": ["sync", "display", "ai_disclosure", "export", "deletion"],
+    "destinations": ["consumer_storage", "user_display", "ai_assistant", "user_export"],
 }
 
 # (folder, name, method, path, body, expected status, feature IDs, test script lines)
@@ -253,7 +253,21 @@ STEPS: list[tuple[str, str, str, str, Any, int, tuple[str, ...], list[str]]] = [
         200,
         ("HC-SDK-079",),
         [
-            "pm.test('revoked', () => pm.expect(pm.response.json().revoked).to.eql(true));",
+            "pm.test('revoked with completed cleanup', () => { const b = pm.response.json();",
+            "  pm.expect(b.revoked).to.eql(true);",
+            "  b.cleanup_tasks.forEach(t => pm.expect(t.status).to.eql('completed')); });",
+        ],
+    ),
+    (
+        "Records",
+        "Stored records removed after revocation",
+        "GET",
+        "/v1/records?source_id=synthetic",
+        None,
+        200,
+        ("HC-SDK-079",),
+        [
+            "pm.test('nothing left', () => pm.expect(pm.response.json().count).to.eql(0));",
         ],
     ),
     (

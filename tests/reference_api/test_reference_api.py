@@ -15,8 +15,8 @@ CONSENT = {
     "grant_id": "g-api",
     "source_id": "synthetic",
     "categories": ["activity", "heart_rate", "workout", "location"],
-    "purposes": ["sync", "ai_disclosure", "export", "deletion"],
-    "destinations": ["consumer_storage", "ai_assistant", "user_export"],
+    "purposes": ["sync", "display", "ai_disclosure", "export", "deletion"],
+    "destinations": ["consumer_storage", "user_display", "ai_assistant", "user_export"],
 }
 
 
@@ -75,12 +75,32 @@ def test_held_and_blocked_providers_are_refused(source):
 
 
 @pytest.mark.feature("HC-SDK-079")
-def test_revocation_stops_later_syncs():
+def test_revocation_deletes_stored_data_closes_cleanup_and_stops_later_syncs():
+    from koras_health_connect.abstractions.contracts import RecordScope
+
     c = client()
     synced(c)
-    assert c.delete("/v1/consents/g-api", headers=H).json()["revoked"] is True
+    store = c.app.state.runtime.store
+    scope = RecordScope(tenant_id="tenant-a", subject_id="subject-1")
+    assert store.records(scope, "synthetic")
+    body = c.delete("/v1/consents/g-api", headers=H).json()
+    assert body["revoked"] is True and {t["status"] for t in body["cleanup_tasks"]} == {"completed"}
+    assert store.records(scope, "synthetic") == []
     r = c.post("/v1/sources/synthetic/sync", json={"categories": ["activity"]}, headers=H)
     assert r.json()["status"] == "denied"
+
+
+@pytest.mark.feature("HC-SDK-076")
+def test_records_display_requires_display_consent_and_hides_identifiers():
+    c = client()
+    no_display = {**CONSENT, "purposes": ["sync"], "destinations": ["consumer_storage"]}
+    assert c.post("/v1/consents", json=no_display, headers=H).status_code == 201
+    c.post("/v1/sources/synthetic/sync", json={"categories": ["activity"]}, headers=H)
+    r = c.get("/v1/records", headers=H)
+    assert r.status_code == 200 and r.json()["count"] == 0 and r.json()["withheld"] > 0
+    c.post("/v1/consents", json={**CONSENT, "version": 2}, headers=H)
+    shown = c.get("/v1/records", headers=H).json()
+    assert shown["count"] > 0 and "tenant-a" not in str(shown["records"]) and "subject-1" not in str(shown)
 
 
 @pytest.mark.feature("HC-SDK-013")
@@ -89,8 +109,8 @@ def test_file_import_and_limits():
     c = client()
     denied = c.post("/v1/imports/gpx", content=synthetic_gpx(), headers=H)
     assert denied.json()["status"] == "denied"  # offline files need consent too
-    gpx_consent = {**CONSENT, "grant_id": "g-gpx", "source_id": "file.gpx", "purposes": ["sync"]}
-    gpx_consent["destinations"] = ["consumer_storage"]
+    gpx_consent = {**CONSENT, "grant_id": "g-gpx", "source_id": "file.gpx", "purposes": ["sync", "display"]}
+    gpx_consent["destinations"] = ["consumer_storage", "user_display"]
     assert c.post("/v1/consents", json=gpx_consent, headers=H).status_code == 201
     r = c.post("/v1/imports/gpx", content=synthetic_gpx(), headers=H)
     assert r.status_code == 200 and r.json()["status"] == "completed", r.text
@@ -124,6 +144,7 @@ def test_deletion_receipt_and_audit_trail():
     req = {"source_id": "synthetic", "request_id": "del-000001", "categories": ["activity"]}
     state = c.post("/v1/deletions", json=req, headers=H)
     assert state.status_code == 202 and state.json()["status"] == "complete"
+    assert {r["component"] for r in state.json()["receipts"]} == {"reference.memory", "reference.derived"}
     assert c.get("/v1/records", headers=H).json()["count"] == 0
     events = c.get("/v1/audit", headers=H).json()["events"]
     actions = {e["action"] for e in events}

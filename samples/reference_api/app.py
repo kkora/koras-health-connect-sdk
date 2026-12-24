@@ -45,7 +45,7 @@ from koras_health_connect import (
     SyncEngine,
 )
 from koras_health_connect._version import __version__
-from koras_health_connect.abstractions.contracts import Operation, RecordScope
+from koras_health_connect.abstractions.contracts import Operation, OperationOutcome, RecordScope
 from koras_health_connect.core.errors import (
     AuthorizationError,
     ContractValidationError,
@@ -56,11 +56,13 @@ from koras_health_connect.core.errors import (
     RateLimitedError,
 )
 from koras_health_connect.models import CanonicalRecord
-from koras_health_connect.privacy.audit import InMemoryAuditSink
+from koras_health_connect.privacy.audit import AuditAction, InMemoryAuditSink
 from koras_health_connect.privacy.deletion import DeletionCoordinator, DeletionReceipt, DeletionRequest, ReceiptStatus
 from koras_health_connect.privacy.engine import denial_code
 from koras_health_connect.privacy.isolation import ScopedStore
 from koras_health_connect.privacy.portability import ExportFormat
+from koras_health_connect.privacy.revocation import CleanupKind
+from koras_health_connect.privacy.sensitive import disclosure_projection
 from koras_health_connect.providers.catalog import CATALOG
 from koras_health_connect.providers.synthetic import SyntheticProviderAdapter
 from koras_health_connect.synchronization.checkpoint import DurableAck, RecordBatch
@@ -161,6 +163,13 @@ class ReferenceStore:
             out = [r for _, r in self._store.items(ctx)]
         return [r for r in out if source_id is None or r.provenance.source_id == source_id]
 
+    def delete_source(self, tenant: str, subject: str, source: str) -> int:
+        """Remove everything stored for a subject and source (consent revocation cleanup)."""
+        ctx = self._ctx(tenant, subject, source)
+        with self._lock:
+            keys = [k for k, r in self._store.items(ctx) if r.provenance.source_id == source]
+            return sum(int(self._store.delete(ctx, k)) for k in keys)
+
     def delete(self, request: DeletionRequest) -> DeletionReceipt:
         ctx = self._ctx(request.tenant_id, request.subject_id, request.source_id)
         deleted = 0
@@ -171,6 +180,19 @@ class ReferenceStore:
         return DeletionReceipt(
             component=self.name, status=ReceiptStatus.COMPLETED, deleted_count=deleted, evidence_ref="in-memory"
         )
+
+
+class DerivedStateHandler:
+    """DeletionHandler for the sync engine's derived state, so COMPLETE needs a receipt from every component."""
+
+    name = "reference.derived"
+
+    def __init__(self, engine: SyncEngine) -> None:
+        self._engine = engine
+
+    def delete(self, request: DeletionRequest) -> DeletionReceipt:
+        self._engine.purge_derived_state(request.tenant_id, request.subject_id, request.source_id)
+        return DeletionReceipt(component=self.name, status=ReceiptStatus.COMPLETED, evidence_ref="in-memory")
 
 
 # --- rate limiting simulation ------------------------------------------------------------------------
@@ -273,7 +295,9 @@ def build_runtime(settings: Settings) -> Runtime:
     engine = SyncEngine(
         sdk, store, InMemoryCheckpointStore(), retry=RetryPolicy(sdk.config.retry, sleeper=lambda s, c: c.cancelled)
     )
-    deletions = DeletionCoordinator(sdk.engine, [store], audit=sdk.audit, clock=sdk.clock)
+    deletions = DeletionCoordinator(sdk.engine, [store, DerivedStateHandler(engine)], audit=sdk.audit, clock=sdk.clock)
+    # Consent revocation deletes what was stored for that source (the engine purges its own derived state).
+    sdk.revocation.on_revoke(store.delete_source)
     return Runtime(sdk, verifier, store, engine, deletions, audit_sink)
 
 
@@ -381,7 +405,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not _ID.match(grant_id):
             raise ContractValidationError("Invalid grant ID.")
         result = rt.sdk.revocation.revoke(who[0], who[1], grant_id)
-        return {"grant_id": grant_id, "revoked": True, "cleanup_tasks": len(result.cleanup_tasks)}
+        # Stored data and derived state were removed by the revocation listeners; this process holds no
+        # provider credentials. Each cleanup task is closed with the component that performed it.
+        evidence = {
+            CleanupKind.DELETE_STORED_DATA: ReferenceStore.name,
+            CleanupKind.PURGE_CACHES: DerivedStateHandler.name,
+            CleanupKind.REMOVE_CREDENTIALS: "none-held",
+        }
+        tasks = [
+            rt.sdk.revocation.complete_cleanup(t.task_id, evidence_ref=evidence[t.kind]) for t in result.cleanup_tasks
+        ]
+        return {
+            "grant_id": grant_id,
+            "revoked": True,
+            "cleanup_tasks": [
+                {"kind": t.kind.value, "status": t.status.value, "evidence": t.evidence_ref} for t in tasks
+            ],
+        }
 
     @app.post("/v1/sources/{source_id}/sync", tags=["sync"])
     def sync(source_id: str, body: SyncIn, who: Caller, request: Request) -> dict[str, Any]:
@@ -414,12 +454,32 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return result.to_json_dict()
 
     @app.get("/v1/records", tags=["records"])
-    def records(who: Caller, source_id: str = "synthetic", limit: int = 100) -> dict[str, Any]:
-        """Records this subject has stored from one source (canonical JSON)."""
+    def records(who: Caller, request: Request, source_id: str = "synthetic", limit: int = 100) -> dict[str, Any]:
+        """Display this subject's stored records from one source: only categories the policy and consent allow
+        for display, within retention, projected without identifiers; the decisions are audited."""
         if not _ID.match(source_id) or not 1 <= limit <= 1000:
             raise ContractValidationError("Invalid query parameters.")
-        found = rt.store.records(RecordScope(tenant_id=who[0], subject_id=who[1]), source_id)
-        return {"count": len(found), "records": [r.to_json_dict() for r in found[:limit]]}
+        ctx = ctx_for(who, source_id, Purpose.DISPLAY, Destination.USER_DISPLAY, request.state.correlation_id)
+        stored = rt.sdk.retention.filter_readable(
+            ctx, rt.store.records(RecordScope(tenant_id=who[0], subject_id=who[1]), source_id)
+        )
+        allowed: set[DataCategory] = set()
+        for cat in sorted({c for r in stored for c in r.required_categories}):
+            decision = rt.sdk.engine.decide(ctx, Operation.DISPLAY, {cat})
+            rt.sdk.audit.record(
+                ctx,
+                AuditAction.POLICY_DECISION,
+                OperationOutcome.SUCCESS if decision.allowed else OperationOutcome.DENIED,
+                decision=decision,
+            )
+            if decision.allowed:
+                allowed.add(cat)
+        shown = [r for r in stored if r.required_categories <= allowed]
+        return {
+            "count": len(shown),
+            "withheld": len(stored) - len(shown),
+            "records": [disclosure_projection(r, allowed_categories=allowed) for r in shown[:limit]],
+        }
 
     @app.post("/v1/ai-disclosures", tags=["ai"])
     def ai_disclosure(body: DisclosureIn, who: Caller, request: Request) -> dict[str, Any]:
