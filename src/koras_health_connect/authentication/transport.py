@@ -61,7 +61,8 @@ class NetworkDisabledTransport:
         raise NetworkDisabledError()
 
 
-_SECRET_FIELDS = frozenset({"client_secret", "code", "code_verifier", "refresh_token", "access_token", "password"})
+#: Form fields recorded verbatim; every other field (token, code, secrets, assertions...) is masked.
+_PUBLIC_FIELDS = frozenset({"grant_type", "token_type_hint", "client_id", "redirect_uri", "scope", "response_type"})
 
 
 class RecordedRequest(ContractModel):
@@ -114,7 +115,7 @@ class MockTransport:
                     method=method.upper(),
                     url=key[1],
                     form_keys=tuple(sorted(merged)),
-                    masked_form={k: ("***" if k in _SECRET_FIELDS else v) for k, v in merged.items()},
+                    masked_form={k: (v if k in _PUBLIC_FIELDS else "***") for k, v in merged.items()},
                     has_authorization=bool(headers and any(k.lower() == "authorization" for k in headers)),
                 )
             )

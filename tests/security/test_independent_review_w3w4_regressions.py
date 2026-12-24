@@ -1,0 +1,110 @@
+"""Regressions for the Wave 3/4 independent review and the automated connection-manager review."""
+
+import pytest
+
+from koras_health_connect.authentication.tokens import ConnectionKey
+from koras_health_connect.authentication.transport import json_response
+from koras_health_connect.core.config import SDKConfig
+from koras_health_connect.core.errors import ConcurrencyConflictError
+from koras_health_connect.privacy.audit import AuditAction
+from koras_health_connect.privacy.source_policy import SourcePolicy, SourceStatus, is_held
+from tests.unit.connections.cloud import cloud_env
+from tests.unit.connections.live import BASE, example_policy
+
+
+@pytest.mark.feature("HC-SDK-021")
+def test_revoked_connection_cannot_be_reregistered_only_reconnected():
+    e = cloud_env()
+    e["manager"].revoke(e["ctx"])
+    with pytest.raises(ConcurrencyConflictError):
+        e["manager"].register(e["ctx"], consent_grant_id="g-cloud", consent_version=0)
+    assert e["manager"].get(e["ctx"]).state.value == "revoked"
+
+
+@pytest.mark.feature("HC-SDK-024")
+def test_local_revocation_is_persisted_before_the_upstream_call():
+    e = cloud_env()
+    seen = []
+
+    def handler(_form):
+        seen.append(e["manager"].get(e["ctx"]).state.value)
+        return json_response(200, {})
+
+    e["transport"].add("POST", f"{BASE}/revoke", handler, handler)
+    conn = e["manager"].revoke(e["ctx"], oauth=e["oauth"], upstream=True)
+    assert seen == ["revoked", "revoked"] and conn.upstream_revocation == "revoked"
+
+
+@pytest.mark.feature("HC-SDK-024")
+def test_every_credential_gets_a_revocation_attempt_even_after_a_failure():
+    e = cloud_env()
+    e["transport"].add("POST", f"{BASE}/revoke", json_response(503, {}), json_response(200, {}))
+    conn = e["manager"].revoke(e["ctx"], oauth=e["oauth"], upstream=True)
+    hints = [r.masked_form.get("token_type_hint") for r in e["transport"].requests]
+    assert hints == ["refresh_token", "access_token"] and conn.upstream_revocation == "failed"
+
+
+@pytest.mark.feature("HC-SDK-024")
+def test_oauth_client_for_another_source_is_never_used_for_revocation():
+    e = cloud_env()
+    other = type("Other", (), {"config": e["oauth"].config.validated_copy(source_id="another_cloud")})()
+    conn = e["manager"].revoke(e["ctx"], oauth=other, upstream=True)
+    assert conn.upstream_revocation == "denied" and e["transport"].requests == []
+
+
+@pytest.mark.feature("HC-SDK-024")
+def test_consent_revocation_attempts_upstream_revocation_and_is_audited():
+    e = cloud_env()
+    e["transport"].add("POST", f"{BASE}/revoke", json_response(200, {}))
+    e["manager"].register_revoker(e["oauth"])
+    before = len(e["audit"].events)
+    e["sdk"].revocation.revoke("tenant-a", "subject-1", "g-cloud")
+    conn = e["manager"].get(e["ctx"])
+    assert conn.state.value == "revoked" and conn.upstream_revocation == "revoked"
+    assert e["tokens"].get(ConnectionKey.from_context(e["ctx"])) is None
+    actions = [ev.action for ev in e["audit"].events[before:]]
+    assert AuditAction.CONNECTION_CHANGED in actions
+
+
+@pytest.mark.feature("HC-SDK-024")
+def test_upstream_revocation_denied_when_live_access_is_not_permitted():
+    e = cloud_env()
+    e["sdk"].policies._policies["example_cloud"] = example_policy(live_access=False)  # test-only policy change
+    e["manager"].register_revoker(e["oauth"])
+    e["sdk"].revocation.revoke("tenant-a", "subject-1", "g-cloud")
+    assert e["manager"].get(e["ctx"]).upstream_revocation == "denied"
+    assert e["transport"].requests == []
+
+
+@pytest.mark.feature("HC-SDK-016")
+def test_recorded_requests_mask_every_non_public_field():
+    e = cloud_env()
+    e["transport"].add("POST", f"{BASE}/revoke", json_response(200, {}))
+    e["manager"].revoke(e["ctx"], oauth=e["oauth"], upstream=True)
+    for r in e["transport"].requests:
+        assert r.masked_form["token"] == "***"
+        assert "at-0" not in repr(r) and "rt-0" not in repr(r)
+
+
+@pytest.mark.feature("HC-SDK-002")
+@pytest.mark.feature("HC-SDK-007")
+@pytest.mark.parametrize("source_id", ["stravaapi", "strava2", "oura2", "ouraring", "Strava.API", "oura_v2", "o-ura"])
+def test_held_family_variants_are_held(source_id):
+    if source_id == "o-ura":  # punctuation inside the name is normalized away too
+        assert is_held(source_id)
+        return
+    assert is_held(source_id)
+    with pytest.raises(ValueError):
+        SDKConfig(enabled_live_providers=frozenset({source_id}))
+    with pytest.raises(ValueError):
+        SourcePolicy(
+            source_id=source_id.lower().replace(".", "_"),
+            policy_version="x",
+            status=SourceStatus.APPROVED,
+            approval_evidence_ref="none",
+            live_access=True,
+        )
+
+
+def test_unrelated_sources_are_not_held():
+    assert not any(is_held(s) for s in ("garmin", "polar", "whoop", "fitbit", "example_cloud"))

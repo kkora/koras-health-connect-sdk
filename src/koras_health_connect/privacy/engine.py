@@ -34,7 +34,7 @@ from koras_health_connect.abstractions.contracts import (
 from koras_health_connect.core.clock import Clock, SystemClock
 from koras_health_connect.core.errors import PolicyDeniedError
 from koras_health_connect.privacy.consent import ConsentEvaluator, ConsentReason
-from koras_health_connect.privacy.source_policy import PolicyRegistry, SourcePolicy, SourceStatus
+from koras_health_connect.privacy.source_policy import PolicyRegistry, SourcePolicy, SourceStatus, is_held
 
 
 class DenyReason(StrEnum):
@@ -328,6 +328,19 @@ class PolicyEngine:
             else:
                 reasons.append(f"{DenyReason.CONSENT_DENIED}:{cd.reason.value}")
         return list(dict.fromkeys(reasons)), policy, grants, expiries
+
+    def credential_revocation_allowed(self, ctx: RequestContext) -> bool:
+        """May the SDK ask ``ctx.source_id`` to revoke credentials it issued (HC-SDK-024)?
+
+        Revoking a credential only *reduces* access, so it does not require consent (which is often exactly
+        what was just withdrawn) nor ``upstream_deletion_allowed`` (which governs deleting provider data).
+        It is still a live network call, so the source must be known, APPROVED, not held, current, permit
+        live access, and live networking must be enabled for this SDK.
+        """
+        policy = self._policies.get(ctx.source_id)
+        if policy is None or policy.status is not SourceStatus.APPROVED or is_held(ctx.source_id):
+            return False
+        return bool(self._live and policy.live_access and policy.usable and policy.is_current(self._clock.now()))
 
     def _deny_raw(
         self, operation: Operation, now: datetime, reason: DenyReason, ctx: RequestContext | None = None

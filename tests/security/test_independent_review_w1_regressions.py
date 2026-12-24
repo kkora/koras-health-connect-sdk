@@ -128,7 +128,7 @@ def test_held_source_families_refused(sid):
     if sid.islower():
         with pytest.raises((PolicyDeniedError, ValueError)):
             PolicyRegistry().register(SourcePolicy(source_id=sid, policy_version="x", status=SourceStatus.TEST_ONLY))
-    assert not is_held("stravaganza") and not is_held("polar")
+    assert is_held("stravaganza") and not is_held("polar")  # prefix match: false positives only deny access
 
 
 class Overrider(ExtAdapter):

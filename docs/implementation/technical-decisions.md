@@ -13,3 +13,5 @@ Routine engineering decisions not large enough for an ADR. Thresholds marked *ba
 | TD-07 | Tests are tagged `@pytest.mark.feature("HC-SDK-xxx")`; one test may serve several features | Machine-readable traceability |
 | TD-08 | Coverage gate (*baseline-derived*): see `pyproject.toml` `fail_under`, and security-critical module gate in `tooling/check_coverage.py` | Set after first full run, not invented |
 | TD-09 | Network guard in tests: `socket.socket.connect` patched to raise except for loopback in reference-API tests | Proves offline behaviour |
+| TD-10 | Upstream credential revocation is gated by `PolicyEngine.credential_revocation_allowed` (APPROVED, live access, not held, provider enabled, network allowed). It does **not** require consent or `upstream_deletion_allowed` | Revoking a credential only reduces access, and consent is usually what was just withdrawn; deleting provider data remains gated by `upstream_deletion_allowed` |
+| TD-11 | Held provider families match by prefix after stripping punctuation (`stravaapi`, `ouraring`, `stravaganza` are all held) | A false positive only denies access; a missed variant would reopen a policy hold |

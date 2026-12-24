@@ -40,8 +40,13 @@ HELD_SOURCES: frozenset[str] = frozenset({"strava", "oura"})
 
 
 def is_held(source_id: str) -> bool:
-    """True for a held source or any ID in its family (``strava.api``, ``oura_v2``, ``strava-x``)."""
-    return re.split(r"[._-]", source_id.lower(), maxsplit=1)[0] in HELD_SOURCES
+    """True for a held source or any ID that starts with a held name, whatever follows.
+
+    Prefix matching is deliberately broad (``strava.api``, ``oura_v2``, ``stravaapi``, ``ouraring``): a
+    false positive only denies access, while a missed variant would reopen a policy hold.
+    """
+    normalized = re.sub(r"[^a-z0-9]", "", source_id.lower())
+    return any(normalized.startswith(name) for name in HELD_SOURCES)
 
 
 _Namespace = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,31}\.[a-z][a-z0-9_.]{1,63}$")]

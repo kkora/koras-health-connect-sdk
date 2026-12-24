@@ -24,17 +24,15 @@ def test_local_access_disabled_immediately():
         e["manager"].access_token(e["ctx"], e["oauth"])
 
 
-def test_upstream_revocation_needs_policy_and_failure_is_not_success():
+def test_upstream_revocation_needs_live_policy_and_failure_is_not_success():
     e = cloud_env()
+    e["sdk"].policies._policies["example_cloud"] = example_policy(live_access=False)  # test-only policy change
     assert e["manager"].revoke(e["ctx"], oauth=e["oauth"], upstream=True).upstream_revocation == "denied"
-    reg = e["sdk"].policies
-    reg._policies["example_cloud"] = example_policy(upstream_deletion_allowed=True)  # test-only approval change
     for status, expected in ((503, "failed"), (200, "revoked")):
-        f = cloud_env()
-        f["sdk"].policies._policies["example_cloud"] = example_policy(upstream_deletion_allowed=True)
+        f = cloud_env()  # data-deletion permission is not needed to revoke a credential
         f["transport"].add("POST", f"{BASE}/revoke", json_response(status, {}))
         assert f["manager"].revoke(f["ctx"], oauth=f["oauth"], upstream=True).upstream_revocation == expected
-    assert isinstance(reg, PolicyRegistry)
+    assert isinstance(e["sdk"].policies, PolicyRegistry)
 
 
 def test_repeat_revoke_and_racing_sync():
@@ -60,7 +58,6 @@ def test_upstream_revocation_revokes_refresh_then_access_and_consent_revocation_
     from koras_health_connect.connections.manager import ConnectionManager
 
     e = cloud_env()
-    e["sdk"].policies._policies["example_cloud"] = example_policy(upstream_deletion_allowed=True)
     e["transport"].add("POST", f"{BASE}/revoke", json_response(200, {}))
     e["manager"].revoke(e["ctx"], oauth=e["oauth"], upstream=True)
     hints = [r.masked_form.get("token_type_hint") for r in e["transport"].requests]

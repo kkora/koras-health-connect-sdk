@@ -22,8 +22,10 @@ from enum import StrEnum
 from koras_health_connect.abstractions.contracts import (
     ContractModel,
     DataCategory,
+    Destination,
     Operation,
     OperationOutcome,
+    Purpose,
     RequestContext,
 )
 from koras_health_connect.authentication.oauth import OAuthClient
@@ -183,7 +185,24 @@ class ConnectionManager:
         self._connections: dict[tuple[str, str, str], Connection] = {}
         self._locks: dict[tuple[str, str, str], threading.Lock] = {}
         self._lock = threading.RLock()
+        self._revokers: dict[str, OAuthClient] = {}
         sdk.revocation.on_revoke(self._on_consent_revoked)
+
+    def register_revoker(self, oauth: OAuthClient) -> None:
+        """Let consent revocation also ask the provider to revoke credentials (policy permitting)."""
+        with self._lock:
+            self._revokers[oauth.config.source_id] = oauth
+
+    def _upstream_status(self, ctx: RequestContext, oauth: OAuthClient | None, tokens: TokenSet | None) -> str:
+        allowed = (
+            self._sdk.engine.credential_revocation_allowed(ctx)
+            and ctx.source_id in self._sdk.config.enabled_live_providers
+        )
+        if not allowed or oauth is None or oauth.config.source_id != ctx.source_id:
+            return "denied"
+        if oauth.config.revoke_url is None or tokens is None:
+            return "denied"
+        return self._revoke_upstream(oauth, tokens)
 
     # -- registry of connections (HC-SDK-019) -------------------------------------------------------------
     def _key(self, ctx: RequestContext) -> tuple[str, str, str]:
@@ -205,7 +224,7 @@ class ConnectionManager:
             existing = self._connections.get(key)
             if existing is not None and existing.source_id != ctx.source_id:
                 raise ConcurrencyConflictError("Connection ID already used for another source.", code="HC-CON-002")
-            if existing is not None and existing.state is not ConnectionState.REVOKED:
+            if existing is not None:  # including REVOKED: only reconnect() may restore a connection
                 raise ConcurrencyConflictError("Connection already exists; use reconnect().", code="HC-CON-002")
             conn = Connection(
                 connection_id=ctx.connection_id or "",
@@ -340,40 +359,37 @@ class ConnectionManager:
             tokens = self._tokens.get(key)
             self._tokens.delete(key, ctx=ctx)
             account_ref = self.accounts.unbind(ctx) or conn.account_ref
-            upstream_status = "not_requested"
-            if upstream:
-                decision = self._sdk.engine.decide(
-                    ctx, Operation.CONNECT, {DataCategory.CONNECTION}, upstream=True, live_access=True
-                )
-                if not decision.allowed or oauth is None or oauth.config.revoke_url is None or tokens is None:
-                    upstream_status = "denied"
-                else:
-                    upstream_status = self._revoke_upstream(oauth, tokens)
+            # Persist the local revocation before any network call so a slow or failing provider cannot delay it.
             conn = self._set(
-                ctx, state=ConnectionState.REVOKED, upstream_revocation=upstream_status, account_ref=account_ref
+                ctx,
+                state=ConnectionState.REVOKED,
+                upstream_revocation="requested" if upstream else "not_requested",
+                account_ref=account_ref,
             )
+            if upstream:
+                conn = self._set(ctx, upstream_revocation=self._upstream_status(ctx, oauth, tokens))
         self._sdk.audit.record(ctx, AuditAction.CONNECTION_CHANGED, OperationOutcome.SUCCESS)
         return conn
 
     @staticmethod
     def _revoke_upstream(oauth: OAuthClient, tokens: TokenSet) -> str:
-        """Revoke the refresh token (if any) then the access token; 'revoked' only if every request succeeds."""
+        """Attempt revocation of every credential (refresh token first); 'revoked' only if every request succeeds."""
         assert oauth.config.revoke_url is not None
         targets = []
         if tokens.refresh_token is not None:
             targets.append((tokens.refresh_token.get_secret_value(), "refresh_token"))
         targets.append((tokens.access_token.get_secret_value(), "access_token"))
+        failed = False
         for value, hint in targets:
             form = {"token": value, "token_type_hint": hint, "client_id": oauth.config.client_id}
             if oauth.config.client_secret is not None:
                 form["client_secret"] = oauth.config.client_secret.get_secret_value()
             try:
-                resp = oauth._transport.request("POST", oauth.config.revoke_url, form=form)
+                ok = oauth._transport.request("POST", oauth.config.revoke_url, form=form).status in (200, 204)
             except Exception:  # noqa: BLE001 - any failure means "not revoked"
-                return "failed"
-            if resp.status not in (200, 204):
-                return "failed"
-        return "revoked"
+                ok = False
+            failed = failed or not ok  # keep going: one failure must not leave the other credential live
+        return "failed" if failed else "revoked"
 
     def _on_consent_revoked(self, tenant_id: str, subject_id: str, source_id: str) -> None:
         with self._lock:
@@ -388,16 +404,37 @@ class ConnectionManager:
             )
             with self._lock:
                 lock = self._locks.setdefault((c.tenant_id, c.subject_id, c.connection_id), threading.Lock())
+            ctx = RequestContext(
+                tenant_id=c.tenant_id,
+                subject_id=c.subject_id,
+                source_id=c.source_id,
+                connection_id=c.connection_id,
+                purpose=Purpose.DELETION,
+                destination=Destination.CONSUMER_STORAGE,
+            )
             with lock:  # serialized with refresh so a refresh cannot flip the state back
+                tokens = self._tokens.get(key)
                 self._tokens.delete(key)
                 ref = self.accounts.unbind_connection(c.tenant_id, c.subject_id, c.source_id, c.connection_id)
                 with self._lock:
                     current = self._connections[(c.tenant_id, c.subject_id, c.connection_id)]
+                    revoker = self._revokers.get(c.source_id)
                     self._connections[(c.tenant_id, c.subject_id, c.connection_id)] = current.validated_copy(
                         state=ConnectionState.REVOKED,
                         updated_at=self._sdk.clock.now(),
                         account_ref=ref or current.account_ref,
+                        upstream_revocation="requested"
+                        if revoker is not None and tokens is not None
+                        else "not_requested",
                     )
+                if revoker is not None and tokens is not None:
+                    status = self._upstream_status(ctx, revoker, tokens)
+                    with self._lock:
+                        current = self._connections[(c.tenant_id, c.subject_id, c.connection_id)]
+                        self._connections[(c.tenant_id, c.subject_id, c.connection_id)] = current.validated_copy(
+                            upstream_revocation=status, updated_at=self._sdk.clock.now()
+                        )
+            self._sdk.audit.record(ctx, AuditAction.CONNECTION_CHANGED, OperationOutcome.SUCCESS)
 
     # -- reconnection (HC-SDK-021) --------------------------------------------------------------------
     def reconnect(
@@ -415,10 +452,10 @@ class ConnectionManager:
         one (compared with the keyed tombstone kept at revocation). Any rejection drops the freshly obtained token
         and leaves the connection denied.
         """
-        conn = self.get(ctx)
         if key != ConnectionKey.from_context(ctx):
             raise AuthorizationError("Token does not belong to this connection.")
         with self._conn_lock(ctx):
+            conn = self.get(ctx)  # read under the lock so a concurrent revoke/refresh cannot race the checks
             try:
                 if conn.consent_version is not None and new_consent_version <= conn.consent_version:
                     raise AuthorizationError(
