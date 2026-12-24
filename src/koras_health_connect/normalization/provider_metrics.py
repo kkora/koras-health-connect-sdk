@@ -101,8 +101,11 @@ def preserve_extensions(
         if m.namespace not in policy.extension_namespaces:
             counts["not_allowed"] += 1
             continue
-        numeric_ok = definition.value_kind is ExtensionValueKind.NUMERIC and m.value is not None
-        text_ok = definition.value_kind is ExtensionValueKind.TEXT and m.text_value is not None
+        # Exactly the declared kind: an undeclared second value would bypass review.
+        numeric_ok = (
+            definition.value_kind is ExtensionValueKind.NUMERIC and m.value is not None and m.text_value is None
+        )
+        text_ok = definition.value_kind is ExtensionValueKind.TEXT and m.text_value is not None and m.value is None
         unit_ok = (
             definition.unit is None
             or m.value is None

@@ -81,3 +81,11 @@ def test_extensions_denied_for_ai_and_file_sources_by_default():
 
 def test_source_vendor_prefix():
     assert source_vendor("file.fit") == "fit" and source_vendor("garmin") == "garmin"
+
+
+def test_extension_must_carry_exactly_the_declared_kind():
+    both = ProviderMetric(namespace="synthetic.device_score", value=measure(5, "score"), text_value="smuggled")
+    r = preserve_extensions(
+        [both], source_id="synthetic", policy=synthetic_policy(), registry=default_extension_registry()
+    )
+    assert r.kept == () and r.dropped_invalid == 1
