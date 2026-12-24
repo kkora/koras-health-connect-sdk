@@ -63,3 +63,17 @@ def grant(
         issuer=issuer,
     )
     return VERIFIER.sign(g) if sign else g
+
+
+def make_engine(*grants, registry=None, clock=None, **kw):
+    from koras_health_connect.core.clock import FixedClock
+    from koras_health_connect.privacy.consent import ConsentEvaluator, InMemoryConsentStore
+    from koras_health_connect.privacy.engine import PolicyEngine
+    from koras_health_connect.privacy.source_policy import PolicyRegistry
+
+    store = InMemoryConsentStore()
+    for g in grants:
+        store.put(g)
+    clock = clock or FixedClock(T0)
+    engine = PolicyEngine(registry or PolicyRegistry(), ConsentEvaluator(store, VERIFIER, clock), clock=clock, **kw)
+    return engine, store, clock

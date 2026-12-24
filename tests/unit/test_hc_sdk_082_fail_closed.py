@@ -1,0 +1,111 @@
+from datetime import timedelta
+
+import pytest
+from tests.support.factories import ctx, grant, make_engine
+
+from koras_health_connect.abstractions.contracts import DataCategory, Destination, Operation, Purpose
+from koras_health_connect.core.errors import PolicyDeniedError
+from koras_health_connect.privacy.engine import DenyReason, denial_code
+from koras_health_connect.privacy.source_policy import PolicyRegistry
+
+pytestmark = pytest.mark.feature("HC-SDK-082")
+
+
+def test_allow_is_scoped_sealed_and_verifiable():
+    engine, *_ = make_engine(grant())
+    c = ctx()
+    d = engine.require(c, Operation.STORE, [DataCategory.ACTIVITY])
+    assert d.allowed and d.seal and d.consent_grant_ids == ("g1",) and d.policy_version
+    assert engine.verify(d, c, operation=Operation.STORE)
+    assert not engine.verify(d, c, operation=Operation.EXPORT)
+    assert not engine.verify(d, ctx(tenant="tenant-b"))
+    forged = d.model_copy(update={"categories": frozenset({DataCategory.LOCATION})})
+    assert not engine.verify(forged, c)
+    other_engine, *_ = make_engine(grant())
+    assert not other_engine.verify(d, c)
+
+
+def test_decisions_expire():
+    engine, _, clock = make_engine(grant(), decision_ttl=timedelta(seconds=30))
+    c = ctx()
+    d = engine.decide(c, Operation.STORE, [DataCategory.ACTIVITY])
+    clock.advance(31)
+    assert not engine.verify(d, c)
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "op", "cats", "reason"),
+    [
+        ({}, Operation.STORE, [], DenyReason.NO_CATEGORIES),
+        (
+            {"purpose": Purpose.DISPLAY, "destination": Destination.USER_DISPLAY},
+            Operation.STORE,
+            [DataCategory.ACTIVITY],
+            DenyReason.OPERATION_PURPOSE_MISMATCH,
+        ),
+        ({}, Operation.AI_DISCLOSE, [DataCategory.ACTIVITY], DenyReason.OPERATION_PURPOSE_MISMATCH),
+        ({"source": "garmin"}, Operation.READ, [DataCategory.ACTIVITY], DenyReason.SOURCE_DISABLED),
+    ],
+)
+def test_negative_policy_matrix(kwargs, op, cats, reason):
+    engine, *_ = make_engine(grant(), grant(source="garmin", gid="g2"))
+    d = engine.decide(ctx(**kwargs), op, cats)
+    assert not d.allowed and reason in d.reasons and d.seal is None
+
+
+def test_missing_consent_and_scope_mismatch_deny():
+    engine, *_ = make_engine()
+    d = engine.decide(ctx(), Operation.STORE, [DataCategory.ACTIVITY])
+    assert not d.allowed and denial_code(d) == "HC-POL-003"
+    engine2, *_ = make_engine(grant(tenant="tenant-b"))
+    assert not engine2.decide(ctx(), Operation.STORE, [DataCategory.ACTIVITY]).allowed
+
+
+def test_invalid_context_and_policy_outage_fail_closed():
+    engine, *_ = make_engine(grant())
+    d = engine.decide(None, Operation.READ, [DataCategory.ACTIVITY])  # type: ignore[arg-type]
+    assert not d.allowed and DenyReason.INVALID_CONTEXT in d.reasons and denial_code(d) == "HC-AUTH-001"
+
+    class BrokenRegistry(PolicyRegistry):
+        def get(self, source_id):
+            raise RuntimeError("policy backend down")
+
+    broken, *_ = make_engine(grant(), registry=BrokenRegistry())
+    d = broken.decide(ctx(), Operation.READ, [DataCategory.ACTIVITY])
+    assert not d.allowed and d.reasons == (DenyReason.POLICY_ERROR,)
+    with pytest.raises(PolicyDeniedError) as ei:
+        broken.require(ctx(), Operation.READ, [DataCategory.ACTIVITY])
+    assert ei.value.code == "HC-POL-004" and "policy backend down" not in str(ei.value.to_dict())
+
+
+def test_held_source_typed_error_code():
+    engine, *_ = make_engine(grant(source="oura"))
+    with pytest.raises(PolicyDeniedError) as ei:
+        engine.require(ctx(source="oura"), Operation.READ, [DataCategory.SLEEP])
+    assert ei.value.code == "HC-POL-002"
+
+
+def test_live_access_requires_engine_and_policy_opt_in():
+    engine, *_ = make_engine(grant())
+    d = engine.decide(ctx(), Operation.READ, [DataCategory.ACTIVITY], live_access=True)
+    assert DenyReason.LIVE_ACCESS_DISABLED in d.reasons
+
+
+def test_test_only_sources_refused_when_disabled():
+    engine, *_ = make_engine(grant(), allow_test_only_sources=False)
+    assert DenyReason.TEST_ONLY_SOURCE in engine.decide(ctx(), Operation.STORE, [DataCategory.ACTIVITY]).reasons
+
+
+def test_recheck_detects_revocation():
+    engine, store, clock = make_engine(grant())
+    c = ctx()
+    d = engine.decide(c, Operation.STORE, [DataCategory.ACTIVITY])
+    assert engine.recheck(d, c)
+    store.revoke("tenant-a", "subject-1", "g1", clock.now())
+    assert engine.verify(d, c) and not engine.recheck(d, c)
+
+
+def test_sign_and_verify_signature_helpers():
+    engine, *_ = make_engine()
+    sig = engine.sign(b"payload")
+    assert engine.verify_signature(b"payload", sig) and not engine.verify_signature(b"other", sig)
