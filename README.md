@@ -1,59 +1,103 @@
 # KORAS Health Connect SDK
 
-A standalone, independently versioned developer SDK for controlled import, normalization and read-oriented synchronization of health and fitness data, built on portable typed data contracts, provenance tracking and source-aware policy enforcement.
+A Python SDK for importing, normalizing and synchronizing health and fitness data under explicit consent and
+source policy. It provides typed data contracts, provenance on every record and a fail-closed policy engine. It
+runs fully offline by default.
 
-> **Status: planning.** This repository contains the proposed planning package (v0.1, pending owner review; target baseline v1.0). There is no SDK implementation, published package, credentials or real health data here yet. Nothing in these documents is an approved scope, release or provider activation until it is recorded in the [owner decisions](docs/governance/owner-decisions.md) and [gate register](docs/execution/gate-register.md).
+> **Status: local implementation, not released.**
+>
+> - The code builds and installs from the locally built wheel, and the test suite passes locally.
+> - 84 of the 95 planned features are COMPLETE_LOCAL: implemented, with passing tests, on this machine.
+> - Six provider integrations are blocked pending external permission, and three native bridges are blocked
+>   because no Swift/Kotlin toolchain or devices are available.
+> - **Strava (HC-SDK-002) and Oura (HC-SDK-007) are on policy hold** and cannot be activated by configuration.
+> - Nothing is published, live provider access is off, and hosted CI has not yet run.
+>
+> COMPLETE_LOCAL is not provider authorization, legal compliance, production readiness or formal acceptance.
+> See the [feature register](docs/implementation/feature-register.md) and [known limitations](docs/implementation/known-limitations.md).
 
-## What the SDK will do
+## What it does
 
-- **Canonical data contracts**: typed models with normalized units, time and provenance.
-- **File-first import**: parse permitted offline export formats into canonical records.
-- **Policy and consent controls**: scoped identity, source policies, privacy-safe diagnostics.
-- **Safe sync primitives**: bounded paging, idempotent checkpoints, replay, dedup and conflict handling.
-- **Adapter contracts**: a registry and synthetic provider for testing; live providers and native bridges come later, each behind its own gate.
+- **Canonical contracts**: frozen Pydantic v2 models for activity, workouts, wellness, sleep, body and
+  performance records, with normalized units, timezones and provenance. Every contract has a JSON Schema
+  snapshot in [`schemas/v1`](schemas/v1).
+- **Offline file import**: FIT (a decoder written from the public protocol), GPX, TCX, CSV with an explicit
+  column mapping, and JSON. The importers enforce byte, record and element limits, use `defusedxml` for XML,
+  and return typed errors.
+- **Policy and consent**: signed consent grants, narrow-only source policies and sealed access decisions. AI
+  disclosure and export gates project out identifiers and location by default. The SDK also covers retention,
+  revocation with cleanup tasks, deletion receipts and a pseudonymous audit trail.
+- **Safe sync**: bounded paging, acknowledge-then-compare-and-set checkpoints, deduplication and retained
+  conflicts. It adds retries with jitter and `Retry-After`, incremental sync with a lookback window, webhook
+  verification, schedule leases and windowed backfill.
+- **Connections**: OAuth 2.0 with PKCE over an injected transport, which defaults to one that refuses all
+  network access. Tokens live in an encrypted store with compare-and-set rotation. Reconnection and upstream
+  revocation are policy-gated.
+- **Native bridge contract**: a signed, replay-protected handoff envelope for HealthKit, Health Connect and
+  Samsung Health, with a Python receiver. The Swift and Kotlin sources are not compiled here.
 
-**Out of scope:** diagnosis, treatment or coaching algorithms; hosted storage, schedulers, billing; writing to provider platforms; MCP dependencies inside the SDK. The consuming product owns storage, consent issuance, audit retention and UX.
+**Out of scope:** diagnosis, treatment or coaching algorithms; hosted storage, schedulers or billing; writing to
+provider platforms; MCP or AI-SDK dependencies in the core package. Your product owns storage, consent issuance,
+audit retention and the user experience.
 
-## Roadmap at a glance
+## Quick start (offline, synthetic data)
 
-95 features in 7 domains, split into dependency-ordered waves (all proposed, none authorized):
+```bash
+python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e .                                     # or the wheel built by tooling/release_check.py
+python samples/synthetic_provider/sync_and_revoke.py
+```
 
-| Wave | Features | Focus | Release |
-| --- | ---: | --- | --- |
-| W1 | 33 | Contracts, models, policy, SDK core, simulator | File-first MVP candidate |
-| W2 | 19 | Offline formats, manual import, checkpoints, dedup, samples | File-first MVP candidate |
-| W3 | 19 | Additional sports and wellness metrics | Later, separately approved |
-| W4 | 21 | OAuth/connection lifecycle, cloud sync, provider adapters (2 policy holds) | Conditional provider release |
-| W5 | 3 | Apple HealthKit, Android Health Connect, Samsung bridges | Separate native release |
+Then read [Getting started](docs/guide/getting-started.md). Its code blocks run offline and are tested. The
+[developer guide](docs/guide/README.md) covers configuration, consent and policy, file import, synchronization,
+privacy and AI disclosure, providers, adoption, versioning, errors and the API reference.
 
-Details: [implementation roadmap](docs/execution/implementation-roadmap.md) · [topological order](planning/topological-order.txt)
+To explore the SDK over HTTP, run the [local reference API](samples/reference_api/README.md). It binds to
+loopback only, uses synthetic data, and ships an OpenAPI spec and a Postman collection.
 
-## Documentation
+## Development
 
-| Area | Documents |
+```bash
+pip install -e . --group dev                 # pip >= 25.1
+pytest                                       # full suite; non-loopback sockets are blocked
+ruff check src tests tooling samples && ruff format --check src tests tooling samples
+mypy src                                     # strict
+python tooling/validate_implementation.py    # implementation conformance
+python tooling/validate_baseline.py          # the preserved planning validator, unmodified
+python tooling/release_check.py              # build, clean install, smoke test, SBOM, checksums (no publish)
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and [SECURITY.md](SECURITY.md) for reporting
+vulnerabilities. CI is defined in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and has read-only
+permissions and no publish step.
+
+## Implementation records
+
+| Record | Where |
 | --- | --- |
-| Governance | [Master plan](docs/governance/master-plan.md) · [Owner decisions](docs/governance/owner-decisions.md) · [Change control](docs/governance/change-control.md) · [Risk register](docs/governance/risk-register.md) · [Document register](docs/governance/document-register.md) · [Glossary](docs/governance/glossary.md) |
-| Discovery | [Provider feasibility](docs/discovery/provider-feasibility.md) · [Provider policy matrix](docs/discovery/provider-policy-matrix.md) |
-| Features | [Feature inventory](docs/features/feature-inventory.md) · [Specs (HC-SDK-001…095)](docs/features/specs/) · [Traceability](planning/traceability.csv) |
-| Architecture | [Solution architecture](docs/architecture/solution-architecture.md) · [Technology selection](docs/architecture/technology-selection.md) · [Repository layout](docs/architecture/repository-layout.md) · [Data and adapter contracts](docs/architecture/data-contract.md) |
-| Security | [Security and privacy](docs/security/security-privacy.md) · [Threat model](docs/security/threat-model.md) |
-| Testing | [Test strategy](docs/testing/test-strategy.md) · [Quality gates](docs/testing/quality-gates.md) |
-| Delivery | [Gate register](docs/execution/gate-register.md) · [Release plan](docs/distribution/release-plan.md) · [Adoption and MCP boundary](docs/adoption/adoption-and-mcp.md) |
+| Implementation plan, status vocabulary, ADRs | [docs/implementation/](docs/implementation/README.md) |
+| Feature register (generated from executed tests) | [feature-register.md](docs/implementation/feature-register.md) · [feature-status.json](planning/implementation/feature-status.json) |
+| Provider compliance matrix | [provider-compliance-matrix.md](docs/implementation/provider-compliance-matrix.md) |
+| Review findings and dispositions | [review-log.md](docs/implementation/review-log.md) |
+| Postman/Newman run | [postman-report.md](docs/implementation/postman-report.md) |
+| Known limitations and risks | [known-limitations.md](docs/implementation/known-limitations.md) · [risk-register.md](docs/implementation/risk-register.md) |
 
-New readers: start with the master plan, then the feature inventory and solution architecture.
+## Planning baseline
 
-## Validating the plan
+The original planning package is preserved unchanged:
 
-`planning/` holds the machine-readable plan (`features.json`, dependencies, traceability) and `validate_plan.py`, a script that checks feature IDs, the dependency DAG, wave ordering and document register coverage. Its latest results are in [validation-report.md](planning/validation-report.md).
+- Governance: [master plan](docs/governance/master-plan.md), [owner decisions](docs/governance/owner-decisions.md).
+- Features: [feature inventory](docs/features/feature-inventory.md), [specs (HC-SDK-001…095)](docs/features/specs/).
+  Each spec now ends with a generated implementation record.
+- Architecture: [solution architecture](docs/architecture/solution-architecture.md).
+- Security and testing: [security and privacy](docs/security/security-privacy.md), [threat model](docs/security/threat-model.md),
+  [test strategy](docs/testing/test-strategy.md).
+- Delivery: [gate register](docs/execution/gate-register.md), [release plan](docs/distribution/release-plan.md).
 
-## Contributing workflow
-
-- All development happens on the **`develop`** branch. `main` holds reviewed, approved baselines.
-- Open pull requests against `develop`; merge `develop` into `main` only after owner review.
-- Never commit secrets, credentials, real health data or private product material. Use synthetic fixtures only.
-- Commits are authored as `kkora` only, with no automated co-author trailers.
-- Do not change repository settings, accept third-party terms, register provider applications or publish packages without explicit owner approval.
+`planning/validate_plan.py` and its inputs are byte-identical to the baseline commit, which the conformance
+validator checks.
 
 ## License
 
-[Apache-2.0](LICENSE). The license covers this SDK's source only. It grants no rights to vendor SDKs, APIs, data or trademarks.
+[Apache-2.0](LICENSE). The licence covers this SDK's source only. It grants no rights to vendor SDKs, APIs,
+data or trademarks.
