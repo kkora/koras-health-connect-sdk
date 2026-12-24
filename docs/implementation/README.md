@@ -21,6 +21,9 @@ and how evidence is captured. Authority for local execution: [standing-authoriza
 | Implementation evidence ledger | [`planning/implementation/evidence.json`](../../planning/implementation/evidence.json) | generated from executed test results |
 | Known limitations | [known-limitations.md](known-limitations.md) | manual |
 | Provider capability and compliance matrix | [provider-compliance-matrix.md](provider-compliance-matrix.md) | manual |
+| Review findings and dispositions | [review-log.md](review-log.md) | manual |
+| Postman / Newman run | [postman-report.md](postman-report.md) | captured run output |
+| End-to-end acceptance run | [acceptance-run.md](acceptance-run.md) | captured command output |
 
 The baseline `planning/features.json`, `planning/traceability.csv` and every specification's original text are kept
 unchanged. Implementation status lives in the separate register so the baseline remains verifiable.
@@ -31,7 +34,7 @@ unchanged. Implementation status lives in the separate register so the baseline 
 |---|---|
 | Technical implementation | NOT_STARTED, IN_PROGRESS, IMPLEMENTED_LOCAL, BLOCKED_EXTERNAL_PERMISSION, BLOCKED_ENVIRONMENT, POLICY_HOLD, DEFERRED |
 | Test execution | NOT_RUN, TESTED_LOCAL (all mapped tests executed and passing), FAILING |
-| External feasibility / permission | NOT_REQUIRED, UNVERIFIED, BLOCKED_EXTERNAL_PERMISSION, POLICY_HOLD |
+| External feasibility / permission | NOT_REQUIRED, UNVERIFIED, BLOCKED_EXTERNAL_PERMISSION, BLOCKED_ENVIRONMENT, POLICY_HOLD |
 | Formal acceptance | NOT_ACCEPTED (only the owner can change this) |
 | Distribution readiness | NOT_READY, READY_LOCAL_CANDIDATE (built and install-verified locally, not published), BLOCKED |
 
