@@ -14,6 +14,7 @@ from pydantic import TypeAdapter
 
 from koras_health_connect import SCHEMA_VERSION
 from koras_health_connect.abstractions.contracts import RequestContext
+from koras_health_connect.mobile.handoff import NativeHandoffEnvelope
 from koras_health_connect.models import (
     ActivityRecord,
     AnyRecord,
@@ -43,6 +44,7 @@ MODELS = {
     "source-policy": SourcePolicy,
     "durable-ack": DurableAck,
     "checkpoint": Checkpoint,
+    "native-handoff": NativeHandoffEnvelope,
 }
 
 

@@ -1,0 +1,226 @@
+{
+  "$defs": {
+    "NativePlatform": {
+      "enum": [
+        "ios_healthkit",
+        "android_health_connect",
+        "samsung_health"
+      ],
+      "title": "NativePlatform",
+      "type": "string"
+    },
+    "NativeRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Seconds"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        },
+        "native_type": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Native Type",
+          "type": "string"
+        },
+        "source_record_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Source Record Id",
+          "type": "string"
+        },
+        "source_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Version"
+        },
+        "start": {
+          "format": "date-time",
+          "title": "Start",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "native_type",
+        "source_record_id",
+        "start"
+      ],
+      "title": "NativeRecord",
+      "type": "object"
+    },
+    "PermissionGrant": {
+      "additionalProperties": false,
+      "properties": {
+        "granted": {
+          "title": "Granted",
+          "type": "boolean"
+        },
+        "native_type": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Native Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "native_type",
+        "granted"
+      ],
+      "title": "PermissionGrant",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/kkora/koras-health-connect-sdk/schemas/v1/native-handoff.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bridge_version": {
+      "maxLength": 32,
+      "title": "Bridge Version",
+      "type": "string"
+    },
+    "change_token_expired": {
+      "default": false,
+      "title": "Change Token Expired",
+      "type": "boolean"
+    },
+    "consent_grant_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Consent Grant Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "deleted_record_ids": {
+      "default": [],
+      "items": {
+        "maxLength": 128,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 10000,
+      "title": "Deleted Record Ids",
+      "type": "array"
+    },
+    "device_supported": {
+      "title": "Device Supported",
+      "type": "boolean"
+    },
+    "handoff_version": {
+      "title": "Handoff Version",
+      "type": "string"
+    },
+    "next_page_token": {
+      "anyOf": [
+        {
+          "maxLength": 512,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Next Page Token"
+    },
+    "permissions": {
+      "items": {
+        "$ref": "#/$defs/PermissionGrant"
+      },
+      "maxItems": 256,
+      "title": "Permissions",
+      "type": "array"
+    },
+    "platform": {
+      "$ref": "#/$defs/NativePlatform"
+    },
+    "records": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/NativeRecord"
+      },
+      "maxItems": 10000,
+      "title": "Records",
+      "type": "array"
+    },
+    "subject_id": {
+      "title": "Subject Id",
+      "type": "string"
+    },
+    "tenant_id": {
+      "title": "Tenant Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "handoff_version",
+    "platform",
+    "tenant_id",
+    "subject_id",
+    "consent_grant_id",
+    "created_at",
+    "device_supported",
+    "bridge_version",
+    "permissions"
+  ],
+  "title": "NativeHandoffEnvelope",
+  "type": "object",
+  "x-koras-schema-version": "1.0.0"
+}
