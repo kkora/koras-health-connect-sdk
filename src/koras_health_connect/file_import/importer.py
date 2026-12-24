@@ -60,7 +60,14 @@ def import_file(
         from koras_health_connect.file_import.tcx.parser import parse_tcx
 
         records = parse_tcx(ic, blob)
-    # CSV and JSON parsers are added by HC-SDK-015.
+    elif fmt is ImportFormat.CSV:
+        from koras_health_connect.file_import.tabular.csv_import import parse_csv
+
+        records = parse_csv(ic, blob, mapping)
+    elif fmt is ImportFormat.JSON:
+        from koras_health_connect.file_import.tabular.json_import import parse_json
+
+        records = parse_json(ic, blob)
     else:  # pragma: no cover - exhaustive
         raise UnsupportedFormatError()
     accepted: list[CanonicalRecord] = []

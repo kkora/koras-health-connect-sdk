@@ -165,11 +165,11 @@ class ImportContext:
     def source_record_id(self, locator: str) -> str:
         return f"{self.fingerprint[7:39]}:{locator}"
 
-    def provenance(self, locator: str, *steps: TransformationStep) -> Provenance:
+    def provenance(self, locator: str, *steps: TransformationStep, source_record_id: str | None = None) -> Provenance:
         return Provenance(
             source_id=self.ctx.source_id,
             source_namespace=self.ctx.source_id,
-            source_record_id=self.source_record_id(locator),
+            source_record_id=source_record_id or self.source_record_id(locator),
             adapter_id=f"importer.{self.format.value}",
             adapter_version=__version__,
             sdk_version=__version__,
