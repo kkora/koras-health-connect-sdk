@@ -1,0 +1,12 @@
+# SDK-IMP-LIM — Known limitations register
+
+| ID | Limitation | Affected features | Consequence |
+|---|---|---|---|
+| L-01 | No provider agreement, entitlement, sandbox or credentials exist | 001, 005, 006, 008, 009, 011 | Provider-specific adapters not written; BLOCKED_EXTERNAL_PERMISSION |
+| L-02 | Strava and Oura policy holds | 002, 007 | Denial behaviour only; POLICY_HOLD |
+| L-03 | No Swift/Kotlin/Gradle toolchain or devices | 003, 004, 010 | Native code not compiled or device-tested; BLOCKED_ENVIRONMENT |
+| L-04 | FIT protocol licence review (SDK-D11) not done | 012 | Distribution readiness BLOCKED |
+| L-05 | Hosted CI never executed | all | Workflow files validated locally only |
+| L-06 | Encryption/deletion/audit storage are consumer responsibilities | 072, 077, 078, 080 | SDK proves interface behaviour with test doubles only; no infrastructure compliance claim |
+| L-07 | Parse-time limit is checked cooperatively between records | 012–015 | A single pathological record cannot be pre-empted mid-decode (bounded by byte limit) |
+| L-08 | PyPI name availability/ownership not checked | release | No registry claim |
