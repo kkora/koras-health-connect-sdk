@@ -36,10 +36,10 @@ def main() -> None:
         *rows,
         "",
     ]
-    (ROOT / "docs/guide/api-reference.md").write_text("\n".join(api), encoding="utf-8")
+    (ROOT / "docs/guide/api-reference.md").write_text("\n".join(api), encoding="utf-8", newline="\n")
     err = ["# Error codes (generated)", "", "| Code | Category | Retryable | Message |", "|---|---|---|---|"]
     err += [f"| `{c}` | {cat.value} | {'yes' if r else 'no'} | {m} |" for c, (cat, r, m) in ERROR_CODES.items()]
-    (ROOT / "docs/guide/errors.md").write_text("\n".join([*err, ""]), encoding="utf-8")
+    (ROOT / "docs/guide/errors.md").write_text("\n".join([*err, ""]), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
