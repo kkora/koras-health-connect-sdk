@@ -6,6 +6,7 @@ mutable user state: stores are keyed by scope and refuse cross-scope access.
 
 from __future__ import annotations
 
+import json
 import threading
 import uuid
 from collections.abc import Iterator
@@ -39,7 +40,8 @@ def scoped_record_id(
     The same source record imported twice in the same scope yields the same ID (idempotent
     replay); the same source record ID in a different tenant or subject never collides.
     """
-    name = "\x1f".join((scope.tenant_id, scope.subject_id, source_namespace, source_record_id, source_version or ""))
+    # JSON encoding makes the name injective: no choice of parts can collide with another.
+    name = json.dumps([scope.tenant_id, scope.subject_id, source_namespace, source_record_id, source_version or ""])
     return str(uuid.uuid5(_RECORD_NAMESPACE, name))
 
 
