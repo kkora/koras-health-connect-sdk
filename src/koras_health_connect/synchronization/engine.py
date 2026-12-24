@@ -33,6 +33,7 @@ from koras_health_connect.core.client import HealthConnect
 from koras_health_connect.core.errors import (
     AuthorizationError,
     ConcurrencyConflictError,
+    CursorExpiredError,
     HealthConnectError,
     OperationCancelledError,
     PolicyDeniedError,
@@ -91,6 +92,12 @@ class SyncResult(ContractModel):
     checkpoint_version: int | None = None
     checkpoint_status: CheckpointStatus | None = None
     error_code: str | None = None
+
+
+class ResetPlan(ContractModel):
+    required: bool
+    resume_from: datetime | None
+    records_committed: int
 
 
 class _Combined(CancellationToken):
@@ -182,6 +189,7 @@ class SyncEngine:
     ) -> SyncResult:
         """Manual (HC-SDK-055) or initial/historical (HC-SDK-051) synchronization of one query."""
         self._require_sync_context(ctx)
+        mode = SyncMode(mode)  # accept the enum value or its string form
         result = SyncResult(run_id=uuid.uuid4().hex, mode=mode, status=SyncRunStatus.FAILED)
         decision, denial = self._authorize(ctx, query.categories)
         if decision is None:
@@ -193,9 +201,25 @@ class SyncEngine:
         key = CheckpointKey.for_query(ctx, query, extra=checkpoint_extra)
         stats = _new_stats(pages=0)
         cp = self.checkpoints.get(key)
+        if cp is not None and cp.status is CheckpointStatus.RESET_REQUIRED:
+            return self._finish(
+                ctx,
+                result.model_copy(
+                    update={
+                        "status": SyncRunStatus.FAILED,
+                        "error_code": "HC-VAL-006",
+                        "checkpoint_version": cp.version,
+                        "checkpoint_status": cp.status,
+                    }
+                ),
+            )
         q = query
         if resume and cp is not None and cp.status is CheckpointStatus.ACTIVE and cp.cursor is not None:
             q = query.model_copy(update={"cursor": cp.cursor})
+        elif mode is SyncMode.INCREMENTAL and cp is not None and cp.high_watermark is not None and query.start is None:
+            # Incremental: read from the last committed watermark (inclusive; replay is deduplicated).
+            q = query.model_copy(update={"start": cp.high_watermark})
+        base_query = q
         try:
             while stats["pages"] < self.max_pages:
                 combined.raise_if_cancelled()
@@ -211,7 +235,7 @@ class SyncEngine:
                 cp = self._advance(key, cp, page.next_cursor, page.complete, accepted, stats)
                 if page.complete:
                     break
-                q = query.model_copy(update={"cursor": page.next_cursor})
+                q = base_query.model_copy(update={"cursor": page.next_cursor})
             done = cp is not None and cp.status is CheckpointStatus.COMPLETE
             if not done:
                 status = SyncRunStatus.PARTIAL
@@ -222,6 +246,9 @@ class SyncEngine:
             code = None if done else "HC-VAL-002"
         except OperationCancelledError as err:
             status, code = SyncRunStatus.CANCELLED, err.code
+        except CursorExpiredError as err:
+            self._mark_reset_required(key)
+            status, code = SyncRunStatus.FAILED, err.code
         except HealthConnectError as err:
             status = SyncRunStatus.PARTIAL if stats["persisted"] else SyncRunStatus.FAILED
             if isinstance(err, PolicyDeniedError) and not stats["persisted"]:
@@ -451,6 +478,43 @@ class SyncEngine:
             seen[checked.record_id] = checked
             accepted.append(checked)
         return accepted, pending
+
+    def _mark_reset_required(self, key: CheckpointKey) -> None:
+        cp = self.checkpoints.get(key)
+        new = Checkpoint(
+            key=key,
+            version=(cp.version if cp else 0) + 1,
+            cursor=None,
+            status=CheckpointStatus.RESET_REQUIRED,
+            committed_at=self.sdk.clock.now(),
+            records_committed=cp.records_committed if cp else 0,
+            high_watermark=cp.high_watermark if cp else None,
+        )
+        self.checkpoints.compare_and_set(key, cp.version if cp else None, new)
+
+    def reset_plan(self, ctx: RequestContext, query: ReadQuery, *, checkpoint_extra: str = "") -> ResetPlan:
+        """Describe what an explicit reset would do: resume from the watermark with no cursor."""
+        key = CheckpointKey.for_query(ctx, query, extra=checkpoint_extra)
+        cp = self.checkpoints.get(key)
+        return ResetPlan(
+            required=cp is not None and cp.status is CheckpointStatus.RESET_REQUIRED,
+            resume_from=cp.high_watermark if cp else None,
+            records_committed=cp.records_committed if cp else 0,
+        )
+
+    def reset(self, ctx: RequestContext, query: ReadQuery, *, checkpoint_extra: str = "") -> Checkpoint:
+        """Explicitly accept the reset plan: clear the cursor, keep the watermark (CAS)."""
+        self._require_sync_context(ctx)
+        key = CheckpointKey.for_query(ctx, query, extra=checkpoint_extra)
+        cp = self.checkpoints.get(key)
+        if cp is None or cp.status is not CheckpointStatus.RESET_REQUIRED:
+            raise ConcurrencyConflictError("No reset is pending for this query.")
+        new = cp.validated_copy(
+            version=cp.version + 1, cursor=None, status=CheckpointStatus.COMPLETE, committed_at=self.sdk.clock.now()
+        )
+        if not self.checkpoints.compare_and_set(key, cp.version, new):
+            raise ConcurrencyConflictError("Checkpoint changed concurrently.")
+        return new
 
     def accept_conflict(self, ctx: RequestContext, conflict_id: str) -> SyncResult:
         """Explicitly persist the retained incoming version of a conflict (consumer decision).

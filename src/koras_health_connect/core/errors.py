@@ -41,6 +41,7 @@ ERROR_CODES: dict[str, tuple[ErrorCategory, bool, str]] = {
     "HC-VAL-003": (ErrorCategory.VALIDATION, False, "Unsupported or unrecognized input format."),
     "HC-VAL-004": (ErrorCategory.VALIDATION, False, "Ambiguous or non-existent local time."),
     "HC-VAL-005": (ErrorCategory.VALIDATION, False, "Incompatible or unknown unit."),
+    "HC-VAL-006": (ErrorCategory.VALIDATION, False, "Continuation cursor expired; an explicit reset is required."),
     "HC-AUTH-001": (ErrorCategory.AUTHORIZATION, False, "Request context is missing or inconsistent."),
     "HC-AUTH-002": (ErrorCategory.AUTHORIZATION, False, "Cross-scope access is not permitted."),
     "HC-AUTH-003": (ErrorCategory.AUTHORIZATION, False, "Authorization flow failed."),
@@ -134,6 +135,10 @@ class AmbiguousTimeError(ContractValidationError):
 
 class UnitError(ContractValidationError):
     default_code = "HC-VAL-005"
+
+
+class CursorExpiredError(ContractValidationError):
+    default_code = "HC-VAL-006"
 
 
 class AuthorizationError(HealthConnectError):

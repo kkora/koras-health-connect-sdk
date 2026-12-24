@@ -7,6 +7,7 @@
 | `HC-VAL-003` | validation | no | Unsupported or unrecognized input format. |
 | `HC-VAL-004` | validation | no | Ambiguous or non-existent local time. |
 | `HC-VAL-005` | validation | no | Incompatible or unknown unit. |
+| `HC-VAL-006` | validation | no | Continuation cursor expired; an explicit reset is required. |
 | `HC-AUTH-001` | authorization | no | Request context is missing or inconsistent. |
 | `HC-AUTH-002` | authorization | no | Cross-scope access is not permitted. |
 | `HC-AUTH-003` | authorization | no | Authorization flow failed. |
