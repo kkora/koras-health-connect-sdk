@@ -9,6 +9,7 @@ Rules:
 
 from __future__ import annotations
 
+import re
 import uuid
 from enum import StrEnum
 from typing import Any
@@ -191,6 +192,30 @@ class IntegrityError(HealthConnectError):
     default_code = "HC-INT-001"
 
 
+_SAFE_LOC = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
+
+
+def _safe_loc(error: Any) -> str:
+    """Render a validation error location without echoing attacker-controlled keys.
+
+    Integer indexes are kept; identifier-like components are kept; anything else (dict keys,
+    unexpected field names) becomes ``<key>``. For ``extra_forbidden`` the offending name is
+    always replaced, since it is input-controlled by definition.
+    """
+    loc = list(error.get("loc", ()))
+    if error.get("type") == "extra_forbidden" and loc:
+        loc[-1] = "<unknown>"
+    parts = []
+    for part in loc[:8]:
+        if isinstance(part, int):
+            parts.append(str(part))
+        elif isinstance(part, str) and (part in ("<unknown>",) or _SAFE_LOC.match(part)):
+            parts.append(part)
+        else:
+            parts.append("<key>")
+    return ".".join(parts)
+
+
 def translate_exception(exc: BaseException, *, correlation_id: str | None = None) -> HealthConnectError:
     """Map any exception to a typed SDK error without leaking its message.
 
@@ -206,7 +231,7 @@ def translate_exception(exc: BaseException, *, correlation_id: str | None = None
         return exc
     err: HealthConnectError
     if isinstance(exc, PydanticValidationError):
-        fields = sorted({".".join(str(p) for p in e["loc"]) for e in exc.errors()})
+        fields = sorted({_safe_loc(e) for e in exc.errors()})
         err = ContractValidationError(
             "Input failed validation.",
             correlation_id=correlation_id,

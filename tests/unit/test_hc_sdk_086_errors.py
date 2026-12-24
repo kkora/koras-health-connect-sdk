@@ -101,3 +101,48 @@ def test_redaction_patterns():
         assert secret not in out
     assert contains_sensitive_pattern(sample)
     assert len(redact_text("x" * 2000)) == 512
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [
+        "{'access_token': 'abc def ghi'}",
+        '{"client_secret": "s3cr3t value"}',
+        "aws_secret_access_key=AKIAABCDEFGH1234",
+        "private_key: 'MIIEvQIBADANBg'",
+        "Authorization: Bearer zzzzzzzzzzzz",
+        "my_api_key=xyz987654",
+    ],
+)
+def test_redaction_dict_reprs_prefixed_and_quoted(sample):
+    out = redact_text(sample)
+    for secret in ("abc def ghi", "s3cr3t value", "AKIAABCDEFGH1234", "MIIEvQIBADANBg", "zzzzzzzzzzzz", "xyz987654"):
+        assert secret not in out
+
+
+def test_redaction_bounded_on_huge_input_and_truncation_drops_partial_token():
+    import time
+
+    huge = ("a" * 64 + "@") * 50_000 + " password=tail"
+    start = time.perf_counter()
+    out = redact_text(huge)
+    assert time.perf_counter() - start < 1.0
+    assert len(out) <= 512
+    split = "x " * 2047 + "token=SECRETSPLITVALUE"
+    assert "SECRETSPLIT" not in redact_text(split, max_length=10_000)
+
+
+def test_translate_extra_forbidden_does_not_echo_key():
+    from pydantic import ConfigDict
+
+    class M(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        a: int = 1
+
+    try:
+        M.model_validate({"bob@example.com": 1, "weird key!": 2})
+    except Exception as exc:
+        err = E.translate_exception(exc)
+    rendered = str(err.to_dict())
+    assert "bob@example.com" not in rendered and "weird key" not in rendered
+    assert "<unknown>" in err.details["fields"]
