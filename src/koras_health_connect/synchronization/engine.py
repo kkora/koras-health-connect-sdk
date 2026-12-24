@@ -409,9 +409,9 @@ class SyncEngine:
                 )
                 stats["conflicts"] += 1
                 continue
-            cands = self.dedup.candidates(ctx, checked)
-            if cands:
-                with self._state_lock:
+            with self._state_lock:  # read and publish atomically with respect to a revocation purge
+                cands = self.dedup.candidates(ctx, checked)
+                if cands:
                     self._candidates.setdefault((ctx.tenant_id, ctx.subject_id), []).extend(cands)
                 stats["cands"] += len(cands)
             seen.add(checked.record_id)
