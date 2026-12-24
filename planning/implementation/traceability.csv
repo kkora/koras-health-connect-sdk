@@ -1,0 +1,96 @@
+id,requirement_id,test_group,evidence_id,tests_executed,tests_passed,commits,paths,final_status
+HC-SDK-001,REQ-HC-SDK-001,T-HC-SDK-001,E-HC-SDK-001,0,0,,,BLOCKED_EXTERNAL_PERMISSION
+HC-SDK-002,REQ-HC-SDK-002,T-HC-SDK-002,E-HC-SDK-002,4,4,,,POLICY_HOLD
+HC-SDK-003,REQ-HC-SDK-003,T-HC-SDK-003,E-HC-SDK-003,0,0,,,BLOCKED_ENVIRONMENT
+HC-SDK-004,REQ-HC-SDK-004,T-HC-SDK-004,E-HC-SDK-004,0,0,,,BLOCKED_ENVIRONMENT
+HC-SDK-005,REQ-HC-SDK-005,T-HC-SDK-005,E-HC-SDK-005,0,0,,,BLOCKED_EXTERNAL_PERMISSION
+HC-SDK-006,REQ-HC-SDK-006,T-HC-SDK-006,E-HC-SDK-006,0,0,,,BLOCKED_EXTERNAL_PERMISSION
+HC-SDK-007,REQ-HC-SDK-007,T-HC-SDK-007,E-HC-SDK-007,4,4,,,POLICY_HOLD
+HC-SDK-008,REQ-HC-SDK-008,T-HC-SDK-008,E-HC-SDK-008,0,0,,,BLOCKED_EXTERNAL_PERMISSION
+HC-SDK-009,REQ-HC-SDK-009,T-HC-SDK-009,E-HC-SDK-009,0,0,,,BLOCKED_EXTERNAL_PERMISSION
+HC-SDK-010,REQ-HC-SDK-010,T-HC-SDK-010,E-HC-SDK-010,0,0,,,BLOCKED_ENVIRONMENT
+HC-SDK-011,REQ-HC-SDK-011,T-HC-SDK-011,E-HC-SDK-011,0,0,,,BLOCKED_EXTERNAL_PERMISSION
+HC-SDK-012,REQ-HC-SDK-012,T-HC-SDK-012,E-HC-SDK-012,18,18,32025a067c7a e846fbd73006,src/koras_health_connect/file_import/__init__.py src/koras_health_connect/file_import/base.py src/koras_health_connect/file_import/fit/__init__.py src/koras_health_connect/file_import/fit/decoder.py src/koras_health_connect/file_import/fit/mapper.py src/koras_health_connect/file_import/gpx/__init__.py src/koras_health_connect/file_import/importer.py src/koras_health_connect/file_import/tabular/__init__.py src/koras_health_connect/file_import/tcx/__init__.py src/koras_health_connect/models/activity.py src/koras_health_connect/normalization/sports.py src/koras_health_connect/normalization/units.py src/koras_health_connect/testing/fit_writer.py,COMPLETE_LOCAL
+HC-SDK-013,REQ-HC-SDK-013,T-HC-SDK-013,E-HC-SDK-013,9,9,6d0b74d75ad3,src/koras_health_connect/file_import/gpx/parser.py src/koras_health_connect/file_import/importer.py src/koras_health_connect/file_import/xml_common.py src/koras_health_connect/testing/fixtures.py,COMPLETE_LOCAL
+HC-SDK-014,REQ-HC-SDK-014,T-HC-SDK-014,E-HC-SDK-014,8,8,5e1938745c94,src/koras_health_connect/file_import/tcx/parser.py,COMPLETE_LOCAL
+HC-SDK-015,REQ-HC-SDK-015,T-HC-SDK-015,E-HC-SDK-015,21,21,982f4a68a6ca,src/koras_health_connect/file_import/base.py src/koras_health_connect/file_import/importer.py src/koras_health_connect/file_import/tabular/__init__.py src/koras_health_connect/file_import/tabular/csv_import.py src/koras_health_connect/file_import/tabular/json_import.py,COMPLETE_LOCAL
+HC-SDK-016,REQ-HC-SDK-016,T-HC-SDK-016,E-HC-SDK-016,0,0,,,NOT_STARTED
+HC-SDK-017,REQ-HC-SDK-017,T-HC-SDK-017,E-HC-SDK-017,0,0,,,NOT_STARTED
+HC-SDK-018,REQ-HC-SDK-018,T-HC-SDK-018,E-HC-SDK-018,0,0,,,NOT_STARTED
+HC-SDK-019,REQ-HC-SDK-019,T-HC-SDK-019,E-HC-SDK-019,0,0,,,NOT_STARTED
+HC-SDK-020,REQ-HC-SDK-020,T-HC-SDK-020,E-HC-SDK-020,0,0,,,NOT_STARTED
+HC-SDK-021,REQ-HC-SDK-021,T-HC-SDK-021,E-HC-SDK-021,0,0,,,NOT_STARTED
+HC-SDK-022,REQ-HC-SDK-022,T-HC-SDK-022,E-HC-SDK-022,19,19,8e869600007f 983e6b3986e8,src/koras_health_connect/core/clock.py src/koras_health_connect/privacy/consent.py,COMPLETE_LOCAL
+HC-SDK-023,REQ-HC-SDK-023,T-HC-SDK-023,E-HC-SDK-023,0,0,,,NOT_STARTED
+HC-SDK-024,REQ-HC-SDK-024,T-HC-SDK-024,E-HC-SDK-024,0,0,,,NOT_STARTED
+HC-SDK-025,REQ-HC-SDK-025,T-HC-SDK-025,E-HC-SDK-025,0,0,,,NOT_STARTED
+HC-SDK-026,REQ-HC-SDK-026,T-HC-SDK-026,E-HC-SDK-026,8,8,297038830721,src/koras_health_connect/normalization/metrics.py src/koras_health_connect/normalization/quality.py,COMPLETE_LOCAL
+HC-SDK-027,REQ-HC-SDK-027,T-HC-SDK-027,E-HC-SDK-027,0,0,,,NOT_STARTED
+HC-SDK-028,REQ-HC-SDK-028,T-HC-SDK-028,E-HC-SDK-028,0,0,,,NOT_STARTED
+HC-SDK-029,REQ-HC-SDK-029,T-HC-SDK-029,E-HC-SDK-029,0,0,,,NOT_STARTED
+HC-SDK-030,REQ-HC-SDK-030,T-HC-SDK-030,E-HC-SDK-030,0,0,,,NOT_STARTED
+HC-SDK-031,REQ-HC-SDK-031,T-HC-SDK-031,E-HC-SDK-031,0,0,,,NOT_STARTED
+HC-SDK-032,REQ-HC-SDK-032,T-HC-SDK-032,E-HC-SDK-032,4,4,697030e9790c,src/koras_health_connect/normalization/metrics.py,COMPLETE_LOCAL
+HC-SDK-033,REQ-HC-SDK-033,T-HC-SDK-033,E-HC-SDK-033,0,0,,,NOT_STARTED
+HC-SDK-034,REQ-HC-SDK-034,T-HC-SDK-034,E-HC-SDK-034,0,0,,,NOT_STARTED
+HC-SDK-035,REQ-HC-SDK-035,T-HC-SDK-035,E-HC-SDK-035,0,0,,,NOT_STARTED
+HC-SDK-036,REQ-HC-SDK-036,T-HC-SDK-036,E-HC-SDK-036,0,0,,,NOT_STARTED
+HC-SDK-037,REQ-HC-SDK-037,T-HC-SDK-037,E-HC-SDK-037,0,0,,,NOT_STARTED
+HC-SDK-038,REQ-HC-SDK-038,T-HC-SDK-038,E-HC-SDK-038,0,0,,,NOT_STARTED
+HC-SDK-039,REQ-HC-SDK-039,T-HC-SDK-039,E-HC-SDK-039,0,0,,,NOT_STARTED
+HC-SDK-040,REQ-HC-SDK-040,T-HC-SDK-040,E-HC-SDK-040,0,0,,,NOT_STARTED
+HC-SDK-041,REQ-HC-SDK-041,T-HC-SDK-041,E-HC-SDK-041,0,0,,,NOT_STARTED
+HC-SDK-042,REQ-HC-SDK-042,T-HC-SDK-042,E-HC-SDK-042,4,4,d68d523be16c,src/koras_health_connect/normalization/metrics.py,COMPLETE_LOCAL
+HC-SDK-043,REQ-HC-SDK-043,T-HC-SDK-043,E-HC-SDK-043,0,0,,,NOT_STARTED
+HC-SDK-044,REQ-HC-SDK-044,T-HC-SDK-044,E-HC-SDK-044,0,0,,,NOT_STARTED
+HC-SDK-045,REQ-HC-SDK-045,T-HC-SDK-045,E-HC-SDK-045,4,4,d68d523be16c,src/koras_health_connect/normalization/metrics.py,COMPLETE_LOCAL
+HC-SDK-046,REQ-HC-SDK-046,T-HC-SDK-046,E-HC-SDK-046,0,0,,,NOT_STARTED
+HC-SDK-047,REQ-HC-SDK-047,T-HC-SDK-047,E-HC-SDK-047,0,0,,,NOT_STARTED
+HC-SDK-048,REQ-HC-SDK-048,T-HC-SDK-048,E-HC-SDK-048,4,4,82f0aa7455dc,src/koras_health_connect/normalization/metrics.py,COMPLETE_LOCAL
+HC-SDK-049,REQ-HC-SDK-049,T-HC-SDK-049,E-HC-SDK-049,4,4,82f0aa7455dc,src/koras_health_connect/normalization/metrics.py,COMPLETE_LOCAL
+HC-SDK-050,REQ-HC-SDK-050,T-HC-SDK-050,E-HC-SDK-050,0,0,,,NOT_STARTED
+HC-SDK-051,REQ-HC-SDK-051,T-HC-SDK-051,E-HC-SDK-051,6,6,3581b7b3523c,,COMPLETE_LOCAL
+HC-SDK-052,REQ-HC-SDK-052,T-HC-SDK-052,E-HC-SDK-052,0,0,,,NOT_STARTED
+HC-SDK-053,REQ-HC-SDK-053,T-HC-SDK-053,E-HC-SDK-053,0,0,,,NOT_STARTED
+HC-SDK-054,REQ-HC-SDK-054,T-HC-SDK-054,E-HC-SDK-054,0,0,,,NOT_STARTED
+HC-SDK-055,REQ-HC-SDK-055,T-HC-SDK-055,E-HC-SDK-055,14,14,f243f3e6fc24 79bd5570e19a 51fa9a06bf12,src/koras_health_connect/synchronization/conflict.py src/koras_health_connect/synchronization/dedup.py src/koras_health_connect/synchronization/engine.py,COMPLETE_LOCAL
+HC-SDK-056,REQ-HC-SDK-056,T-HC-SDK-056,E-HC-SDK-056,11,11,f66956d360f2,src/koras_health_connect/synchronization/retry.py,COMPLETE_LOCAL
+HC-SDK-057,REQ-HC-SDK-057,T-HC-SDK-057,E-HC-SDK-057,5,5,a5db43044f9b 79bd5570e19a,src/koras_health_connect/synchronization/conflict.py src/koras_health_connect/synchronization/dedup.py src/koras_health_connect/synchronization/engine.py,COMPLETE_LOCAL
+HC-SDK-058,REQ-HC-SDK-058,T-HC-SDK-058,E-HC-SDK-058,5,5,5a7a3fdc3a45,src/koras_health_connect/synchronization/conflict.py,COMPLETE_LOCAL
+HC-SDK-059,REQ-HC-SDK-059,T-HC-SDK-059,E-HC-SDK-059,0,0,,,NOT_STARTED
+HC-SDK-060,REQ-HC-SDK-060,T-HC-SDK-060,E-HC-SDK-060,8,8,91eebd816e93,src/koras_health_connect/synchronization/__init__.py src/koras_health_connect/synchronization/checkpoint.py,COMPLETE_LOCAL
+HC-SDK-061,REQ-HC-SDK-061,T-HC-SDK-061,E-HC-SDK-061,11,11,611f3a9822bb 39e51fb025a5,src/koras_health_connect/models/activity.py src/koras_health_connect/models/base.py src/koras_health_connect/models/body.py src/koras_health_connect/models/sleep.py src/koras_health_connect/models/wellness.py src/koras_health_connect/models/workout.py,COMPLETE_LOCAL
+HC-SDK-062,REQ-HC-SDK-062,T-HC-SDK-062,E-HC-SDK-062,6,6,346e6da97fde,src/koras_health_connect/models/wellness.py,COMPLETE_LOCAL
+HC-SDK-063,REQ-HC-SDK-063,T-HC-SDK-063,E-HC-SDK-063,4,4,0a0c1b243495,src/koras_health_connect/models/sleep.py,COMPLETE_LOCAL
+HC-SDK-064,REQ-HC-SDK-064,T-HC-SDK-064,E-HC-SDK-064,8,8,29dff7212e04 4eda726975b4 591523206618,src/koras_health_connect/models/activity.py src/koras_health_connect/models/base.py src/koras_health_connect/models/values.py src/koras_health_connect/models/wellness.py src/koras_health_connect/models/workout.py,COMPLETE_LOCAL
+HC-SDK-065,REQ-HC-SDK-065,T-HC-SDK-065,E-HC-SDK-065,7,7,3a13a6a4cfdb,src/koras_health_connect/models/body.py,COMPLETE_LOCAL
+HC-SDK-066,REQ-HC-SDK-066,T-HC-SDK-066,E-HC-SDK-066,24,24,c09e8f57a148,src/koras_health_connect/models/__init__.py src/koras_health_connect/models/values.py src/koras_health_connect/normalization/__init__.py src/koras_health_connect/normalization/units.py,COMPLETE_LOCAL
+HC-SDK-067,REQ-HC-SDK-067,T-HC-SDK-067,E-HC-SDK-067,17,17,790526701a08 3ce8c0623a47,src/koras_health_connect/normalization/timezones.py,COMPLETE_LOCAL
+HC-SDK-068,REQ-HC-SDK-068,T-HC-SDK-068,E-HC-SDK-068,7,7,ddd078733a44 2a6082b3815a,src/koras_health_connect/abstractions/contracts.py src/koras_health_connect/models/provenance.py,COMPLETE_LOCAL
+HC-SDK-069,REQ-HC-SDK-069,T-HC-SDK-069,E-HC-SDK-069,14,14,58c5c937d0af a359b16c5649 2674682037f0 2e7460cff1f1,src/koras_health_connect/core/errors.py src/koras_health_connect/models/values.py src/koras_health_connect/normalization/quality.py,COMPLETE_LOCAL
+HC-SDK-070,REQ-HC-SDK-070,T-HC-SDK-070,E-HC-SDK-070,7,7,a884ac34297d 6fab8f78f11f,src/koras_health_connect/normalization/provider_metrics.py,COMPLETE_LOCAL
+HC-SDK-071,REQ-HC-SDK-071,T-HC-SDK-071,E-HC-SDK-071,6,6,ca2d5972508b c12523d14392 0fce233ea892,src/koras_health_connect/privacy/__init__.py src/koras_health_connect/privacy/isolation.py,COMPLETE_LOCAL
+HC-SDK-072,REQ-HC-SDK-072,T-HC-SDK-072,E-HC-SDK-072,7,7,add8811ba4a8,src/koras_health_connect/privacy/encryption.py,COMPLETE_LOCAL
+HC-SDK-073,REQ-HC-SDK-073,T-HC-SDK-073,E-HC-SDK-073,17,17,a934634be3ea 6facf9ab7601,src/koras_health_connect/privacy/classification.py,COMPLETE_LOCAL
+HC-SDK-074,REQ-HC-SDK-074,T-HC-SDK-074,E-HC-SDK-074,16,16,185c4706c78b dabebe8b46f4,src/koras_health_connect/core/config.py src/koras_health_connect/core/extensions.py src/koras_health_connect/core/registry.py src/koras_health_connect/privacy/source_policy.py,COMPLETE_LOCAL
+HC-SDK-075,REQ-HC-SDK-075,T-HC-SDK-075,E-HC-SDK-075,13,13,3a9ce7cbdc19 fcb2c6e5822d 0fce233ea892,src/koras_health_connect/models/activity.py src/koras_health_connect/models/workout.py src/koras_health_connect/privacy/ai_disclosure.py src/koras_health_connect/privacy/sensitive.py,COMPLETE_LOCAL
+HC-SDK-076,REQ-HC-SDK-076,T-HC-SDK-076,E-HC-SDK-076,6,6,2f6d08d7f7bb bbbb574fefdc ce15e67dc28e,src/koras_health_connect/models/values.py src/koras_health_connect/privacy/sensitive.py,COMPLETE_LOCAL
+HC-SDK-077,REQ-HC-SDK-077,T-HC-SDK-077,E-HC-SDK-077,5,5,e8f32255bc46 e58f418ded1d 0fce233ea892,src/koras_health_connect/core/client.py src/koras_health_connect/privacy/ai_disclosure.py src/koras_health_connect/privacy/portability.py src/koras_health_connect/privacy/retention.py,COMPLETE_LOCAL
+HC-SDK-078,REQ-HC-SDK-078,T-HC-SDK-078,E-HC-SDK-078,7,7,da82449b3eb0 330cfb56ce4b,src/koras_health_connect/privacy/deletion.py,COMPLETE_LOCAL
+HC-SDK-079,REQ-HC-SDK-079,T-HC-SDK-079,E-HC-SDK-079,10,10,283cf8a2e8ed b437321a3232 fb359bfa01b5 6007f120199e 0fce233ea892 79bd5570e19a 51fa9a06bf12,src/koras_health_connect/core/cancellation.py src/koras_health_connect/privacy/consent.py src/koras_health_connect/privacy/revocation.py src/koras_health_connect/synchronization/conflict.py src/koras_health_connect/synchronization/dedup.py src/koras_health_connect/synchronization/engine.py,COMPLETE_LOCAL
+HC-SDK-080,REQ-HC-SDK-080,T-HC-SDK-080,E-HC-SDK-080,5,5,6c5e0662eb9c e58f418ded1d 0fce233ea892,src/koras_health_connect/core/client.py src/koras_health_connect/privacy/ai_disclosure.py src/koras_health_connect/privacy/audit.py src/koras_health_connect/privacy/portability.py,COMPLETE_LOCAL
+HC-SDK-081,REQ-HC-SDK-081,T-HC-SDK-081,E-HC-SDK-081,11,11,3b027753779a e9561782b78e 0fce233ea892,src/koras_health_connect/privacy/portability.py,COMPLETE_LOCAL
+HC-SDK-082,REQ-HC-SDK-082,T-HC-SDK-082,E-HC-SDK-082,18,18,88fe6fd94b4e 8d80a3bda450 d16980578fbc,src/koras_health_connect/abstractions/adapter.py src/koras_health_connect/privacy/engine.py src/koras_health_connect/testing/contract.py,COMPLETE_LOCAL
+HC-SDK-083,REQ-HC-SDK-083,T-HC-SDK-083,E-HC-SDK-083,16,16,a84445ff0bef c252eaf90fd6 8ee48a50db16 d16980578fbc,src/koras_health_connect/abstractions/adapter.py src/koras_health_connect/models/__init__.py src/koras_health_connect/privacy/engine.py src/koras_health_connect/testing/contract.py,COMPLETE_LOCAL
+HC-SDK-084,REQ-HC-SDK-084,T-HC-SDK-084,E-HC-SDK-084,11,11,75de52e57ecf,src/koras_health_connect/core/client.py src/koras_health_connect/core/config.py src/koras_health_connect/core/registry.py,COMPLETE_LOCAL
+HC-SDK-085,REQ-HC-SDK-085,T-HC-SDK-085,E-HC-SDK-085,18,18,7534da8462c1 8ee48a50db16 19edd32d64f1,src/koras_health_connect/__init__.py src/koras_health_connect/abstractions/__init__.py src/koras_health_connect/abstractions/contracts.py src/koras_health_connect/core/__init__.py,COMPLETE_LOCAL
+HC-SDK-086,REQ-HC-SDK-086,T-HC-SDK-086,E-HC-SDK-086,41,41,3ee28705f70d ccb30b83c0af 375236c8d7db 21c98081a897 4198e792b7c7,src/koras_health_connect/core/errors.py src/koras_health_connect/core/redaction.py,COMPLETE_LOCAL
+HC-SDK-087,REQ-HC-SDK-087,T-HC-SDK-087,E-HC-SDK-087,5,5,75de52e57ecf c252eaf90fd6 dabebe8b46f4,src/koras_health_connect/core/client.py src/koras_health_connect/core/config.py src/koras_health_connect/core/extensions.py src/koras_health_connect/core/registry.py src/koras_health_connect/privacy/source_policy.py,COMPLETE_LOCAL
+HC-SDK-088,REQ-HC-SDK-088,T-HC-SDK-088,E-HC-SDK-088,12,12,290b772249b7,src/koras_health_connect/providers/__init__.py src/koras_health_connect/providers/synthetic/__init__.py src/koras_health_connect/providers/synthetic/adapter.py,COMPLETE_LOCAL
+HC-SDK-089,REQ-HC-SDK-089,T-HC-SDK-089,E-HC-SDK-089,6,5,,,NOT_STARTED
+HC-SDK-090,REQ-HC-SDK-090,T-HC-SDK-090,E-HC-SDK-090,0,0,,,NOT_STARTED
+HC-SDK-091,REQ-HC-SDK-091,T-HC-SDK-091,E-HC-SDK-091,17,17,537bfeb605fa,src/koras_health_connect/core/versioning.py,COMPLETE_LOCAL
+HC-SDK-092,REQ-HC-SDK-092,T-HC-SDK-092,E-HC-SDK-092,9,9,e27e99ae187a 0fce233ea892,src/koras_health_connect/testing/__init__.py src/koras_health_connect/testing/contract.py,COMPLETE_LOCAL
+HC-SDK-093,REQ-HC-SDK-093,T-HC-SDK-093,E-HC-SDK-093,13,13,ca50ffd39cf6,src/koras_health_connect/observability/__init__.py src/koras_health_connect/observability/telemetry.py,COMPLETE_LOCAL
+HC-SDK-094,REQ-HC-SDK-094,T-HC-SDK-094,E-HC-SDK-094,4,4,9f5b62cb24bd,src/koras_health_connect/core/extensions.py,COMPLETE_LOCAL
+HC-SDK-095,REQ-HC-SDK-095,T-HC-SDK-095,E-HC-SDK-095,0,0,,,NOT_STARTED
