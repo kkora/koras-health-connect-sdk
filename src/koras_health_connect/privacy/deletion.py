@@ -57,7 +57,7 @@ class DeletionRequest(ContractModel):
     tenant_id: str
     subject_id: str
     source_id: str
-    categories: frozenset[DataCategory]
+    categories: frozenset[DataCategory] = Field(min_length=1)
     upstream_requested: bool = False
 
 
@@ -99,7 +99,8 @@ class DeletionCoordinator:
         self._audit = audit
         self._upstream = upstream
         self._clock = clock or SystemClock()
-        self._states: dict[str, DeletionState] = {}
+        self._states: dict[tuple[str, str, str], DeletionState] = {}
+        self._in_progress: set[tuple[str, str, str]] = set()
         self._lock = threading.RLock()
 
     def request(
@@ -116,13 +117,36 @@ class DeletionCoordinator:
             categories=cats,
             upstream_requested=upstream,
         )
+        key = (ctx.tenant_id, ctx.subject_id, request_id)
         with self._lock:
-            existing = self._states.get(request_id)
+            existing = self._states.get(key)
             if existing is not None:
                 if existing.request != req:
-                    raise ConcurrencyConflictError("Request ID reused for a different scope.", code="HC-CON-002")
+                    raise ConcurrencyConflictError("Request ID reused with different parameters.", code="HC-CON-002")
                 if existing.status is DeletionStatus.COMPLETE:
                     return existing  # idempotent repeat
+            if key in self._in_progress:
+                raise ConcurrencyConflictError("Deletion request already in progress.")
+            self._in_progress.add(key)
+            if existing is None:
+                self._states[key] = DeletionState(
+                    request=req, status=DeletionStatus.PENDING, updated_at=self._clock.now()
+                )
+        try:
+            return self._execute(ctx, req, key, existing, upstream, cats)
+        finally:
+            with self._lock:
+                self._in_progress.discard(key)
+
+    def _execute(
+        self,
+        ctx: RequestContext,
+        req: DeletionRequest,
+        key: tuple[str, str, str],
+        existing: DeletionState | None,
+        upstream: bool,
+        cats: frozenset[DataCategory],
+    ) -> DeletionState:
         # Deletion is the user's right: consent for the data is not required, but the request must
         # be scoped to the authenticated subject (enforced by the context) and audited.
         if self._audit is not None:
@@ -156,7 +180,7 @@ class DeletionCoordinator:
             updated_at=self._clock.now(),
         )
         with self._lock:
-            self._states[request_id] = state
+            self._states[key] = state
         if self._audit is not None:
             self._audit.record(
                 ctx, AuditAction.DELETION_RECEIPT, OperationOutcome.SUCCESS if complete else OperationOutcome.PARTIAL
@@ -164,7 +188,7 @@ class DeletionCoordinator:
         return state
 
     def _upstream_delete(self, ctx: RequestContext, req: DeletionRequest, cats: frozenset[DataCategory]) -> str:
-        decision = self._engine.decide(ctx, Operation.DELETE, cats or {DataCategory.ACTIVITY}, upstream=True)
+        decision = self._engine.decide(ctx, Operation.DELETE, cats, upstream=True)
         if not decision.allowed or self._upstream is None:
             return "denied"
         try:
@@ -174,9 +198,4 @@ class DeletionCoordinator:
 
     def status(self, ctx: RequestContext, request_id: str) -> DeletionState | None:
         with self._lock:
-            state = self._states.get(request_id)
-        if state is None:
-            return None
-        if (state.request.tenant_id, state.request.subject_id) != (ctx.tenant_id, ctx.subject_id):
-            return None  # never reveal another scope's request
-        return state
+            return self._states.get((ctx.tenant_id, ctx.subject_id, request_id))

@@ -80,8 +80,12 @@ def test_wrong_scope_and_wrong_purpose():
         c.request(ctx(), "req-00004", [DataCategory.ACTIVITY])
     c.request(ctx(**DEL), "req-00004", [DataCategory.ACTIVITY])
     assert c.status(ctx(tenant="tenant-b", **DEL), "req-00004") is None
+    # Request IDs are scoped: another subject reusing the ID gets an independent request.
+    other = c.request(ctx(subject="subject-2", **DEL), "req-00004", [DataCategory.ACTIVITY])
+    assert other.request.subject_id == "subject-2"
+    assert c.status(ctx(**DEL), "req-00004").request.subject_id == "subject-1"
     with pytest.raises(ConcurrencyConflictError):
-        c.request(ctx(subject="subject-2", **DEL), "req-00004", [DataCategory.ACTIVITY])
+        c.request(ctx(**DEL), "req-00004", [DataCategory.SLEEP])
 
 
 def test_upstream_deletion_requires_policy_permission():
@@ -109,3 +113,31 @@ def test_requires_handlers():
     engine, *_ = make_engine()
     with pytest.raises(ValueError):
         DeletionCoordinator(engine, [])
+
+
+def test_empty_categories_rejected_and_concurrent_execution_serialized():
+    import threading
+
+    from pydantic import ValidationError
+
+    c, _ = coord(Store("records", []))
+    with pytest.raises(ValidationError):
+        c.request(ctx(**DEL), "req-00007", [])
+    gate = threading.Event()
+    release = threading.Event()
+
+    class Slow(Store):
+        def delete(self, request):
+            gate.set()
+            release.wait(5)
+            return super().delete(request)
+
+    c2, _ = coord(Slow("records", []))
+    t = threading.Thread(target=lambda: c2.request(ctx(**DEL), "req-00008", [DataCategory.ACTIVITY]))
+    t.start()
+    gate.wait(5)
+    with pytest.raises(ConcurrencyConflictError):
+        c2.request(ctx(**DEL), "req-00008", [DataCategory.ACTIVITY])
+    release.set()
+    t.join()
+    assert c2.status(ctx(**DEL), "req-00008").status is DeletionStatus.COMPLETE
