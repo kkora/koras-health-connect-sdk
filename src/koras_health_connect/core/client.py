@@ -79,9 +79,9 @@ class HealthConnect:
         self.audit = AuditLogger(audit_sink, key=audit_key, required=self.config.audit_required, clock=self.clock)
         self.telemetry = Telemetry(telemetry_sink, enabled=self.config.telemetry_enabled, clock=self.clock)
         self.registry = ProviderRegistry(self.config, self.policies, self.engine)
-        self.ai = AIDisclosureGate(self.engine)
-        self.exporter = Exporter(self.engine)
         self.retention = RetentionEvaluator(self.policies, self.clock)
+        self.ai = AIDisclosureGate(self.engine, retention=self.retention, audit=self.audit)
+        self.exporter = Exporter(self.engine, retention=self.retention, audit=self.audit)
         self.revocation = RevocationCoordinator(self.consent_store, self.clock)
         self.telemetry.emit("sdk.initialized", OperationOutcome.SUCCESS, state=self.config.mode.value)
 
@@ -137,7 +137,9 @@ class HealthConnect:
                 raise PolicyDeniedError(
                     code=denial_code(decision), details={"reasons": ",".join(decision.reasons)[:256]}
                 )
-            request = authorize_read(self.engine, decision, ctx, query, desc.adapter_id)
+            request = authorize_read(
+                self.engine, decision, ctx, query, desc.adapter_id, live_access=desc.requires_network
+            )
             try:
                 page = adapter.read_page(request, cancel)
             except HealthConnectError as err:

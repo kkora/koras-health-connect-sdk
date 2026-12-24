@@ -19,10 +19,18 @@ from collections.abc import Sequence
 from enum import StrEnum
 from typing import Any
 
-from koras_health_connect.abstractions.contracts import ContractModel, Operation, RequestContext
+from koras_health_connect.abstractions.contracts import (
+    ContractModel,
+    Destination,
+    Operation,
+    OperationOutcome,
+    RequestContext,
+)
 from koras_health_connect.models.base import CanonicalRecord
+from koras_health_connect.privacy.audit import AuditAction, AuditLogger
 from koras_health_connect.privacy.engine import PolicyEngine
 from koras_health_connect.privacy.isolation import assert_same_scope
+from koras_health_connect.privacy.retention import RetentionEvaluator
 from koras_health_connect.privacy.sensitive import disclosure_projection
 
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r", "\n", "\uff1d", "\uff0b", "\uff0d", "\uff20")
@@ -104,8 +112,12 @@ def _csv_row(body: dict[str, Any]) -> dict[str, object]:
 
 
 class Exporter:
-    def __init__(self, engine: PolicyEngine) -> None:
+    def __init__(
+        self, engine: PolicyEngine, *, retention: RetentionEvaluator | None = None, audit: AuditLogger | None = None
+    ) -> None:
         self._engine = engine
+        self._retention = retention
+        self._audit = audit
 
     def export(self, ctx: RequestContext, records: Sequence[CanonicalRecord], fmt: ExportFormat) -> ExportResult:
         bodies: list[dict[str, Any]] = []
@@ -116,6 +128,10 @@ class Exporter:
             if record.provenance.source_id != ctx.source_id:
                 denied += 1
                 reasons.add("source_mismatch")
+                continue
+            if self._retention is not None and self._retention.evaluate(record).expired:
+                denied += 1
+                reasons.add("retention_expired")
                 continue
             primary = {getattr(record, "data_category", type(record).CATEGORY)}
             decision = self._engine.decide(ctx, Operation.EXPORT, primary)
@@ -131,7 +147,13 @@ class Exporter:
             namespaces = policy.extension_namespaces if policy is not None else ()
             try:
                 bodies.append(
-                    disclosure_projection(record, allowed_categories=allowed, allowed_extension_namespaces=namespaces)
+                    disclosure_projection(
+                        record,
+                        allowed_categories=allowed,
+                        allowed_extension_namespaces=namespaces,
+                        # Redistribution to third parties carries attribution only, no record locators.
+                        provenance_fields=("source_id",) if ctx.destination is Destination.THIRD_PARTY else None,
+                    )
                 )
             except Exception:  # noqa: BLE001 - report as failed, never partially leak
                 failed += 1
@@ -141,6 +163,14 @@ class Exporter:
             content = "".join(json.dumps(b, sort_keys=True) + "\n" for b in bodies)
         else:
             content = write_csv([_csv_row(b) for b in bodies], CSV_COLUMNS)
+        if self._audit is not None:
+            self._audit.record(
+                ctx,
+                AuditAction.EXPORT,
+                OperationOutcome.SUCCESS if bodies else OperationOutcome.DENIED,
+                record_count=len(bodies),
+                reasons=tuple(sorted(reasons))[:16],
+            )
         return ExportResult(
             format=fmt,
             content=content,

@@ -23,12 +23,15 @@ from koras_health_connect.abstractions.contracts import (
     ContractModel,
     Destination,
     Operation,
+    OperationOutcome,
     Purpose,
     RequestContext,
 )
 from koras_health_connect.models.base import CanonicalRecord
+from koras_health_connect.privacy.audit import AuditAction, AuditLogger
 from koras_health_connect.privacy.engine import PolicyEngine
 from koras_health_connect.privacy.isolation import assert_same_scope
+from koras_health_connect.privacy.retention import RetentionEvaluator
 from koras_health_connect.privacy.sensitive import disclosure_projection
 
 #: Provenance fields that may accompany AI payloads (source attribution without identifiers).
@@ -53,8 +56,15 @@ class AIDisclosureDecision(ContractModel):
 
 
 class AIDisclosureGate:
-    def __init__(self, engine: PolicyEngine) -> None:
+    """``retention`` excludes records past their retention period; ``audit`` records every decision
+    before a payload is returned (a required audit sink failure blocks the disclosure)."""
+
+    def __init__(
+        self, engine: PolicyEngine, *, retention: RetentionEvaluator | None = None, audit: AuditLogger | None = None
+    ) -> None:
         self._engine = engine
+        self._retention = retention
+        self._audit = audit
 
     def evaluate(
         self,
@@ -64,6 +74,10 @@ class AIDisclosureGate:
         include_paths: Iterable[str] | None = None,
     ) -> AIDisclosureDecision:
         if ctx.purpose is not Purpose.AI_DISCLOSURE or ctx.destination is not Destination.AI_ASSISTANT:
+            if self._audit is not None:
+                self._audit.record(
+                    ctx, AuditAction.AI_DISCLOSURE, OperationOutcome.DENIED, reasons=("context_not_ai_disclosure",)
+                )
             return AIDisclosureDecision(
                 allowed=False,
                 destination=ctx.destination,
@@ -79,6 +93,11 @@ class AIDisclosureGate:
             if record.provenance.source_id != ctx.source_id:
                 per.append(
                     RecordDisclosure(record_type=record.RECORD_TYPE, disclosed=False, reasons=("source_mismatch",))
+                )
+                continue
+            if self._retention is not None and self._retention.evaluate(record).expired:
+                per.append(
+                    RecordDisclosure(record_type=record.RECORD_TYPE, disclosed=False, reasons=("retention_expired",))
                 )
                 continue
             primary = record.required_categories & {type(record).CATEGORY} or {type(record).CATEGORY}
@@ -111,6 +130,14 @@ class AIDisclosureGate:
                 RecordDisclosure(record_type=record.RECORD_TYPE, disclosed=True, withheld_categories=tuple(withheld))
             )
         disclosed = sum(1 for p in per if p.disclosed)
+        if self._audit is not None:
+            self._audit.record(
+                ctx,
+                AuditAction.AI_DISCLOSURE,
+                OperationOutcome.SUCCESS if disclosed else OperationOutcome.DENIED,
+                record_count=disclosed,
+                reasons=tuple(sorted({r for p in per for r in p.reasons}))[:16],
+            )
         return AIDisclosureDecision(
             allowed=disclosed > 0,
             destination=ctx.destination,
