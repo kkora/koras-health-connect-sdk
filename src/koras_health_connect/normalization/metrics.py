@@ -7,8 +7,10 @@ scores. Each returns value-free ``QualityIssue`` lists or plain projections of s
 
 from __future__ import annotations
 
-from koras_health_connect.models import ActivityRecord, CanonicalRecord, SportType
+from koras_health_connect.abstractions.contracts import ContractModel
+from koras_health_connect.models import ActivityRecord, CanonicalRecord, MeasuredValue, SportType, WorkoutRecord
 from koras_health_connect.models.base import QualityIssue, QualitySeverity
+from koras_health_connect.models.values import Instant
 
 
 def _issue(code: str, path: str, severity: QualitySeverity = QualitySeverity.WARNING) -> QualityIssue:
@@ -34,8 +36,39 @@ def running_issues(a: ActivityRecord) -> list[QualityIssue]:
     return out
 
 
+# --- HC-SDK-032 Heart rate ------------------------------------------------------------------------
+class HeartRatePoint(ContractModel):
+    """Source-reported heart rate at a time; ``bpm`` is None when the sample has no reading."""
+
+    time: Instant
+    bpm: float | None
+
+
+def heart_rate_series(workout: WorkoutRecord) -> list[HeartRatePoint]:
+    """Samples in source order. Absent readings stay None (never zero); nothing is interpolated."""
+    return [HeartRatePoint(time=s.time, bpm=s.heart_rate) for s in workout.samples]
+
+
+def heart_rate_summary(activity: ActivityRecord) -> dict[str, MeasuredValue]:
+    """Source-reported summary only. It is never recomputed from samples, even when samples exist."""
+    return {"average": activity.avg_heart_rate, "maximum": activity.max_heart_rate}
+
+
+def heart_rate_issues(record: CanonicalRecord) -> list[QualityIssue]:
+    out: list[QualityIssue] = []
+    if isinstance(record, WorkoutRecord) and record.samples:
+        if all(s.heart_rate is None for s in record.samples) and any(
+            lap.avg_heart_rate.is_present for lap in record.laps
+        ):
+            out.append(_issue("HR_SUMMARY_WITHOUT_SAMPLES", "samples"))
+        if any(s.heart_rate == 0 for s in record.samples):
+            out.append(_issue("HR_ZERO_READING", "samples", QualitySeverity.ERROR))
+    return out
+
+
 def domain_issues(record: CanonicalRecord) -> list[QualityIssue]:
     out: list[QualityIssue] = []
     if isinstance(record, ActivityRecord):
         out.extend(running_issues(record))
+    out.extend(heart_rate_issues(record))
     return out
