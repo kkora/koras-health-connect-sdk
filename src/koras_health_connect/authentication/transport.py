@@ -1,0 +1,123 @@
+"""HTTP transport abstraction (ADR-009).
+
+The SDK never imports an HTTP client. Live integrations inject an ``HttpTransport``. The default
+``NetworkDisabledTransport`` refuses every request. ``MockTransport`` returns scripted responses
+for tests and samples and records requests with secrets masked.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+from collections.abc import Callable, Mapping
+from typing import Any, Protocol, runtime_checkable
+from urllib.parse import urlsplit
+
+from koras_health_connect.abstractions.contracts import ContractModel
+from koras_health_connect.core.errors import ContractValidationError, NetworkDisabledError
+
+
+class HttpResponse(ContractModel):
+    status: int
+    headers: dict[str, str] = {}
+    body: bytes = b""
+
+    def json_body(self) -> Any:
+        try:
+            return json.loads(self.body.decode("utf-8")) if self.body else {}
+        except (UnicodeDecodeError, ValueError) as exc:
+            raise ContractValidationError("Provider response is not valid JSON.") from exc
+
+    def header(self, name: str) -> str | None:
+        low = name.lower()
+        return next((v for k, v in self.headers.items() if k.lower() == low), None)
+
+
+@runtime_checkable
+class HttpTransport(Protocol):
+    def request(
+        self,
+        method: str,
+        url: str,
+        *,
+        headers: Mapping[str, str] | None = None,
+        form: Mapping[str, str] | None = None,
+        params: Mapping[str, str] | None = None,
+        timeout: float = 30.0,
+    ) -> HttpResponse: ...
+
+
+def require_https(url: str) -> str:
+    parts = urlsplit(url)
+    if parts.scheme != "https" or not parts.netloc:
+        raise ContractValidationError("Provider endpoints must use https.", details={"check": "scheme"})
+    return url
+
+
+class NetworkDisabledTransport:
+    """Default transport: every request fails with HC-TRN-001."""
+
+    def request(self, method: str, url: str, **_: Any) -> HttpResponse:
+        raise NetworkDisabledError()
+
+
+_SECRET_FIELDS = frozenset({"client_secret", "code", "code_verifier", "refresh_token", "access_token", "password"})
+
+
+class RecordedRequest(ContractModel):
+    method: str
+    url: str
+    form_keys: tuple[str, ...]
+    masked_form: dict[str, str]
+    has_authorization: bool
+
+
+class MockTransport:
+    """Scripted transport for tests. ``routes`` maps (METHOD, url-without-query) to a response factory."""
+
+    def __init__(self) -> None:
+        self._routes: dict[tuple[str, str], list[Callable[[Mapping[str, str]], HttpResponse]]] = {}
+        self.requests: list[RecordedRequest] = []
+        self._lock = threading.Lock()
+
+    def add(
+        self, method: str, url: str, *responses: HttpResponse | Callable[[Mapping[str, str]], HttpResponse]
+    ) -> None:
+        handlers = [r if callable(r) else (lambda _f, r=r: r) for r in responses]
+        self._routes.setdefault((method.upper(), url.split("?", 1)[0]), []).extend(handlers)
+
+    def request(
+        self,
+        method: str,
+        url: str,
+        *,
+        headers: Mapping[str, str] | None = None,
+        form: Mapping[str, str] | None = None,
+        params: Mapping[str, str] | None = None,
+        timeout: float = 30.0,
+    ) -> HttpResponse:
+        require_https(url)
+        merged = {**(params or {}), **(form or {})}
+        with self._lock:
+            self.requests.append(
+                RecordedRequest(
+                    method=method.upper(),
+                    url=url.split("?", 1)[0],
+                    form_keys=tuple(sorted(merged)),
+                    masked_form={k: ("***" if k in _SECRET_FIELDS else v) for k, v in merged.items()},
+                    has_authorization=bool(headers and any(k.lower() == "authorization" for k in headers)),
+                )
+            )
+            queue = self._routes.get((method.upper(), url.split("?", 1)[0]))
+            if not queue:
+                return HttpResponse(status=404, body=b'{"error":"not_found"}')
+            handler = queue.pop(0) if len(queue) > 1 else queue[0]
+        return handler(merged)
+
+
+def json_response(status: int, payload: Any, headers: Mapping[str, str] | None = None) -> HttpResponse:
+    return HttpResponse(
+        status=status,
+        headers={"Content-Type": "application/json", **(headers or {})},
+        body=json.dumps(payload).encode(),
+    )

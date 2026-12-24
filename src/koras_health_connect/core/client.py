@@ -56,9 +56,10 @@ class HealthConnect:
         if grant_verifier is None:
             raise ConfigurationError("A grant verifier is required; consent is never trusted implicitly.")
         if self.config.production:
-            if consent_store is None or isinstance(consent_store, InMemoryConsentStore):
+            # The reference in-memory classes themselves are refused; consumer implementations are accepted.
+            if consent_store is None or type(consent_store) is InMemoryConsentStore:
                 raise ConfigurationError("Production mode requires a consumer consent store.")
-            if self.config.audit_required and (audit_sink is None or isinstance(audit_sink, InMemoryAuditSink)):
+            if self.config.audit_required and (audit_sink is None or type(audit_sink) is InMemoryAuditSink):
                 raise ConfigurationError("Production mode requires a consumer audit sink.")
         if vault is not None:
             require_secure(vault.capabilities, production=self.config.production)
