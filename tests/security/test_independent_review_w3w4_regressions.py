@@ -5,7 +5,7 @@ import pytest
 from koras_health_connect.authentication.tokens import ConnectionKey
 from koras_health_connect.authentication.transport import json_response
 from koras_health_connect.core.config import SDKConfig
-from koras_health_connect.core.errors import ConcurrencyConflictError
+from koras_health_connect.core.errors import ConcurrencyConflictError, PolicyDeniedError
 from koras_health_connect.privacy.audit import AuditAction
 from koras_health_connect.privacy.source_policy import SourcePolicy, SourceStatus, is_held
 from tests.unit.connections.cloud import cloud_env
@@ -157,7 +157,7 @@ def test_failing_audit_sink_never_stops_sibling_revocation():
         raise RuntimeError("sink down")
 
     e["audit"].append = broken
-    with pytest.raises(RuntimeError):  # the failure is still surfaced to the caller
+    with pytest.raises(PolicyDeniedError, match="HC-POL-005"):  # fail-closed audit error is still surfaced
         e["manager"]._on_consent_revoked("tenant-a", "subject-1", "example_cloud")
     for c in (e["ctx"], ctx2):
         assert e["manager"].get(c).state.value == "revoked"
