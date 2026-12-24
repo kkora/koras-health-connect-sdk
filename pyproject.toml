@@ -62,7 +62,13 @@ path = "src/koras_health_connect/_version.py"
 packages = ["src/koras_health_connect"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/", "schemas/", "tests/", "README.md", "LICENSE", "NOTICE", "CHANGELOG.md", "SECURITY.md"]
+# Anchored patterns: the sdist is the full source needed to rebuild and run the test suite.
+include = [
+  "/src", "/schemas", "/tests", "/samples", "/tooling", "/planning", "/docs", "/mobile",
+  "/README.md", "/LICENSE", "/NOTICE", "/CHANGELOG.md", "/SECURITY.md", "/CONTRIBUTING.md", "/AGENTS.md",
+  "/pyproject.toml", "/.gitattributes",
+]
+exclude = ["__pycache__", "*.pyc"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
