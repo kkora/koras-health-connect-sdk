@@ -94,3 +94,18 @@ def test_ordering_deterministic_across_offsets(dt, offset):
     i = from_aware(aware)
     assert i.utc == aware.astimezone(UTC)
     assert i.sort_key() < (i.utc + timedelta(microseconds=1), 0)
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda: from_epoch(float("nan")),
+        lambda: from_epoch(1e20),
+        lambda: from_epoch(0, offset_minutes=10_000),
+        lambda: from_aware(datetime(1, 1, 1, tzinfo=timezone(timedelta(hours=5)))),
+        lambda: parse_timestamp("9999-12-31T23:59:59-12:00"),
+    ],
+)
+def test_out_of_range_inputs_raise_validation_errors(call):
+    with pytest.raises(ContractValidationError):
+        call()

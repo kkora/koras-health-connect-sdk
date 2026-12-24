@@ -10,6 +10,9 @@ Rules (ADR-004):
 
 from __future__ import annotations
 
+import functools
+import math
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta, timezone
 from enum import StrEnum
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -27,8 +30,23 @@ class DstResolution(StrEnum):
 def _zone(name: str) -> ZoneInfo:
     try:
         return ZoneInfo(name)
-    except (ZoneInfoNotFoundError, ValueError) as exc:
+    except (ZoneInfoNotFoundError, ValueError, OSError) as exc:
         raise ContractValidationError("Unknown time zone.", details={"zone": name[:64]}) from exc
+
+
+def _safe[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
+    """Translate overflow/range errors from datetime arithmetic into HC-VAL-001 (non-retryable)."""
+
+    @functools.wraps(fn)
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+        try:
+            return fn(*args, **kwargs)
+        except (OverflowError, ValueError, OSError) as exc:
+            if isinstance(exc, ContractValidationError):
+                raise
+            raise ContractValidationError("Timestamp out of supported range.") from exc
+
+    return wrapper
 
 
 def _offset_minutes(dt: datetime) -> int:
@@ -37,6 +55,7 @@ def _offset_minutes(dt: datetime) -> int:
     return int(off.total_seconds() // 60)
 
 
+@_safe
 def from_aware(dt: datetime, *, zone: str | None = None) -> Instant:
     """Normalize an aware datetime. ``zone`` records the IANA zone if the source supplied it."""
     if dt.tzinfo is None:
@@ -57,6 +76,7 @@ def from_aware(dt: datetime, *, zone: str | None = None) -> Instant:
     return Instant(utc=utc, zone_status=ZoneStatus.OFFSET_ONLY, original_offset_minutes=offset, local_date=dt.date())
 
 
+@_safe
 def from_local(naive: datetime, zone: str, *, dst: DstResolution = DstResolution.REJECT) -> Instant:
     """Normalize a naive local wall-clock time in an IANA zone with explicit DST handling."""
     if naive.tzinfo is not None:
@@ -81,6 +101,7 @@ def from_local(naive: datetime, zone: str, *, dst: DstResolution = DstResolution
     )
 
 
+@_safe
 def from_naive_unknown(naive: datetime) -> Instant:
     """Keep a naive time with unknown zone; never guess a zone."""
     if naive.tzinfo is not None:
@@ -90,6 +111,7 @@ def from_naive_unknown(naive: datetime) -> Instant:
     )
 
 
+@_safe
 def parse_timestamp(text: str, *, zone: str | None = None, dst: DstResolution = DstResolution.REJECT) -> Instant:
     """Parse ISO-8601 text. ``Z``/offset → aware; naive + zone → local; naive alone → UNKNOWN."""
     raw = text.strip()
@@ -108,7 +130,12 @@ def parse_timestamp(text: str, *, zone: str | None = None, dst: DstResolution = 
     return from_naive_unknown(dt)
 
 
+@_safe
 def from_epoch(seconds: float, *, offset_minutes: int | None = None) -> Instant:
+    if not math.isfinite(seconds) or not (-62_135_596_800 <= seconds <= 253_402_300_799):
+        raise ContractValidationError("Epoch seconds out of range.")
+    if offset_minutes is not None and not (-18 * 60 <= offset_minutes <= 18 * 60):
+        raise ContractValidationError("UTC offset out of range.")
     utc = datetime.fromtimestamp(seconds, tz=UTC)
     if offset_minutes is None:
         return Instant(utc=utc, zone_status=ZoneStatus.UTC_REPORTED, original_offset_minutes=0)
