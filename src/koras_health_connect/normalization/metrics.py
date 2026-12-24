@@ -148,6 +148,67 @@ def gps_issues(record: CanonicalRecord) -> list[QualityIssue]:
     return out
 
 
+# --- HC-SDK-048 Power, cadence and speed ----------------------------------------------------------
+#: Canonical unit each cadence semantic must use.
+CADENCE_UNITS = {"rpm": "rpm", "spm": "spm", "strides_per_minute": "strides/min", "strokes_per_minute": "rpm"}
+_SPORT_CADENCE = {
+    SportType.CYCLING: {"rpm"},
+    SportType.RUNNING: {"spm", "strides_per_minute"},
+    SportType.WALKING: {"spm", "strides_per_minute"},
+    SportType.HIKING: {"spm", "strides_per_minute"},
+    SportType.SWIMMING: {"strokes_per_minute"},
+    SportType.ROWING: {"strokes_per_minute"},
+}
+
+
+def cadence_issues(record: CanonicalRecord) -> list[QualityIssue]:
+    out: list[QualityIssue] = []
+    if isinstance(record, ActivityRecord):
+        sem = record.cadence_semantic.value
+        if record.avg_cadence.is_present:
+            if sem == "unknown":
+                out.append(_issue("CADENCE_SEMANTIC_UNKNOWN", "cadence_semantic"))
+            elif record.avg_cadence.unit != CADENCE_UNITS[sem]:
+                out.append(_issue("CADENCE_UNIT_MISMATCH", "avg_cadence", QualitySeverity.ERROR))
+        allowed = _SPORT_CADENCE.get(record.sport)
+        if allowed and sem != "unknown" and sem not in allowed:
+            out.append(_issue("CADENCE_SEMANTIC_SPORT_MISMATCH", "cadence_semantic", QualitySeverity.ERROR))
+        if record.avg_power.is_present and record.max_power.is_present:
+            assert record.avg_power.value is not None and record.max_power.value is not None
+            if record.avg_power.value > record.max_power.value:
+                out.append(_issue("AVERAGE_EXCEEDS_MAXIMUM", "avg_power", QualitySeverity.ERROR))
+    return out
+
+
+# --- HC-SDK-049 Workout laps and splits -----------------------------------------------------------
+def lap_issues(record: CanonicalRecord) -> list[QualityIssue]:
+    if not isinstance(record, WorkoutRecord) or not record.laps:
+        return []
+    out: list[QualityIssue] = []
+    starts = [lap.interval.start.utc for lap in record.laps]
+    if starts != sorted(starts):
+        out.append(_issue("LAPS_NOT_CHRONOLOGICAL", "laps"))
+    if record.interval.end is not None:
+        for i, lap in enumerate(record.laps):
+            if lap.interval.start.utc < record.interval.start.utc or (
+                lap.interval.end is not None and lap.interval.end.utc > record.interval.end.utc
+            ):
+                out.append(_issue("LAP_OUTSIDE_WORKOUT", f"laps[{i}]"))
+                break
+    return out
+
+
+def lap_totals_consistency(workout: WorkoutRecord, activity: ActivityRecord) -> list[QualityIssue]:
+    """Compare reported lap totals with reported session totals. Reports; never corrects."""
+    out: list[QualityIssue] = []
+    dists = [lap.distance.value for lap in workout.laps]
+    if dists and all(d is not None for d in dists) and activity.distance.value is not None:
+        total = sum(d for d in dists if d is not None)
+        if abs(total - activity.distance.value) > max(10.0, 0.02 * activity.distance.value):
+            out.append(_issue("LAP_DISTANCE_MISMATCH", "laps"))
+    return out
+
+
 def domain_issues(record: CanonicalRecord) -> list[QualityIssue]:
     out: list[QualityIssue] = []
     if isinstance(record, ActivityRecord):
@@ -155,4 +216,6 @@ def domain_issues(record: CanonicalRecord) -> list[QualityIssue]:
     out.extend(heart_rate_issues(record))
     out.extend(energy_issues(record))
     out.extend(gps_issues(record))
+    out.extend(cadence_issues(record))
+    out.extend(lap_issues(record))
     return out
