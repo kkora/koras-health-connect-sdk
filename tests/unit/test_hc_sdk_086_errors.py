@@ -146,3 +146,18 @@ def test_translate_extra_forbidden_does_not_echo_key():
     rendered = str(err.to_dict())
     assert "bob@example.com" not in rendered and "weird key" not in rendered
     assert "<unknown>" in err.details["fields"]
+
+
+@pytest.mark.parametrize(
+    ("sample", "secret"),
+    [
+        ("token=" + "Z" * 900, "Z" * 10),
+        ('password="it\'s a \\"secret\\" value"', "secret"),
+        ("client_secret='unterminated value runs to end with spaces", "unterminated"),
+        ('api_key="line one\nline two"', "line two"),
+        ("lat/lon 51.507351234567891, -0.127758123456789", "507351234"),
+        ("point 151.12345678, 23.98765432", "12345678"),
+    ],
+)
+def test_redaction_fails_closed_on_long_quoted_and_precise_values(sample, secret):
+    assert secret not in redact_text(sample, max_length=10_000)

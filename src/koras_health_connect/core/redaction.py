@@ -25,17 +25,18 @@ _SENSITIVE_KEY_NAMES = (
 _RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     # bearer / basic credentials
     (re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}"), rf"\1 {REDACTED}"),
-    # key = "quoted value with spaces"  (either quote style, optional prefix like aws_secret_access_key)
+    # key = quoted value: fail closed through the matching quote or end of input (escapes, newlines, other quote style)
     (
         re.compile(
-            rf"(?i)(?<![A-Za-z0-9])((?:[A-Za-z0-9]+[_-]){{0,4}}(?:{_SENSITIVE_KEY_NAMES})[\"']?\s*[:=]\s*)([\"'])[^\"'\n]{{0,512}}\2"
+            rf"(?i)(?<![A-Za-z0-9])((?:[A-Za-z0-9]+[_-]){{0,4}}(?:{_SENSITIVE_KEY_NAMES})[\"']?\s*[:=]\s*)"
+            r"(?:\"(?:\\.|[^\"\\])*(?:\"|$)|'(?:\\.|[^'\\])*(?:'|$))"
         ),
-        rf"\1\2{REDACTED}\2",
+        rf"\1'{REDACTED}'",
     ),
     # key = unquoted value
     (
         re.compile(
-            rf"(?i)(?<![A-Za-z0-9])((?:[A-Za-z0-9]+[_-]){{0,4}}(?:{_SENSITIVE_KEY_NAMES})[\"']?\s*[:=]\s*)[^\s\"'&,;}}\]]{{1,512}}"
+            rf"(?i)(?<![A-Za-z0-9])((?:[A-Za-z0-9]+[_-]){{0,4}}(?:{_SENSITIVE_KEY_NAMES})[\"']?\s*[:=]\s*)[^\s\"'&,;}}\]]+"
         ),
         rf"\1{REDACTED}",
     ),
@@ -43,11 +44,11 @@ _RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\b"), REDACTED),
     # e-mail addresses (bounded local part and domain)
     (
-        re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){1,8}"),
+        re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,256}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){1,8}"),
         REDACTED,
     ),
     # decimal coordinate pairs (lat, lon)
-    (re.compile(r"-?\d{1,2}\.\d{3,12}\s*,\s*-?\d{1,3}\.\d{3,12}"), REDACTED),
+    (re.compile(r"-?\d{1,3}\.\d{3,}\s*,\s*-?\d{1,3}\.\d{3,}"), REDACTED),
     # long hex blobs that look like keys
     (re.compile(r"\b[A-Fa-f0-9]{32,}\b"), REDACTED),
 )
