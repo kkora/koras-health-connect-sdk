@@ -82,3 +82,23 @@ def test_cancellation_token_semantics():
     t.cancel("x" * 100)
     t.cancel("second")
     assert t.reason == "x" * 64
+
+
+def test_failing_listener_does_not_skip_cleanup_and_retry_fills_tasks():
+    _, _, coord = setup()
+
+    def boom(*a):
+        raise RuntimeError("listener down")
+
+    coord.on_revoke(boom)
+    result = coord.revoke("tenant-a", "subject-1", "g1")
+    assert len(result.cleanup_tasks) == 2 and coord.listener_failures == 1
+    assert coord.revoke("tenant-a", "subject-1", "g1").cleanup_tasks == ()
+
+
+def test_registration_racing_revocation_returns_cancelled_token():
+    engine, store, coord = setup()
+    decision = engine.decide(ctx(), Operation.STORE, [DataCategory.ACTIVITY])
+    coord.revoke("tenant-a", "subject-1", "g1")
+    late = coord.register_operation("tenant-a", "subject-1", "synthetic", decision_issued_at=decision.issued_at)
+    assert late.cancelled

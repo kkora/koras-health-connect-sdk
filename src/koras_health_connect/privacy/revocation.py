@@ -68,14 +68,29 @@ class RevocationCoordinator:
         self._kinds = cleanup_kinds
         self._tokens: dict[_Key, set[CancellationToken]] = {}
         self._tasks: dict[str, CleanupTask] = {}
+        self._tasks_by_grant: dict[tuple[str, str, str], list[str]] = {}
+        self._revoked_at: dict[_Key, datetime] = {}
+        self.listener_failures = 0
         self._listeners: list[Callable[[str, str, str], None]] = []
         self._lock = threading.RLock()
 
-    def register_operation(self, tenant_id: str, subject_id: str, source_id: str) -> CancellationToken:
-        """Register in-flight work; revocation for the same scope cancels the returned token."""
+    def register_operation(
+        self, tenant_id: str, subject_id: str, source_id: str, *, decision_issued_at: datetime | None = None
+    ) -> CancellationToken:
+        """Register in-flight work; revocation for the same scope cancels the returned token.
+
+        Pass the issue time of the decision that authorized the work: if the scope was revoked at
+        or after that time (a revocation racing the registration), the token is returned already
+        cancelled. Checkpoint commits additionally re-check consent (``PolicyEngine.recheck``).
+        """
         token = CancellationToken()
+        key = (tenant_id, subject_id, source_id)
         with self._lock:
-            self._tokens.setdefault((tenant_id, subject_id, source_id), set()).add(token)
+            revoked = self._revoked_at.get(key)
+            if revoked is not None and decision_issued_at is not None and revoked >= decision_issued_at:
+                token.cancel("consent_revoked")
+                return token
+            self._tokens.setdefault(key, set()).add(token)
         return token
 
     def release_operation(self, tenant_id: str, subject_id: str, source_id: str, token: CancellationToken) -> None:
@@ -100,26 +115,36 @@ class RevocationCoordinator:
         if updated is None:
             raise NotFoundError()
         source = grant.source_id
+        key = (tenant_id, subject_id, source)
         with self._lock:
-            tokens = list(self._tokens.pop((tenant_id, subject_id, source), set()))
+            self._revoked_at[key] = updated.revoked_at or now
+            tokens = list(self._tokens.pop(key, set()))
+            # Tasks are created once per grant *before* any listener runs, so a failing listener can
+            # never leave a revocation without tracked cleanup; a retry fills in missing kinds.
+            gkey = (tenant_id, subject_id, grant_id)
+            existing_kinds = {self._tasks[t].kind for t in self._tasks_by_grant.get(gkey, [])}
+            tasks: list[CleanupTask] = []
+            for kind in self._kinds:
+                if kind in existing_kinds:
+                    continue
+                task = CleanupTask(
+                    task_id=uuid.uuid4().hex,
+                    kind=kind,
+                    tenant_id=tenant_id,
+                    subject_id=subject_id,
+                    source_id=source,
+                    updated_at=now,
+                )
+                self._tasks[task.task_id] = task
+                self._tasks_by_grant.setdefault(gkey, []).append(task.task_id)
+                tasks.append(task)
         for t in tokens:
             t.cancel("consent_revoked")
         for listener in list(self._listeners):
-            listener(tenant_id, subject_id, source)
-        tasks: list[CleanupTask] = []
-        if not already:
-            with self._lock:
-                for kind in self._kinds:
-                    task = CleanupTask(
-                        task_id=uuid.uuid4().hex,
-                        kind=kind,
-                        tenant_id=tenant_id,
-                        subject_id=subject_id,
-                        source_id=source,
-                        updated_at=now,
-                    )
-                    self._tasks[task.task_id] = task
-                    tasks.append(task)
+            try:
+                listener(tenant_id, subject_id, source)
+            except Exception:  # noqa: BLE001 - one failing listener must not stop revocation
+                self.listener_failures += 1
         return RevocationResult(
             grant_id=grant_id,
             revoked_at=updated.revoked_at or now,
