@@ -105,9 +105,10 @@ class ActivityRecord(CanonicalRecord):
         ("indoor", Sensitivity.HEALTH),
         ("swim_environment", Sensitivity.HEALTH),
         ("cadence_semantic", Sensitivity.OPERATIONAL),
-        ("parent_activity_id", Sensitivity.OPERATIONAL),
+        # Record-link identifiers are IDENTITY so they never leave via AI/export projections.
+        ("parent_activity_id", Sensitivity.IDENTITY),
         ("leg_index", Sensitivity.OPERATIONAL),
-        ("workout_id", Sensitivity.OPERATIONAL),
+        ("workout_id", Sensitivity.IDENTITY),
         ("*.status", Sensitivity.HEALTH),
         ("*.value", Sensitivity.HEALTH),
         ("*.unit", Sensitivity.HEALTH),

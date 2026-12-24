@@ -21,17 +21,15 @@ from typing import Any
 
 from koras_health_connect.abstractions.contracts import (
     ContractModel,
-    DataCategory,
     Destination,
     Operation,
     Purpose,
     RequestContext,
 )
 from koras_health_connect.models.base import CanonicalRecord
-from koras_health_connect.privacy.classification import Sensitivity
 from koras_health_connect.privacy.engine import PolicyEngine
 from koras_health_connect.privacy.isolation import assert_same_scope
-from koras_health_connect.privacy.sensitive import project
+from koras_health_connect.privacy.sensitive import disclosure_projection
 
 #: Provenance fields that may accompany AI payloads (source attribution without identifiers).
 _PROVENANCE_ALLOWLIST = ("source_id",)
@@ -99,19 +97,15 @@ class AIDisclosureGate:
                     allowed.add(cat)
                 else:
                     withheld.append(cat.value)
-            permitted = {Sensitivity.ORDINARY, Sensitivity.OPERATIONAL, Sensitivity.HEALTH}
-            if DataCategory.LOCATION in allowed:
-                permitted.add(Sensitivity.LOCATION)
-            if DataCategory.PROVIDER_EXTENSION in allowed:
-                permitted.add(Sensitivity.RESTRICTED_UNKNOWN)
-            body = project(record, permitted=permitted, allowed_categories=allowed, include_paths=includes)
-            body.pop("scope", None)
-            body.pop("record_id", None)
-            prov = body.get("provenance")
-            if isinstance(prov, dict):
-                body["provenance"] = {k: v for k, v in prov.items() if k in _PROVENANCE_ALLOWLIST}
-            if DataCategory.PROVIDER_EXTENSION not in allowed:
-                body.pop("extensions", None)
+            policy = self._engine.policies.get(ctx.source_id)
+            namespaces = policy.extension_namespaces if policy is not None and policy.ai_extensions_allowed else ()
+            body = disclosure_projection(
+                record,
+                allowed_categories=allowed,
+                allowed_extension_namespaces=namespaces,
+                provenance_fields=_PROVENANCE_ALLOWLIST,
+                include_paths=includes,
+            )
             payload.append(body)
             per.append(
                 RecordDisclosure(record_type=record.RECORD_TYPE, disclosed=True, withheld_categories=tuple(withheld))

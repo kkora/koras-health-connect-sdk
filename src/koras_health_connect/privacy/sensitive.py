@@ -94,6 +94,43 @@ def project(
     return projected
 
 
+def disclosure_projection(
+    record: CanonicalRecord,
+    *,
+    allowed_categories: Iterable[DataCategory],
+    allowed_extension_namespaces: Iterable[str] = (),
+    provenance_fields: Iterable[str] | None = None,
+    include_paths: Iterable[str] | None = None,
+) -> dict[str, Any]:
+    """Projection for data leaving the consumer boundary (AI disclosure, export).
+
+    - identity and secret fields (including record-link IDs) are never included;
+    - location only if LOCATION is an allowed category;
+    - extensions only individually, by approved namespace (never a blanket grant);
+    - quality is reduced to its status so issue paths cannot reveal withheld fields;
+    - provenance optionally reduced to an allowlist.
+    """
+    cats = frozenset(allowed_categories)
+    permitted = {Sensitivity.ORDINARY, Sensitivity.OPERATIONAL, Sensitivity.HEALTH}
+    if DataCategory.LOCATION in cats:
+        permitted.add(Sensitivity.LOCATION)
+    body = project(record, permitted=permitted, allowed_categories=cats, include_paths=include_paths)
+    body.pop("scope", None)
+    body.pop("record_id", None)
+    body.pop("extensions", None)
+    if "quality" in body:
+        body["quality"] = {"status": record.quality.status.value}
+    if provenance_fields is not None and isinstance(body.get("provenance"), dict):
+        keep = set(provenance_fields)
+        body["provenance"] = {k: v for k, v in body["provenance"].items() if k in keep}
+    namespaces = set(allowed_extension_namespaces)
+    if DataCategory.PROVIDER_EXTENSION in cats and namespaces:
+        exts = [e.to_json_dict() for e in record.extensions if e.namespace in namespaces]
+        if exts:
+            body["extensions"] = exts
+    return body
+
+
 def strip_route(record: CanonicalRecord) -> CanonicalRecord:
     """Return a copy without precise location (route points) for non-location destinations."""
     if isinstance(record, WorkoutRecord) and record.route:

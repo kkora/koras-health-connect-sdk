@@ -157,7 +157,8 @@ class WorkoutRecord(CanonicalRecord):
 
     CLASSIFICATION_RULES: ClassVar[tuple[tuple[str, Sensitivity], ...]] = (
         ("record_type", Sensitivity.OPERATIONAL),
-        ("activity_id", Sensitivity.OPERATIONAL),
+        ("activity_id", Sensitivity.IDENTITY),
+        ("laps[].source_lap_id", Sensitivity.IDENTITY),
         ("cadence_semantic", Sensitivity.OPERATIONAL),
         ("laps[].*", Sensitivity.HEALTH),
         ("samples[].*", Sensitivity.HEALTH),

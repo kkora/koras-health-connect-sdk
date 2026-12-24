@@ -112,3 +112,39 @@ def test_explicit_location_authorization_allows_route():
     engine, *_ = make_engine(grant(), registry=PR([custom]))
     d = AIDisclosureGate(engine).evaluate(ctx(**AI), records())
     assert "12.345678" in json.dumps(d.payload)
+
+
+def test_link_ids_quality_issues_and_unlisted_extensions_never_disclosed():
+    from tests.support.records import interval
+
+    from koras_health_connect.models.base import QualityIssue, QualityReport, QualitySeverity
+    from koras_health_connect.models.workout import Lap
+
+    reg = PolicyRegistry()
+    base = reg.get("synthetic")
+    custom = base.validated_copy(
+        ai_extensions_allowed=True,
+        ai_disclosure_categories=base.ai_disclosure_categories | {DataCategory.PROVIDER_EXTENSION},
+        policy_version="ext-ai",
+    )
+    engine, *_ = make_engine(grant(), registry=PolicyRegistry([custom]))
+    a = ActivityRecord(**envelope("a"))
+    q = QualityReport(
+        status="warning",
+        issues=(QualityIssue(code="OUT_OF_RANGE", path="samples[0].heart_rate", severity=QualitySeverity.WARNING),),
+    )
+    w = WorkoutRecord(
+        **envelope("w"),
+        activity_id=a.record_id,
+        quality=q,
+        laps=(Lap(index=0, source_lap_id="vendor-lap-9", interval=interval()),),
+        extensions=(
+            ProviderMetric(namespace="synthetic.effort_label", text_value="ok"),
+            ProviderMetric(namespace="synthetic.unlisted_score", text_value="secret-ext"),
+        ),
+    )
+    d = AIDisclosureGate(engine).evaluate(ctx(**AI), [w])
+    blob = json.dumps(d.payload)
+    assert a.record_id not in blob and "vendor-lap-9" not in blob
+    assert "heart_rate" not in blob and d.payload[0]["quality"] == {"status": "warning"}
+    assert "effort_label" in blob and "secret-ext" not in blob
