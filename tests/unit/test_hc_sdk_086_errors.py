@@ -176,3 +176,8 @@ def test_quoted_redaction_conservative_on_escapes(sample, secrets):
     out = redact_text(sample, max_length=10_000)
     for secret in secrets:
         assert secret not in out
+
+
+@pytest.mark.parametrize("sample", ['{"password": "x y"}', "{'client_secret': 'q'}", 'token="abc"'])
+def test_detector_flags_quoted_secrets(sample):
+    assert contains_sensitive_pattern(sample)

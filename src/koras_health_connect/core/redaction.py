@@ -96,4 +96,4 @@ def redact_text(text: str, *, max_length: int = 512) -> str:
 def contains_sensitive_pattern(text: str) -> bool:
     """True if ``text`` matches any redaction pattern (used by tests and scanners)."""
     bounded = _bound(text)
-    return any(p.search(bounded) for p, _ in _RULES)
+    return _QUOTED_KEY.search(bounded) is not None or any(p.search(bounded) for p, _ in _RULES)
