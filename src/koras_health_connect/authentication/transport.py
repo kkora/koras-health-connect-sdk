@@ -73,10 +73,13 @@ class RecordedRequest(ContractModel):
 
 
 class MockTransport:
-    """Scripted transport for tests. ``routes`` maps (METHOD, url-without-query) to a response factory."""
+    """Scripted transport for tests. Responses for a route are served in order; the last one repeats until
+    new responses are scripted (a served repeating response is then replaced). Requests are recorded with
+    secret form fields masked."""
 
     def __init__(self) -> None:
         self._routes: dict[tuple[str, str], list[Callable[[Mapping[str, str]], HttpResponse]]] = {}
+        self._served_last: set[tuple[str, str]] = set()
         self.requests: list[RecordedRequest] = []
         self._lock = threading.Lock()
 
@@ -84,7 +87,13 @@ class MockTransport:
         self, method: str, url: str, *responses: HttpResponse | Callable[[Mapping[str, str]], HttpResponse]
     ) -> None:
         handlers = [r if callable(r) else (lambda _f, r=r: r) for r in responses]
-        self._routes.setdefault((method.upper(), url.split("?", 1)[0]), []).extend(handlers)
+        key = (method.upper(), url.split("?", 1)[0])
+        with self._lock:
+            queue = self._routes.setdefault(key, [])
+            if key in self._served_last and len(queue) == 1:
+                queue.clear()
+            self._served_last.discard(key)
+            queue.extend(handlers)
 
     def request(
         self,
@@ -98,20 +107,25 @@ class MockTransport:
     ) -> HttpResponse:
         require_https(url)
         merged = {**(params or {}), **(form or {})}
+        key = (method.upper(), url.split("?", 1)[0])
         with self._lock:
             self.requests.append(
                 RecordedRequest(
                     method=method.upper(),
-                    url=url.split("?", 1)[0],
+                    url=key[1],
                     form_keys=tuple(sorted(merged)),
                     masked_form={k: ("***" if k in _SECRET_FIELDS else v) for k, v in merged.items()},
                     has_authorization=bool(headers and any(k.lower() == "authorization" for k in headers)),
                 )
             )
-            queue = self._routes.get((method.upper(), url.split("?", 1)[0]))
+            queue = self._routes.get(key)
             if not queue:
                 return HttpResponse(status=404, body=b'{"error":"not_found"}')
-            handler = queue.pop(0) if len(queue) > 1 else queue[0]
+            if len(queue) > 1:
+                handler = queue.pop(0)
+            else:
+                handler = queue[0]
+                self._served_last.add(key)
         return handler(merged)
 
 

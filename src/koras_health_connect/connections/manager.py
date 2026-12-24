@@ -1,0 +1,452 @@
+"""Connection lifecycle (HC-SDK-017, 019, 020, 021, 023, 024, 025).
+
+- ``AccountMapping`` binds a provider-issued account to a consumer subject and connection, keyed by a
+  keyed hash of the account ID (raw provider account IDs are never stored or logged). Email or name
+  matching is not supported by design.
+- ``ConnectionManager`` keeps independent connections per subject (several providers, no credential
+  reuse), reports value-free health, refreshes tokens with per-connection serialization, revokes
+  locally (and upstream only with policy permission), and reconnects with a new consent version.
+- ``CapabilityResolver`` reports per-category availability from explicit configuration only:
+  available / denied / unsupported / unknown. It never polls a provider.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import secrets
+import threading
+from datetime import datetime
+from enum import StrEnum
+
+from koras_health_connect.abstractions.contracts import (
+    ContractModel,
+    DataCategory,
+    Operation,
+    OperationOutcome,
+    RequestContext,
+)
+from koras_health_connect.authentication.oauth import OAuthClient
+from koras_health_connect.authentication.tokens import ConnectionKey, TokenStore
+from koras_health_connect.core.client import HealthConnect
+from koras_health_connect.core.errors import (
+    AuthorizationError,
+    ConcurrencyConflictError,
+    HealthConnectError,
+    NotFoundError,
+    ReauthorizationRequiredError,
+)
+from koras_health_connect.core.registry import AdapterState
+from koras_health_connect.privacy.audit import AuditAction
+from koras_health_connect.synchronization.retry import RetryPolicy
+
+
+# --- HC-SDK-025 Provider account mapping -------------------------------------------------------------
+class AccountBinding(ContractModel):
+    tenant_id: str
+    subject_id: str
+    source_id: str
+    connection_id: str
+    account_ref: str  # keyed hash; never the raw provider account ID
+
+
+class AccountMapping:
+    def __init__(self, key: bytes | None = None) -> None:
+        self._key = key or secrets.token_bytes(32)
+        self._by_account: dict[tuple[str, str, str], AccountBinding] = {}
+        self._by_connection: dict[tuple[str, str, str, str], AccountBinding] = {}
+        self._lock = threading.Lock()
+
+    def account_ref(self, source_id: str, provider_account_id: str) -> str:
+        return (
+            "acct_"
+            + hmac.new(self._key, f"{source_id}\x1f{provider_account_id}".encode(), hashlib.sha256).hexdigest()[:40]
+        )
+
+    def bind(self, ctx: RequestContext, provider_account_id: str) -> AccountBinding:
+        if not ctx.connection_id:
+            raise AuthorizationError("A connection ID is required to bind an account.")
+        if not provider_account_id or len(provider_account_id) > 256:
+            raise AuthorizationError("Invalid provider account identifier.")
+        ref = self.account_ref(ctx.source_id, provider_account_id)
+        binding = AccountBinding(
+            tenant_id=ctx.tenant_id,
+            subject_id=ctx.subject_id,
+            source_id=ctx.source_id,
+            connection_id=ctx.connection_id,
+            account_ref=ref,
+        )
+        akey = (ctx.tenant_id, ctx.source_id, ref)
+        ckey = (ctx.tenant_id, ctx.subject_id, ctx.source_id, ctx.connection_id)
+        with self._lock:
+            existing = self._by_account.get(akey)
+            if existing is not None and existing != binding:
+                # the same provider account cannot belong to two subjects/connections in one tenant
+                raise ConcurrencyConflictError("Provider account already mapped.", code="HC-CON-002")
+            current = self._by_connection.get(ckey)
+            if current is not None and current.account_ref != ref:
+                raise AuthorizationError(
+                    "Connection is bound to a different provider account.", details={"reason": "account_mismatch"}
+                )
+            self._by_account[akey] = binding
+            self._by_connection[ckey] = binding
+        return binding
+
+    def resolve(self, tenant_id: str, source_id: str, provider_account_id: str) -> AccountBinding | None:
+        """Look up the consumer subject for an inbound provider event (e.g. a webhook) within one tenant."""
+        with self._lock:
+            return self._by_account.get((tenant_id, source_id, self.account_ref(source_id, provider_account_id)))
+
+    def resolve_ref(self, tenant_id: str, source_id: str, account_ref: str) -> AccountBinding | None:
+        with self._lock:
+            return self._by_account.get((tenant_id, source_id, account_ref))
+
+    def unbind(self, ctx: RequestContext) -> None:
+        with self._lock:
+            b = self._by_connection.pop((ctx.tenant_id, ctx.subject_id, ctx.source_id, ctx.connection_id or ""), None)
+            if b is not None:
+                self._by_account.pop((b.tenant_id, b.source_id, b.account_ref), None)
+
+
+# --- HC-SDK-019/020 Connections and health -----------------------------------------------------------
+class ConnectionState(StrEnum):
+    PENDING = "pending"
+    CONNECTED = "connected"
+    EXPIRED = "expired"  # access token expired; refresh possible
+    REAUTH_REQUIRED = "reauth_required"
+    REVOKED = "revoked"
+    UNAVAILABLE = "unavailable"  # source disabled/candidate or last call failed transiently
+    UNKNOWN = "unknown"
+
+
+class Connection(ContractModel):
+    connection_id: str
+    tenant_id: str
+    subject_id: str
+    source_id: str
+    state: ConnectionState
+    consent_grant_id: str | None = None
+    consent_version: int | None = None
+    created_at: datetime
+    updated_at: datetime
+    last_error_code: str | None = None
+    upstream_revocation: str = "not_requested"
+
+
+class ConnectionHealth(ContractModel):
+    """Value-free diagnostics: no tokens, account IDs or user data."""
+
+    connection_id: str
+    source_id: str
+    state: ConnectionState
+    token_expires_at: datetime | None = None
+    has_refresh_token: bool = False
+    scopes_granted: int = 0
+    last_error_code: str | None = None
+    evidence: str  # what the state is based on: "token_metadata", "local_state", "none"
+
+
+class CapabilityStatus(StrEnum):
+    AVAILABLE = "available"
+    DENIED = "denied"
+    UNSUPPORTED = "unsupported"
+    UNKNOWN = "unknown"
+
+
+class CapabilityReport(ContractModel):
+    source_id: str
+    categories: dict[DataCategory, CapabilityStatus]
+    reason: str | None = None
+
+
+class ConnectionManager:
+    def __init__(
+        self,
+        sdk: HealthConnect,
+        tokens: TokenStore,
+        accounts: AccountMapping | None = None,
+        *,
+        retry: RetryPolicy | None = None,
+    ) -> None:
+        self._sdk = sdk
+        self._tokens = tokens
+        self.accounts = accounts or AccountMapping()
+        self._retry = retry or RetryPolicy(sdk.config.retry)
+        self._connections: dict[tuple[str, str, str], Connection] = {}
+        self._locks: dict[tuple[str, str, str], threading.Lock] = {}
+        self._lock = threading.RLock()
+        sdk.revocation.on_revoke(self._on_consent_revoked)
+
+    # -- registry of connections (HC-SDK-019) -------------------------------------------------------------
+    def _key(self, ctx: RequestContext) -> tuple[str, str, str]:
+        if not ctx.connection_id:
+            raise AuthorizationError("A connection ID is required.")
+        return (ctx.tenant_id, ctx.subject_id, ctx.connection_id)
+
+    def register(
+        self,
+        ctx: RequestContext,
+        *,
+        consent_grant_id: str | None = None,
+        consent_version: int | None = None,
+        state: ConnectionState = ConnectionState.CONNECTED,
+    ) -> Connection:
+        key = self._key(ctx)
+        now = self._sdk.clock.now()
+        with self._lock:
+            existing = self._connections.get(key)
+            if existing is not None and existing.source_id != ctx.source_id:
+                raise ConcurrencyConflictError("Connection ID already used for another source.", code="HC-CON-002")
+            if existing is not None and existing.state is not ConnectionState.REVOKED:
+                raise ConcurrencyConflictError("Connection already exists; use reconnect().", code="HC-CON-002")
+            conn = Connection(
+                connection_id=ctx.connection_id or "",
+                tenant_id=ctx.tenant_id,
+                subject_id=ctx.subject_id,
+                source_id=ctx.source_id,
+                state=state,
+                consent_grant_id=consent_grant_id,
+                consent_version=consent_version,
+                created_at=now,
+                updated_at=now,
+            )
+            self._connections[key] = conn
+        self._sdk.audit.record(ctx, AuditAction.CONNECTION_CHANGED, OperationOutcome.SUCCESS)
+        return conn
+
+    def get(self, ctx: RequestContext) -> Connection:
+        with self._lock:
+            conn = self._connections.get(self._key(ctx))
+        if conn is None or conn.source_id != ctx.source_id:
+            raise NotFoundError()
+        return conn
+
+    def list(self, ctx: RequestContext) -> list[Connection]:
+        with self._lock:
+            return sorted(
+                (c for (t, s, _), c in self._connections.items() if (t, s) == (ctx.tenant_id, ctx.subject_id)),
+                key=lambda c: c.connection_id,
+            )
+
+    def _set(self, ctx: RequestContext, **changes: object) -> Connection:
+        key = self._key(ctx)
+        with self._lock:
+            conn = self.get(ctx)
+            conn = conn.validated_copy(updated_at=self._sdk.clock.now(), **changes)
+            self._connections[key] = conn
+            return conn
+
+    # -- health (HC-SDK-020) ---------------------------------------------------------------------------
+    def health(self, ctx: RequestContext) -> ConnectionHealth:
+        conn = self.get(ctx)
+        entry = self._sdk.registry.entry(ctx.source_id)
+        if conn.state in (ConnectionState.REVOKED, ConnectionState.REAUTH_REQUIRED):
+            return ConnectionHealth(
+                connection_id=conn.connection_id,
+                source_id=conn.source_id,
+                state=conn.state,
+                last_error_code=conn.last_error_code,
+                evidence="local_state",
+            )
+        if entry is None or entry.state is not AdapterState.ENABLED:
+            return ConnectionHealth(
+                connection_id=conn.connection_id,
+                source_id=conn.source_id,
+                state=ConnectionState.UNAVAILABLE,
+                evidence="local_state",
+            )
+        meta = self._tokens.metadata(ConnectionKey.from_context(ctx))
+        if meta is None:
+            return ConnectionHealth(
+                connection_id=conn.connection_id,
+                source_id=conn.source_id,
+                state=ConnectionState.UNKNOWN,
+                evidence="none",
+            )
+        expired = meta.expires_at is not None and meta.expires_at <= self._sdk.clock.now()
+        state = ConnectionState.EXPIRED if expired else conn.state
+        if conn.last_error_code in ("HC-UNAV-001", "HC-TRN-002", "HC-RATE-001") and not expired:
+            state = ConnectionState.UNAVAILABLE
+        return ConnectionHealth(
+            connection_id=conn.connection_id,
+            source_id=conn.source_id,
+            state=state,
+            token_expires_at=meta.expires_at,
+            has_refresh_token=meta.has_refresh_token,
+            scopes_granted=len(meta.scopes),
+            last_error_code=conn.last_error_code,
+            evidence="token_metadata",
+        )
+
+    def record_error(self, ctx: RequestContext, error: HealthConnectError) -> Connection:
+        state = ConnectionState.REAUTH_REQUIRED if isinstance(error, ReauthorizationRequiredError) else None
+        changes: dict[str, object] = {"last_error_code": error.code}
+        if state is not None:
+            changes["state"] = state
+        return self._set(ctx, **changes)
+
+    # -- token refresh (HC-SDK-017) -------------------------------------------------------------------
+    def _conn_lock(self, ctx: RequestContext) -> threading.Lock:
+        with self._lock:
+            return self._locks.setdefault(self._key(ctx), threading.Lock())
+
+    def access_token(self, ctx: RequestContext, oauth: OAuthClient, *, margin_seconds: float = 60.0) -> str:
+        """Return a valid access token, refreshing at most once concurrently per connection."""
+        conn = self.get(ctx)
+        if conn.state in (ConnectionState.REVOKED, ConnectionState.REAUTH_REQUIRED):
+            raise ReauthorizationRequiredError()
+        key = ConnectionKey.from_context(ctx)
+        with self._conn_lock(ctx):
+            current = self._tokens.get(key)
+            if current is None:
+                raise ReauthorizationRequiredError()
+            if not current.expired(self._sdk.clock.now(), margin_seconds):
+                return current.access_token.get_secret_value()  # another caller may already have refreshed
+            if current.refresh_token is None:
+                self._set(ctx, state=ConnectionState.REAUTH_REQUIRED, last_error_code="HC-AUTH-004")
+                raise ReauthorizationRequiredError()
+            try:
+                refresh, granted = current.refresh_token, current.scopes
+                outcome = self._retry.call(lambda: oauth.refresh_grant(ctx, refresh, granted))
+            except ReauthorizationRequiredError:
+                self._set(ctx, state=ConnectionState.REAUTH_REQUIRED, last_error_code="HC-AUTH-004")
+                raise
+            except HealthConnectError as err:
+                self._set(ctx, last_error_code=err.code)
+                raise
+            rotated = self._tokens.rotate(
+                key, current.version, outcome.value, ctx=ctx, expected_generation=current.generation
+            )
+            self._set(ctx, state=ConnectionState.CONNECTED, last_error_code=None)
+            return rotated.access_token.get_secret_value()
+
+    # -- revocation (HC-SDK-024) ----------------------------------------------------------------------
+    def revoke(self, ctx: RequestContext, *, oauth: OAuthClient | None = None, upstream: bool = False) -> Connection:
+        """Disable local access immediately; optionally ask the provider to revoke (policy permitting).
+        A failed upstream revocation is recorded and never reported as successful."""
+        conn = self.get(ctx)
+        key = ConnectionKey.from_context(ctx)
+        tokens = self._tokens.get(key)
+        self._tokens.delete(key, ctx=ctx)
+        self.accounts.unbind(ctx)
+        upstream_status = "not_requested"
+        if upstream:
+            decision = self._sdk.engine.decide(
+                ctx.for_purpose(ctx.purpose, ctx.destination),
+                Operation.CONNECT,
+                {DataCategory.CONNECTION},
+                upstream=True,
+                live_access=True,
+            )
+            if not decision.allowed or oauth is None or oauth.config.revoke_url is None or tokens is None:
+                upstream_status = "denied"
+            else:
+                try:
+                    resp = oauth._transport.request(
+                        "POST",
+                        oauth.config.revoke_url,
+                        form={"token": tokens.access_token.get_secret_value(), "client_id": oauth.config.client_id},
+                    )
+                    upstream_status = "revoked" if resp.status in (200, 204) else "failed"
+                except HealthConnectError:
+                    upstream_status = "failed"
+                except Exception:  # noqa: BLE001
+                    upstream_status = "failed"
+        conn = self._set(ctx, state=ConnectionState.REVOKED, upstream_revocation=upstream_status)
+        self._sdk.audit.record(ctx, AuditAction.CONNECTION_CHANGED, OperationOutcome.SUCCESS)
+        return conn
+
+    def _on_consent_revoked(self, tenant_id: str, subject_id: str, source_id: str) -> None:
+        with self._lock:
+            targets = [
+                c
+                for c in self._connections.values()
+                if (c.tenant_id, c.subject_id, c.source_id) == (tenant_id, subject_id, source_id)
+            ]
+        for c in targets:
+            key = ConnectionKey(
+                tenant_id=c.tenant_id, subject_id=c.subject_id, source_id=c.source_id, connection_id=c.connection_id
+            )
+            self._tokens.delete(key)
+            with self._lock:
+                self._connections[(c.tenant_id, c.subject_id, c.connection_id)] = c.validated_copy(
+                    state=ConnectionState.REVOKED, updated_at=self._sdk.clock.now()
+                )
+
+    # -- reconnection (HC-SDK-021) --------------------------------------------------------------------
+    def reconnect(
+        self,
+        ctx: RequestContext,
+        *,
+        new_consent_grant_id: str,
+        new_consent_version: int,
+        provider_account_id: str,
+        key: ConnectionKey,
+    ) -> Connection:
+        """Complete a reconnect after a fresh OAuth flow (``key`` from ``OAuthClient.complete``).
+
+        The new consent version must be newer than the one the connection last used, the provider account
+        must be the same one, and the new token replaces the old state atomically. On any failure the
+        connection stays denied.
+        """
+        conn = self.get(ctx)
+        if key != ConnectionKey.from_context(ctx):
+            raise AuthorizationError("Token does not belong to this connection.")
+        if conn.consent_version is not None and new_consent_version <= conn.consent_version:
+            raise AuthorizationError(
+                "Reconnection requires a newer consent version.", details={"reason": "stale_grant"}
+            )
+        try:
+            self.accounts.bind(ctx, provider_account_id)
+        except HealthConnectError:
+            self._tokens.delete(key)  # never keep a token for the wrong account
+            self._set(ctx, state=ConnectionState.REAUTH_REQUIRED, last_error_code="HC-AUTH-003")
+            raise
+        if self._tokens.get(key) is None:
+            raise ReauthorizationRequiredError()
+        return self._set(
+            ctx,
+            state=ConnectionState.CONNECTED,
+            consent_grant_id=new_consent_grant_id,
+            consent_version=new_consent_version,
+            last_error_code=None,
+            upstream_revocation="not_requested",
+        )
+
+
+# --- HC-SDK-023 Capability discovery ----------------------------------------------------------------
+class CapabilityResolver:
+    def __init__(self, sdk: HealthConnect) -> None:
+        self._sdk = sdk
+
+    def resolve(
+        self,
+        ctx: RequestContext,
+        categories: frozenset[DataCategory] | None = None,
+        *,
+        granted_scopes: frozenset[str] | None = None,
+        scope_by_category: dict[DataCategory, str] | None = None,
+    ) -> CapabilityReport:
+        cats = categories or frozenset(DataCategory) - {DataCategory.CONNECTION}
+        entry = self._sdk.registry.entry(ctx.source_id)
+        if entry is None or entry.state is not AdapterState.ENABLED:
+            return CapabilityReport(
+                source_id=ctx.source_id,
+                categories=dict.fromkeys(cats, CapabilityStatus.UNKNOWN),
+                reason=(entry.reason if entry else "source_not_registered"),
+            )
+        supported = entry.descriptor.categories
+        out: dict[DataCategory, CapabilityStatus] = {}
+        for cat in sorted(cats):
+            if cat not in supported:
+                out[cat] = CapabilityStatus.UNSUPPORTED
+                continue
+            needed = (scope_by_category or {}).get(cat)
+            if needed is not None and granted_scopes is not None and needed not in granted_scopes:
+                out[cat] = CapabilityStatus.DENIED
+                continue
+            decision = self._sdk.engine.decide(
+                ctx, Operation.READ, [cat], live_access=entry.descriptor.requires_network
+            )
+            out[cat] = CapabilityStatus.AVAILABLE if decision.allowed else CapabilityStatus.DENIED
+        return CapabilityReport(source_id=ctx.source_id, categories=out)
