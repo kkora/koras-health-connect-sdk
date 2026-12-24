@@ -356,7 +356,7 @@ class ConnectionManager:
         with self._conn_lock(ctx):
             conn = self.get(ctx)
             key = ConnectionKey.from_context(ctx)
-            tokens = self._tokens.get(key)
+            tokens = self._read_tokens(key) if upstream else None
             self._tokens.delete(key, ctx=ctx)
             account_ref = self.accounts.unbind(ctx) or conn.account_ref
             # Persist the local revocation before any network call so a slow or failing provider cannot delay it.
@@ -391,19 +391,30 @@ class ConnectionManager:
             failed = failed or not ok  # keep going: one failure must not leave the other credential live
         return "failed" if failed else "revoked"
 
+    def _read_tokens(self, key: ConnectionKey) -> TokenSet | None:
+        """Best effort: a failing token read must never stop the local revocation that follows it."""
+        try:
+            return self._tokens.get(key)
+        except Exception:  # noqa: BLE001 - revocation proceeds; upstream is then reported as "denied"
+            return None
+
     def _on_consent_revoked(self, tenant_id: str, subject_id: str, source_id: str) -> None:
+        """Revoke every matching connection locally first, then (optionally) upstream, then audit.
+
+        Phase 1 never performs network I/O, so no provider latency delays local enforcement for sibling
+        connections. Errors are collected per connection and re-raised only after every phase has run.
+        """
         with self._lock:
             targets = [
                 c
                 for c in self._connections.values()
                 if (c.tenant_id, c.subject_id, c.source_id) == (tenant_id, subject_id, source_id)
             ]
-        for c in targets:
-            key = ConnectionKey(
-                tenant_id=c.tenant_id, subject_id=c.subject_id, source_id=c.source_id, connection_id=c.connection_id
-            )
-            with self._lock:
-                lock = self._locks.setdefault((c.tenant_id, c.subject_id, c.connection_id), threading.Lock())
+            revoker = self._revokers.get(source_id)
+        errors: list[Exception] = []
+        pending: list[tuple[RequestContext, TokenSet]] = []
+        contexts: list[RequestContext] = []
+        for c in targets:  # phase 1: local revocation only
             ctx = RequestContext(
                 tenant_id=c.tenant_id,
                 subject_id=c.subject_id,
@@ -412,29 +423,49 @@ class ConnectionManager:
                 purpose=Purpose.DELETION,
                 destination=Destination.CONSUMER_STORAGE,
             )
-            with lock:  # serialized with refresh so a refresh cannot flip the state back
-                tokens = self._tokens.get(key)
-                self._tokens.delete(key)
-                ref = self.accounts.unbind_connection(c.tenant_id, c.subject_id, c.source_id, c.connection_id)
+            contexts.append(ctx)
+            key = ConnectionKey.from_context(ctx)
+            ckey = (c.tenant_id, c.subject_id, c.connection_id)
+            try:
                 with self._lock:
-                    current = self._connections[(c.tenant_id, c.subject_id, c.connection_id)]
-                    revoker = self._revokers.get(c.source_id)
-                    self._connections[(c.tenant_id, c.subject_id, c.connection_id)] = current.validated_copy(
-                        state=ConnectionState.REVOKED,
-                        updated_at=self._sdk.clock.now(),
-                        account_ref=ref or current.account_ref,
-                        upstream_revocation="requested"
-                        if revoker is not None and tokens is not None
-                        else "not_requested",
-                    )
-                if revoker is not None and tokens is not None:
-                    status = self._upstream_status(ctx, revoker, tokens)
-                    with self._lock:
-                        current = self._connections[(c.tenant_id, c.subject_id, c.connection_id)]
-                        self._connections[(c.tenant_id, c.subject_id, c.connection_id)] = current.validated_copy(
-                            upstream_revocation=status, updated_at=self._sdk.clock.now()
-                        )
-            self._sdk.audit.record(ctx, AuditAction.CONNECTION_CHANGED, OperationOutcome.SUCCESS)
+                    lock = self._locks.setdefault(ckey, threading.Lock())
+                with lock:  # serialized with refresh so a refresh cannot flip the state back
+                    tokens = self._read_tokens(key) if revoker is not None else None
+                    try:
+                        self._tokens.delete(key)
+                    finally:
+                        ref = self.accounts.unbind_connection(c.tenant_id, c.subject_id, c.source_id, c.connection_id)
+                        with self._lock:
+                            current = self._connections[ckey]
+                            self._connections[ckey] = current.validated_copy(
+                                state=ConnectionState.REVOKED,
+                                updated_at=self._sdk.clock.now(),
+                                account_ref=ref or current.account_ref,
+                                upstream_revocation="requested" if tokens is not None else "not_requested",
+                            )
+                if tokens is not None:
+                    pending.append((ctx, tokens))
+            except Exception as exc:  # noqa: BLE001 - continue revoking the other connections
+                errors.append(exc)
+        for ctx, tokens in pending:  # phase 2: upstream credential revocation (policy permitting)
+            try:
+                status = self._upstream_status(ctx, revoker, tokens)
+            except Exception as exc:  # noqa: BLE001
+                status = "failed"
+                errors.append(exc)
+            ckey = (ctx.tenant_id, ctx.subject_id, ctx.connection_id or "")
+            with self._lock:
+                current = self._connections[ckey]
+                self._connections[ckey] = current.validated_copy(
+                    upstream_revocation=status, updated_at=self._sdk.clock.now()
+                )
+        for ctx in contexts:  # phase 3: audit; a failing sink is reported but never undoes revocation
+            try:
+                self._sdk.audit.record(ctx, AuditAction.CONNECTION_CHANGED, OperationOutcome.SUCCESS)
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+        if errors:
+            raise errors[0]
 
     # -- reconnection (HC-SDK-021) --------------------------------------------------------------------
     def reconnect(

@@ -13,3 +13,8 @@ no platform entitlement (HealthKit), Play health-apps declaration (Health Connec
 All bridges emit a `NativeHandoffEnvelope` (`schemas/v1/native-handoff.schema.json`) signed with HMAC-SHA256 using a
 key provisioned by the consuming app's backend. The Python receiver (`koras_health_connect.mobile`) validates it and is
 fully tested. Bridges never upload data on their own and never assume background or history permissions.
+
+Each envelope carries a unique `envelope_id` and a timezone-aware `created_at`. The receiver rejects replays and
+envelopes older than 10 minutes or more than 2 minutes in the future (both configurable). It uses an in-memory replay
+guard by default; deployments with several processes must supply a shared, durable `HandoffReplayGuard`. Deletion
+notices, resync flags and page tokens are returned only after the same policy and consent check as records.

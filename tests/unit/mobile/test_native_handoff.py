@@ -1,6 +1,7 @@
 """HC-SDK-003/004/010: Python side of the native bridge contract (native code is not built here)."""
 
 import json
+import uuid
 from datetime import timedelta
 
 import pytest
@@ -16,6 +17,13 @@ from koras_health_connect.privacy.source_policy import PolicyRegistry, SourcePol
 from tests.support.factories import T0, ctx
 
 KEY = b"h" * 32
+VERIFIERS = {}
+
+
+def sdk_verifier(sdk):
+    return VERIFIERS[id(sdk)]
+
+
 PLATFORMS = [
     pytest.param(
         "ios_healthkit",
@@ -64,6 +72,7 @@ def env(source, approved=True, consent=True):
     else:
         reg_policies.append(next(p for p in builtin_policies() if p.source_id == source))
     sdk, verifier = HealthConnect.synthetic(clock=FixedClock(T0), policies=PolicyRegistry(reg_policies))
+    VERIFIERS[id(sdk)] = verifier
     if consent:
         sdk.consent_store.put(
             verifier.sign(
@@ -88,6 +97,7 @@ def env(source, approved=True, consent=True):
 def envelope(platform, hr, steps, run, **kw):
     base = {
         "handoff_version": "1.0",
+        "envelope_id": uuid.uuid4().hex,
         "platform": platform,
         "tenant_id": "tenant-a",
         "subject_id": "subject-1",
@@ -214,3 +224,72 @@ def test_native_sources_never_bundle_vendor_binaries():
     assert files and not any(p.suffix in (".aar", ".jar", ".so", ".framework", ".xcframework", ".a") for p in files)
     readme = (root / "README.md").read_text(encoding="utf-8")
     assert "not been compiled" in readme and "not bundled" in readme
+
+
+# --- automated review regressions: freshness, replay, gating of non-record content, per-category grant ---
+HR_ONLY = PLATFORMS[1]
+
+
+def _hr_only(platform, hr, **kw):
+    kw.setdefault("permissions", [{"native_type": hr, "granted": True}])
+    return envelope(platform, hr, "x", "y", records=[], **kw)
+
+
+@pytest.mark.feature("HC-SDK-004")
+def test_replayed_stale_future_and_naive_envelopes_rejected():
+    platform, source, hr, steps, run = HR_ONLY.values
+    _, rx = env(source)
+    payload = envelope(platform, hr, steps, run)
+    send(rx, source, payload)
+    with pytest.raises(AuthorizationError, match="HC-AUTH-003"):
+        send(rx, source, payload)  # identical signed bytes
+    for created in (T0 - timedelta(hours=1), T0 + timedelta(hours=1)):
+        with pytest.raises(AuthorizationError):
+            send(rx, source, envelope(platform, hr, steps, run, created_at=created.isoformat()))
+    with pytest.raises(AuthorizationError):
+        send(rx, source, envelope(platform, hr, steps, run, created_at="2026-06-01T00:00:00"))
+
+
+@pytest.mark.feature("HC-SDK-004")
+def test_deletion_only_envelopes_are_gated_by_policy_and_consent():
+    platform, source, hr, _steps, _run = HR_ONLY.values
+    extra = {"deleted_record_ids": ["s9"], "change_token_expired": True, "next_page_token": "p2"}
+    _, disabled = env(source, approved=False)
+    with pytest.raises(PolicyDeniedError):
+        send(disabled, source, _hr_only(platform, hr, **extra))
+    _, no_consent = env(source, consent=False)
+    with pytest.raises(PolicyDeniedError):
+        send(no_consent, source, _hr_only(platform, hr, **extra))
+    _, rx = env(source)
+    with pytest.raises(AuthorizationError):
+        send(rx, source, _hr_only(platform, hr, consent_grant_id="someone-elses-grant", **extra))
+    nothing = send(rx, source, _hr_only(platform, hr, permissions=[], **extra))
+    assert nothing.deleted_source_record_ids == () and nothing.next_page_token is None
+    assert not nothing.resync_required and "NOT_AUTHORIZED" in {i.code for i in nothing.issues}
+    ok = send(rx, source, _hr_only(platform, hr, **extra))
+    assert ok.deleted_source_record_ids == (f"{platform}:s9",) and ok.next_page_token == "p2"
+
+
+@pytest.mark.feature("HC-SDK-004")
+def test_envelope_grant_must_cover_every_category():
+    platform, source, hr, steps, run = HR_ONLY.values
+    sdk, rx = env(source)
+    sdk.consent_store.put(  # a second, newer grant that covers heart rate only
+        sdk_verifier(sdk).sign(
+            ConsentGrant(
+                grant_id="hr-grant",
+                version=1,
+                tenant_id="tenant-a",
+                subject_id="subject-1",
+                source_id=source,
+                categories=frozenset({DataCategory.HEART_RATE}),
+                purposes=frozenset({Purpose.SYNC}),
+                destinations=frozenset({Destination.CONSUMER_STORAGE}),
+                issued_at=T0 - timedelta(hours=1),
+                expires_at=T0 + timedelta(days=1),
+                issuer="synthetic-issuer",
+            )
+        )
+    )
+    with pytest.raises(AuthorizationError):  # native-grant does not authorize heart rate any more
+        send(rx, source, envelope(platform, hr, steps, run))

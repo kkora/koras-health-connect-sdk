@@ -108,3 +108,57 @@ def test_held_family_variants_are_held(source_id):
 
 def test_unrelated_sources_are_not_held():
     assert not any(is_held(s) for s in ("garmin", "polar", "whoop", "fitbit", "example_cloud"))
+
+
+def _second_connection(e):
+    from datetime import timedelta
+
+    from pydantic import SecretStr
+
+    from koras_health_connect.authentication.tokens import TokenSet
+
+    ctx2 = e["ctx"].validated_copy(connection_id="conn-2")
+    e["manager"].register(ctx2, consent_grant_id="g-cloud", consent_version=1)
+    e["tokens"].put(
+        ConnectionKey.from_context(ctx2),
+        TokenSet(
+            access_token=SecretStr("at-2"),
+            refresh_token=SecretStr("rt-2"),
+            scopes=frozenset({"activity.read"}),
+            expires_at=e["clock"].now() + timedelta(hours=1),
+        ),
+    )
+    return ctx2
+
+
+@pytest.mark.feature("HC-SDK-024")
+def test_consent_revocation_revokes_all_connections_locally_before_any_upstream_call():
+    e = cloud_env()
+    ctx2 = _second_connection(e)
+    states = []
+
+    def handler(_form):
+        states.append({e["manager"].get(c).state.value for c in (e["ctx"], ctx2)})
+        return json_response(200, {})
+
+    e["transport"].add("POST", f"{BASE}/revoke", handler, handler)
+    e["manager"].register_revoker(e["oauth"])
+    e["sdk"].revocation.revoke("tenant-a", "subject-1", "g-cloud")
+    assert states and all(s == {"revoked"} for s in states)
+    assert {e["manager"].get(c).upstream_revocation for c in (e["ctx"], ctx2)} == {"revoked"}
+
+
+@pytest.mark.feature("HC-SDK-024")
+def test_failing_audit_sink_never_stops_sibling_revocation():
+    e = cloud_env()
+    ctx2 = _second_connection(e)
+
+    def broken(_event):
+        raise RuntimeError("sink down")
+
+    e["audit"].append = broken
+    with pytest.raises(RuntimeError):  # the failure is still surfaced to the caller
+        e["manager"]._on_consent_revoked("tenant-a", "subject-1", "example_cloud")
+    for c in (e["ctx"], ctx2):
+        assert e["manager"].get(c).state.value == "revoked"
+        assert e["tokens"].get(ConnectionKey.from_context(c)) is None

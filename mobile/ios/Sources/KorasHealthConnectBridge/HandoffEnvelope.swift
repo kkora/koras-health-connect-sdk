@@ -20,6 +20,8 @@ public struct NativeRecord: Codable, Equatable {
 
 public struct NativeHandoffEnvelope: Codable {
     public var handoff_version = "1.0"
+    /// Unique per envelope (the receiver rejects replays); e.g. UUID().uuidString.
+    public var envelope_id = UUID().uuidString
     public let platform = "ios_healthkit"
     public let tenant_id: String
     public let subject_id: String

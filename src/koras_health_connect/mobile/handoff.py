@@ -7,11 +7,15 @@ by the consumer, and hands it to the consumer backend, which passes it to this r
 
 The receiver:
 - verifies the envelope signature (HMAC-SHA256, constant-time) and schema version;
+- rejects stale, future-dated or timezone-naive envelopes and replays of an ``envelope_id``
+  (in-memory guard by default; supply a durable ``HandoffReplayGuard`` for multi-process deployments);
 - binds the envelope to the request context (tenant, subject, source, consent grant);
 - refuses unsupported devices and any record whose type was not granted on the device, and treats a
   revoked platform permission as "no export";
-- requires the SDK policy engine to allow storage (source policy + consent) — native sources are DISABLED
-  in the SDK baseline until the owner records a platform approval;
+- requires the SDK policy engine to allow storage (source policy + consent, checked per category against
+  the envelope's consent grant) before returning *anything* actionable: records, deletion notices,
+  resync flags or page tokens. Native sources are DISABLED in the SDK baseline until the owner records a
+  platform approval;
 - maps a documented subset of native types to canonical records with provenance, and reports deletion
   notices and change-token expiry explicitly (no assumed history or background permission).
 
@@ -24,9 +28,11 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-from datetime import datetime
+import threading
+from collections import OrderedDict
+from datetime import datetime, timedelta
 from enum import StrEnum
-from typing import Annotated, Any
+from typing import Annotated, Any, Protocol
 
 from pydantic import Field, StringConstraints, ValidationError
 
@@ -111,6 +117,7 @@ class NativeRecord(ContractModel):
 
 class NativeHandoffEnvelope(ContractModel):
     handoff_version: str
+    envelope_id: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9-]{16,64}$")]  # unique per envelope
     platform: NativePlatform
     tenant_id: str
     subject_id: str
@@ -144,14 +151,51 @@ def sign_envelope(payload: bytes, key: bytes) -> str:
     return hmac.new(key, payload, hashlib.sha256).hexdigest()
 
 
+class HandoffReplayGuard(Protocol):
+    def first_use(self, key: str, *, now: datetime, horizon: datetime) -> bool:
+        """Record ``key`` and return True if it was not seen before; entries may be forgotten after ``horizon``."""
+        ...
+
+
+class InMemoryReplayGuard:
+    """Process-local replay guard. Multi-process deployments must supply a shared durable guard."""
+
+    def __init__(self, max_entries: int = 100_000) -> None:
+        self._seen: OrderedDict[str, datetime] = OrderedDict()
+        self._max = max_entries
+        self._lock = threading.Lock()
+
+    def first_use(self, key: str, *, now: datetime, horizon: datetime) -> bool:
+        with self._lock:
+            while self._seen and next(iter(self._seen.values())) < now:
+                self._seen.popitem(last=False)
+            if key in self._seen:
+                return False
+            self._seen[key] = horizon
+            if len(self._seen) > self._max:
+                self._seen.popitem(last=False)
+            return True
+
+
 class NativeHandoffReceiver:
     MAX_BYTES = 8 * 1024 * 1024
 
-    def __init__(self, sdk: HealthConnect, key: bytes) -> None:
+    def __init__(
+        self,
+        sdk: HealthConnect,
+        key: bytes,
+        *,
+        replay_guard: HandoffReplayGuard | None = None,
+        max_age: timedelta = timedelta(minutes=10),
+        max_clock_skew: timedelta = timedelta(minutes=2),
+    ) -> None:
         if len(key) < 32:
             raise ValueError("handoff key must be at least 32 bytes")
         self._sdk = sdk
         self._key = key
+        self._replay = replay_guard or InMemoryReplayGuard()
+        self._max_age = max_age
+        self._skew = max_clock_skew
 
     def receive(self, ctx: RequestContext, payload: bytes, signature: str) -> HandoffResult:
         if len(payload) > self.MAX_BYTES:
@@ -169,6 +213,17 @@ class NativeHandoffReceiver:
             ctx.subject_id,
         ):
             raise AuthorizationError(code="HC-AUTH-002", details={"reason": "envelope_scope_mismatch"})
+        now = self._sdk.clock.now()
+        created = env.created_at
+        if created.tzinfo is None or created.utcoffset() is None:
+            raise AuthorizationError(code="HC-AUTH-003", details={"reason": "handoff_naive_timestamp"})
+        if created > now + self._skew or created < now - self._max_age:
+            raise AuthorizationError(code="HC-AUTH-003", details={"reason": "handoff_stale"})
+        replay_key = hashlib.sha256(
+            "\x1f".join((ctx.tenant_id, ctx.subject_id, ctx.source_id, env.envelope_id)).encode()
+        ).hexdigest()
+        if not self._replay.first_use(replay_key, now=now, horizon=now + self._max_age + self._skew):
+            raise AuthorizationError(code="HC-AUTH-003", details={"reason": "handoff_replay"})
         if not env.device_supported:
             return HandoffResult(platform=env.platform, issues=(HandoffIssue(code="DEVICE_UNSUPPORTED"),))
         granted = {p.native_type for p in env.permissions if p.granted}
@@ -184,8 +239,15 @@ class NativeHandoffReceiver:
             else:
                 accepted.append((i, rec, spec))
         cats = {spec[2] for _, _, spec in accepted}
-        if cats:
-            decision = self._sdk.engine.decide(ctx, Operation.STORE, cats)
+        actionable = bool(env.deleted_record_ids or env.change_token_expired or env.next_page_token)
+        if not cats and actionable:
+            # Deletion notices, resync flags and page tokens are authorized against the categories the device
+            # granted; with no granted, supported type there is nothing this subject authorized.
+            cats = {type_map[t][2] for t in granted if t in type_map}
+            if not cats:
+                return HandoffResult(platform=env.platform, issues=(*issues, HandoffIssue(code="NOT_AUTHORIZED")))
+        for cat in sorted(cats):  # per category: the envelope's grant must be the grant that allows *this* category
+            decision = self._sdk.engine.decide(ctx, Operation.STORE, {cat})
             if not decision.allowed:
                 raise PolicyDeniedError(
                     code=denial_code(decision), details={"reasons": ",".join(decision.reasons)[:256]}

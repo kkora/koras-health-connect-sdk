@@ -163,6 +163,11 @@
       "title": "Device Supported",
       "type": "boolean"
     },
+    "envelope_id": {
+      "pattern": "^[A-Za-z0-9-]{16,64}$",
+      "title": "Envelope Id",
+      "type": "string"
+    },
     "handoff_version": {
       "title": "Handoff Version",
       "type": "string"
@@ -211,6 +216,7 @@
   },
   "required": [
     "handoff_version",
+    "envelope_id",
     "platform",
     "tenant_id",
     "subject_id",

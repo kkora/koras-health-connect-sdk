@@ -23,6 +23,8 @@ data class NativeRecord(
 @Serializable
 data class NativeHandoffEnvelope(
     val handoff_version: String = "1.0",
+    /** Unique per envelope (the receiver rejects replays). */
+    val envelope_id: String = java.util.UUID.randomUUID().toString(),
     val platform: String,
     val tenant_id: String,
     val subject_id: String,
