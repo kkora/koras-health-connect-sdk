@@ -1,0 +1,459 @@
+"""Synchronization engine (HC-SDK-055 manual sync, HC-SDK-051 initial/historical import).
+
+One run = authorize → read pages (with bounded retry) → validate quality → skip exact duplicates
+→ detect identity conflicts and cross-source candidates → persist via the consumer ``RecordSink``
+→ validate the durable ack → re-check authorization (revocation) and cancellation → advance the
+checkpoint by compare-and-set. Any failure before the CAS leaves the checkpoint unchanged so the
+batch is replayed; replay is idempotent. Results carry counts and codes only, never record data.
+The engine starts no threads or schedulers; the consumer invokes it.
+"""
+
+from __future__ import annotations
+
+import functools
+import uuid
+from collections.abc import Sequence
+from datetime import datetime
+from enum import StrEnum
+from pathlib import Path
+
+from koras_health_connect.abstractions.adapter import ReadQuery
+from koras_health_connect.abstractions.contracts import (
+    ContractModel,
+    DataCategory,
+    Destination,
+    Operation,
+    OperationOutcome,
+    Purpose,
+    RequestContext,
+)
+from koras_health_connect.core.cancellation import NEVER_CANCELLED, CancellationToken
+from koras_health_connect.core.client import HealthConnect
+from koras_health_connect.core.errors import (
+    AuthorizationError,
+    ConcurrencyConflictError,
+    HealthConnectError,
+    OperationCancelledError,
+    PolicyDeniedError,
+    translate_exception,
+)
+from koras_health_connect.models import CanonicalRecord
+from koras_health_connect.models.base import QualityStatus
+from koras_health_connect.normalization.quality import apply_quality
+from koras_health_connect.privacy.audit import AuditAction
+from koras_health_connect.privacy.engine import AccessDecision, denial_code
+from koras_health_connect.synchronization.checkpoint import (
+    Checkpoint,
+    CheckpointKey,
+    CheckpointStatus,
+    CheckpointStore,
+    RecordBatch,
+    RecordSink,
+    validate_ack,
+)
+from koras_health_connect.synchronization.conflict import ConflictKind, ConflictRegistry, differing_fields
+from koras_health_connect.synchronization.dedup import DedupIndex, DuplicateCandidate, leaf_digests
+from koras_health_connect.synchronization.retry import RetryPolicy
+
+
+class SyncMode(StrEnum):
+    MANUAL = "manual"
+    INITIAL = "initial"
+    INCREMENTAL = "incremental"
+    BACKFILL = "backfill"
+    SCHEDULED = "scheduled"
+    WEBHOOK = "webhook"
+    FILE = "file"
+
+
+class SyncRunStatus(StrEnum):
+    COMPLETED = "completed"
+    PARTIAL = "partial"  # some batches committed, then a failure; resume from checkpoint
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+    DENIED = "denied"
+
+
+class SyncResult(ContractModel):
+    run_id: str
+    mode: SyncMode
+    status: SyncRunStatus
+    pages: int = 0
+    records_received: int = 0
+    records_persisted: int = 0
+    records_rejected: int = 0
+    duplicates_skipped: int = 0
+    duplicate_candidates: int = 0
+    conflicts: int = 0
+    retries: int = 0
+    checkpoint_version: int | None = None
+    checkpoint_status: CheckpointStatus | None = None
+    error_code: str | None = None
+
+
+class _Combined(CancellationToken):
+    """Cancelled when either the caller's token or the revocation token is cancelled."""
+
+    def __init__(self, *tokens: CancellationToken) -> None:
+        super().__init__()
+        self._tokens = tokens
+
+    @property
+    def cancelled(self) -> bool:
+        return super().cancelled or any(t.cancelled for t in self._tokens)
+
+    @property
+    def reason(self) -> str | None:
+        return next((t.reason for t in self._tokens if t.cancelled), None) or super().reason
+
+    def raise_if_cancelled(self) -> None:
+        if self.cancelled:
+            raise OperationCancelledError(details={"reason": self.reason or "cancelled"})
+
+    def wait(self, timeout: float) -> bool:
+        import time
+
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            if self.cancelled:
+                return True
+            time.sleep(min(0.05, max(0.0, end - time.monotonic())))
+        return self.cancelled
+
+
+def _new_stats(*, pages: int) -> dict[str, int]:
+    keys = ("received", "persisted", "rejected", "dups", "cands", "conflicts", "retries")
+    return {"pages": pages, **dict.fromkeys(keys, 0)}
+
+
+class SyncEngine:
+    def __init__(
+        self,
+        sdk: HealthConnect,
+        sink: RecordSink,
+        checkpoints: CheckpointStore,
+        *,
+        dedup: DedupIndex | None = None,
+        conflicts: ConflictRegistry | None = None,
+        retry: RetryPolicy | None = None,
+        max_pages: int = 10_000,
+    ) -> None:
+        self.sdk = sdk
+        self.sink = sink
+        self.checkpoints = checkpoints
+        self.dedup = dedup or DedupIndex()
+        self.conflicts = conflicts or ConflictRegistry()
+        self.retry = retry or RetryPolicy(sdk.config.retry)
+        self.max_pages = max_pages
+        self.candidates: list[DuplicateCandidate] = []
+
+    # -- public ---------------------------------------------------------------------------------
+    def run(
+        self,
+        ctx: RequestContext,
+        query: ReadQuery,
+        *,
+        mode: SyncMode = SyncMode.MANUAL,
+        cancel: CancellationToken = NEVER_CANCELLED,
+        resume: bool = True,
+        checkpoint_extra: str = "",
+    ) -> SyncResult:
+        """Manual (HC-SDK-055) or initial/historical (HC-SDK-051) synchronization of one query."""
+        self._require_sync_context(ctx)
+        result = SyncResult(run_id=uuid.uuid4().hex, mode=mode, status=SyncRunStatus.FAILED)
+        decision = self._authorize(ctx, query.categories)
+        if decision is None:
+            return self._finish(
+                ctx, result.model_copy(update={"status": SyncRunStatus.DENIED, "error_code": self._last_denial})
+            )
+        token = self.sdk.revocation.register_operation(
+            ctx.tenant_id, ctx.subject_id, ctx.source_id, decision_issued_at=decision.issued_at
+        )
+        combined = _Combined(cancel, token)
+        key = CheckpointKey.for_query(ctx, query, extra=checkpoint_extra)
+        stats = _new_stats(pages=0)
+        cp = self.checkpoints.get(key)
+        q = query
+        if resume and cp is not None and cp.status is CheckpointStatus.ACTIVE and cp.cursor is not None:
+            q = query.model_copy(update={"cursor": cp.cursor})
+        try:
+            while stats["pages"] < self.max_pages:
+                combined.raise_if_cancelled()
+                outcome = self.retry.call(functools.partial(self.sdk.read_page, ctx, q, combined), combined)
+                page = outcome.value
+                stats["retries"] += outcome.retries
+                stats["pages"] += 1
+                stats["received"] += len(page.records)
+                accepted = self._prepare(ctx, list(page.records), stats)
+                self._persist(ctx, accepted, stats)
+                self._ensure_still_authorized(ctx, decision, combined)
+                cp = self._advance(key, cp, page.next_cursor, page.complete, accepted, stats)
+                if page.complete:
+                    break
+                q = query.model_copy(update={"cursor": page.next_cursor})
+            status = (
+                SyncRunStatus.COMPLETED
+                if cp is not None and cp.status is CheckpointStatus.COMPLETE
+                else SyncRunStatus.PARTIAL
+            )
+            code = None if status is SyncRunStatus.COMPLETED else "HC-VAL-002"
+        except OperationCancelledError as err:
+            status, code = SyncRunStatus.CANCELLED, err.code
+        except HealthConnectError as err:
+            status = SyncRunStatus.PARTIAL if stats["persisted"] else SyncRunStatus.FAILED
+            if isinstance(err, PolicyDeniedError) and not stats["persisted"]:
+                status = SyncRunStatus.DENIED
+            code = err.code
+        except Exception as exc:  # noqa: BLE001 - surface as typed, value-free result
+            status = SyncRunStatus.PARTIAL if stats["persisted"] else SyncRunStatus.FAILED
+            code = translate_exception(exc, correlation_id=ctx.correlation_id).code
+        finally:
+            self.sdk.revocation.release_operation(ctx.tenant_id, ctx.subject_id, ctx.source_id, token)
+        final = self.checkpoints.get(key)
+        return self._finish(
+            ctx,
+            result.model_copy(
+                update={
+                    "status": status,
+                    "error_code": code,
+                    "pages": stats["pages"],
+                    "records_received": stats["received"],
+                    "records_persisted": stats["persisted"],
+                    "records_rejected": stats["rejected"],
+                    "duplicates_skipped": stats["dups"],
+                    "duplicate_candidates": stats["cands"],
+                    "conflicts": stats["conflicts"],
+                    "retries": stats["retries"],
+                    "checkpoint_version": final.version if final else None,
+                    "checkpoint_status": final.status if final else None,
+                }
+            ),
+        )
+
+    def import_files(
+        self,
+        ctx: RequestContext,
+        files: Sequence[bytes | Path],
+        *,
+        root: str | Path | None = None,
+        mapping: object | None = None,
+        cancel: CancellationToken = NEVER_CANCELLED,
+    ) -> list[SyncResult]:
+        """Initial/historical import of authorized offline files (HC-SDK-051). One batch per file;
+        each file's checkpoint (keyed by content fingerprint) is completed only after its ack."""
+        from koras_health_connect.file_import import import_file
+
+        self._require_sync_context(ctx)
+        results: list[SyncResult] = []
+        for item in files:
+            result = SyncResult(run_id=uuid.uuid4().hex, mode=SyncMode.FILE, status=SyncRunStatus.FAILED)
+            stats = _new_stats(pages=1)
+            try:
+                cancel.raise_if_cancelled()
+                imported = (
+                    import_file(ctx, data=item, limits=self.sdk.config.file_limits, mapping=mapping)
+                    if isinstance(item, (bytes, bytearray))
+                    else import_file(ctx, path=item, root=root, limits=self.sdk.config.file_limits, mapping=mapping)
+                )
+                cats = frozenset(c for r in imported.records for c in r.required_categories) or frozenset(
+                    {DataCategory.ACTIVITY}
+                )
+                decision = self._authorize(ctx, cats)
+                if decision is None:
+                    results.append(
+                        self._finish(
+                            ctx,
+                            result.model_copy(update={"status": SyncRunStatus.DENIED, "error_code": self._last_denial}),
+                        )
+                    )
+                    continue
+                stats["received"] = len(imported.records) + imported.rejected
+                stats["rejected"] = imported.rejected
+                token = self.sdk.revocation.register_operation(
+                    ctx.tenant_id, ctx.subject_id, ctx.source_id, decision_issued_at=decision.issued_at
+                )
+                combined = _Combined(cancel, token)
+                try:
+                    accepted = self._prepare(ctx, list(imported.records), stats, quality_checked=True)
+                    self._persist(ctx, accepted, stats)
+                    self._ensure_still_authorized(ctx, decision, combined)
+                    key = CheckpointKey(
+                        tenant_id=ctx.tenant_id,
+                        subject_id=ctx.subject_id,
+                        source_id=ctx.source_id,
+                        connection_id=ctx.connection_id,
+                        query_fingerprint=imported.file_fingerprint[7:39],
+                    )
+                    cp = self._advance(key, self.checkpoints.get(key), None, True, accepted, stats)
+                finally:
+                    self.sdk.revocation.release_operation(ctx.tenant_id, ctx.subject_id, ctx.source_id, token)
+                results.append(
+                    self._finish(
+                        ctx,
+                        result.model_copy(
+                            update={
+                                "status": SyncRunStatus.COMPLETED,
+                                "records_received": stats["received"],
+                                "records_persisted": stats["persisted"],
+                                "records_rejected": stats["rejected"],
+                                "duplicates_skipped": stats["dups"],
+                                "duplicate_candidates": stats["cands"],
+                                "conflicts": stats["conflicts"],
+                                "pages": 1,
+                                "checkpoint_version": cp.version,
+                                "checkpoint_status": cp.status,
+                            }
+                        ),
+                    )
+                )
+            except OperationCancelledError as err:
+                results.append(
+                    self._finish(
+                        ctx, result.model_copy(update={"status": SyncRunStatus.CANCELLED, "error_code": err.code})
+                    )
+                )
+            except HealthConnectError as err:
+                results.append(
+                    self._finish(
+                        ctx,
+                        result.model_copy(
+                            update={
+                                "status": SyncRunStatus.FAILED,
+                                "error_code": err.code,
+                                "records_received": stats["received"],
+                            }
+                        ),
+                    )
+                )
+        return results
+
+    # -- steps ----------------------------------------------------------------------------------
+    _last_denial: str | None = None
+
+    @staticmethod
+    def _require_sync_context(ctx: RequestContext) -> None:
+        if not isinstance(ctx, RequestContext):
+            raise AuthorizationError("A RequestContext is required.")
+        if ctx.purpose is not Purpose.SYNC or ctx.destination is not Destination.CONSUMER_STORAGE:
+            raise AuthorizationError("Synchronization requires a sync-purpose, consumer-storage context.")
+
+    def _authorize(self, ctx: RequestContext, categories: frozenset[DataCategory]) -> AccessDecision | None:
+        decision = self.sdk.engine.decide(ctx, Operation.STORE, categories)
+        self.sdk.audit.record(
+            ctx,
+            AuditAction.POLICY_DECISION,
+            OperationOutcome.SUCCESS if decision.allowed else OperationOutcome.DENIED,
+            decision=decision,
+        )
+        if not decision.allowed:
+            self._last_denial = denial_code(decision)
+            return None
+        return decision
+
+    def _prepare(
+        self,
+        ctx: RequestContext,
+        records: list[CanonicalRecord],
+        stats: dict[str, int],
+        *,
+        quality_checked: bool = False,
+    ) -> list[CanonicalRecord]:
+        accepted: list[CanonicalRecord] = []
+        seen: set[str] = set()
+        for record in records:
+            checked = record if quality_checked else apply_quality(record)
+            if checked.quality.status is QualityStatus.INVALID:
+                stats["rejected"] += 1
+                continue
+            if checked.record_id in seen or self.dedup.is_exact_duplicate(ctx, checked):
+                stats["dups"] += 1
+                continue
+            existing = self.dedup.lookup(ctx, checked)
+            if existing is not None:  # same identity and version, different content
+                self.conflicts.record(
+                    ctx,
+                    ConflictKind.SAME_IDENTITY_DIFFERENT_CONTENT,
+                    (checked.record_id,),
+                    (checked.provenance.source_id,),
+                    differing_fields(existing[1], leaf_digests(checked)),
+                )
+                stats["conflicts"] += 1
+                continue
+            cands = self.dedup.candidates(ctx, checked)
+            if cands:
+                self.candidates.extend(cands)
+                stats["cands"] += len(cands)
+            seen.add(checked.record_id)
+            accepted.append(checked)
+        return accepted
+
+    def _persist(self, ctx: RequestContext, accepted: list[CanonicalRecord], stats: dict[str, int]) -> None:
+        if not accepted:
+            return
+        batch = RecordBatch(scope=ctx.scope, source_id=ctx.source_id, records=tuple(accepted))
+        try:
+            ack = self.sink.persist(batch)
+        except HealthConnectError:
+            raise
+        except Exception as exc:
+            raise translate_exception(exc, correlation_id=ctx.correlation_id) from exc
+        validate_ack(batch, ack)
+        self.dedup.commit(ctx, accepted)
+        stats["persisted"] += len(accepted)
+        self.sdk.audit.record(ctx, AuditAction.RECORDS_PERSISTED, OperationOutcome.SUCCESS, record_count=len(accepted))
+
+    def _ensure_still_authorized(
+        self, ctx: RequestContext, decision: AccessDecision, cancel: CancellationToken
+    ) -> None:
+        cancel.raise_if_cancelled()
+        if not self.sdk.engine.recheck(decision, ctx):
+            # Re-decide for a fresh decision if the original merely expired (long runs); deny on revocation.
+            fresh = self.sdk.engine.decide(ctx, Operation.STORE, decision.categories)
+            if not fresh.allowed:
+                self.sdk.audit.record(ctx, AuditAction.CHECKPOINT_REJECTED, OperationOutcome.DENIED, decision=fresh)
+                raise OperationCancelledError(details={"reason": "authorization_revoked"})
+
+    def _advance(
+        self,
+        key: CheckpointKey,
+        cp: Checkpoint | None,
+        cursor: object,
+        complete: bool,
+        accepted: list[CanonicalRecord],
+        stats: dict[str, int],
+    ) -> Checkpoint:
+        now = self.sdk.clock.now()
+        watermark: datetime | None = cp.high_watermark if cp else None
+        for r in accepted:
+            if watermark is None or r.interval.start.utc > watermark:
+                watermark = r.interval.start.utc
+        new = Checkpoint(
+            key=key,
+            version=(cp.version if cp else 0) + 1,
+            cursor=None if complete else cursor,
+            status=CheckpointStatus.COMPLETE if complete else CheckpointStatus.ACTIVE,
+            committed_at=now,
+            records_committed=(cp.records_committed if cp else 0) + len(accepted),
+            high_watermark=watermark,
+        )
+        if not self.checkpoints.compare_and_set(key, cp.version if cp else None, new):
+            raise ConcurrencyConflictError("Checkpoint changed concurrently; batch will be replayed.")
+        return new
+
+    def _finish(self, ctx: RequestContext, result: SyncResult) -> SyncResult:
+        outcome = {
+            SyncRunStatus.COMPLETED: OperationOutcome.SUCCESS,
+            SyncRunStatus.PARTIAL: OperationOutcome.PARTIAL,
+            SyncRunStatus.DENIED: OperationOutcome.DENIED,
+            SyncRunStatus.CANCELLED: OperationOutcome.CANCELLED,
+        }.get(result.status, OperationOutcome.FAILED)
+        self.sdk.telemetry.emit(
+            "sync.run",
+            outcome,
+            error_code=result.error_code,
+            records=result.records_persisted,
+            pages=result.pages,
+            duplicates=result.duplicates_skipped,
+            operation=result.mode.value,
+        )
+        return result
