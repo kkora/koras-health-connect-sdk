@@ -105,7 +105,11 @@ class HmacGrantVerifier:
 
 
 class ConsentStore(Protocol):
-    """Consumer-provided consent persistence."""
+    """Consumer-provided consent persistence.
+
+    ``grants_for`` may return several versions of a grant; the evaluator honours only the
+    highest version per ``grant_id`` and treats a revocation on any version as revoking the grant.
+    """
 
     def grants_for(self, tenant_id: str, subject_id: str, source_id: str) -> Sequence[ConsentGrant]: ...
 
@@ -186,9 +190,20 @@ class ConsentEvaluator:
         grants = self._store.grants_for(ctx.tenant_id, ctx.subject_id, ctx.source_id)
         if not grants:
             return ConsentDecision(allowed=False, reason=ConsentReason.NO_GRANT)
-        # Report the most specific failure across candidate grants; succeed on the first full match.
+        # Only the highest version of each grant_id is evaluated; a lower version is never a
+        # fallback. A revocation recorded on any version applies to that grant_id as a whole.
+        latest: dict[str, ConsentGrant] = {}
+        revoked_ids: set[str] = set()
+        for g in grants:
+            if g.revoked_at is not None and g.revoked_at <= now:
+                revoked_ids.add(g.grant_id)
+            if g.grant_id not in latest or g.version > latest[g.grant_id].version:
+                latest[g.grant_id] = g
         failures: list[ConsentReason] = []
-        for grant in sorted(grants, key=lambda g: (g.grant_id, -g.version)):
+        for grant in sorted(latest.values(), key=lambda g: g.grant_id):
+            if grant.grant_id in revoked_ids:
+                failures.append(ConsentReason.REVOKED)
+                continue
             reason = self._check(grant, ctx, category, required_scope, now)
             if reason is ConsentReason.GRANTED:
                 return ConsentDecision(

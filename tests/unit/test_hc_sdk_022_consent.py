@@ -99,3 +99,28 @@ def test_grant_validation_and_versioning():
     with pytest.raises(ValueError):
         HmacGrantVerifier(b"short", ["x"])
     assert "k" * 32 not in repr(VERIFIER)
+
+
+class _MultiVersionStore:
+    def __init__(self, grants):
+        self._g = grants
+
+    def grants_for(self, t, s, src):
+        return list(self._g)
+
+
+def test_superseded_versions_never_honoured():
+    v1 = grant(version=1)
+    v2_narrow = grant(version=2, categories=[DataCategory.SLEEP])
+    ev = ConsentEvaluator(_MultiVersionStore([v1, v2_narrow]), VERIFIER, FixedClock(T0))
+    assert ev.evaluate(ctx(), DataCategory.ACTIVITY).reason is ConsentReason.CATEGORY_MISMATCH
+    v2_expired = grant(version=2, expires=T0)
+    ev = ConsentEvaluator(_MultiVersionStore([v1, v2_expired]), VERIFIER, FixedClock(T0))
+    assert not ev.evaluate(ctx(), DataCategory.ACTIVITY).allowed
+
+
+def test_revocation_on_any_version_revokes_grant():
+    v1_revoked = grant(version=1).model_copy(update={"revoked_at": T0})
+    v2 = grant(version=2)
+    ev = ConsentEvaluator(_MultiVersionStore([v1_revoked, v2]), VERIFIER, FixedClock(T0))
+    assert ev.evaluate(ctx(), DataCategory.ACTIVITY).reason is ConsentReason.REVOKED
