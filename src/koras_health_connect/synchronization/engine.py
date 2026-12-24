@@ -145,7 +145,18 @@ class SyncEngine:
         self.conflicts = conflicts or ConflictRegistry()
         self.retry = retry or RetryPolicy(sdk.config.retry)
         self.max_pages = max_pages
-        self.candidates: list[DuplicateCandidate] = []
+        self._candidates: dict[tuple[str, str], list[DuplicateCandidate]] = {}
+        # Derived per-scope state is dropped when consent for a source is revoked.
+        sdk.revocation.on_revoke(self._purge_scope)
+
+    def _purge_scope(self, tenant_id: str, subject_id: str, source_id: str) -> None:
+        self.dedup.purge(tenant_id, subject_id, source_id)
+        self.conflicts.purge(tenant_id, subject_id, source_id)
+        self._candidates.pop((tenant_id, subject_id), None)
+
+    def candidates(self, ctx: RequestContext) -> list[DuplicateCandidate]:
+        """Duplicate candidates recorded for the context's tenant and subject only."""
+        return list(self._candidates.get((ctx.tenant_id, ctx.subject_id), []))
 
     # -- public ---------------------------------------------------------------------------------
     def run(
@@ -185,6 +196,7 @@ class SyncEngine:
                 stats["pages"] += 1
                 stats["received"] += len(page.records)
                 accepted = self._prepare(ctx, list(page.records), stats)
+                self._ensure_still_authorized(ctx, decision, combined)  # never write after revocation
                 self._persist(ctx, accepted, stats)
                 self._ensure_still_authorized(ctx, decision, combined)
                 cp = self._advance(key, cp, page.next_cursor, page.complete, accepted, stats)
@@ -275,6 +287,7 @@ class SyncEngine:
                 combined = _Combined(cancel, token)
                 try:
                     accepted = self._prepare(ctx, list(imported.records), stats, quality_checked=True)
+                    self._ensure_still_authorized(ctx, decision, combined)  # never write after revocation
                     self._persist(ctx, accepted, stats)
                     self._ensure_still_authorized(ctx, decision, combined)
                     key = CheckpointKey(
@@ -309,7 +322,14 @@ class SyncEngine:
             except OperationCancelledError as err:
                 results.append(
                     self._finish(
-                        ctx, result.model_copy(update={"status": SyncRunStatus.CANCELLED, "error_code": err.code})
+                        ctx,
+                        result.model_copy(
+                            update={
+                                "status": SyncRunStatus.CANCELLED,
+                                "error_code": err.code,
+                                "records_persisted": stats["persisted"],
+                            }
+                        ),
                     )
                 )
             except HealthConnectError as err:
@@ -381,7 +401,7 @@ class SyncEngine:
                 continue
             cands = self.dedup.candidates(ctx, checked)
             if cands:
-                self.candidates.extend(cands)
+                self._candidates.setdefault((ctx.tenant_id, ctx.subject_id), []).extend(cands)
                 stats["cands"] += len(cands)
             seen.add(checked.record_id)
             accepted.append(checked)

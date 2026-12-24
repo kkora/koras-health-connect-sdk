@@ -92,6 +92,18 @@ class ConflictRegistry:
         with self._lock:
             return self._conflicts.setdefault(cid, conflict)
 
+    def purge(self, tenant_id: str, subject_id: str, source_id: str | None = None) -> int:
+        with self._lock:
+            ids = [
+                cid
+                for cid, c in self._conflicts.items()
+                if (c.tenant_id, c.subject_id) == (tenant_id, subject_id)
+                and (source_id is None or source_id in c.source_ids)
+            ]
+            for cid in ids:
+                del self._conflicts[cid]
+            return len(ids)
+
     def list(self, ctx: RequestContext, *, unresolved_only: bool = False) -> list[Conflict]:
         with self._lock:
             items = [

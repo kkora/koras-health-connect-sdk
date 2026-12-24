@@ -163,6 +163,20 @@ class DedupIndex:
             )
         return e
 
+    def purge(self, tenant_id: str, subject_id: str, source_id: str | None = None) -> int:
+        """Forget a scope's entries (optionally one source), e.g. after revocation or deletion."""
+        with self._lock:
+            keys = [
+                k
+                for k, e in self._by_identity.items()
+                if (k[0], k[1]) == (tenant_id, subject_id) and (source_id is None or e.source_id == source_id)
+            ]
+            for k in keys:
+                del self._by_identity[k]
+            bucket = self._activities.get((tenant_id, subject_id), [])
+            bucket[:] = [e for e in bucket if source_id is not None and e.source_id != source_id]
+            return len(keys)
+
     def commit(self, ctx: RequestContext, records: list[CanonicalRecord]) -> None:
         """Record successfully persisted records (call only after a valid durable ack)."""
         with self._lock:

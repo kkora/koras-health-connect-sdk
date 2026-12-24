@@ -111,3 +111,26 @@ def test_category_denial_by_consent():
 
     eng, *_ = engine(days=2, categories=[DataCategory.SLEEP])
     assert eng.run(ctx(), ACT).status.value == "denied"
+
+
+def test_revocation_before_write_prevents_persistence():
+    eng, sink, store, sdk, adapter = engine(days=10)
+    real_read = sdk.read_page
+
+    def read_then_revoke(*a, **k):
+        page = real_read(*a, **k)
+        sdk.revocation.revoke("tenant-a", "subject-1", "g1")
+        return page
+
+    sdk.read_page = read_then_revoke
+    r = eng.run(ctx(), ACT)
+    assert r.status.value == "cancelled" and sink.calls == 0 and r.records_persisted == 0
+
+
+def test_candidates_scoped_and_state_purged_on_revocation():
+    eng, sink, store, sdk, adapter = engine(days=3)
+    eng.run(ctx(), ACT)
+    assert eng.dedup.lookup(ctx(), sink.records(ctx().scope)[0]) is not None
+    assert eng.candidates(ctx(tenant="tenant-b")) == []
+    sdk.revocation.revoke("tenant-a", "subject-1", "g1")
+    assert eng.dedup.lookup(ctx(), sink.records(ctx().scope)[0]) is None and eng.candidates(ctx()) == []
