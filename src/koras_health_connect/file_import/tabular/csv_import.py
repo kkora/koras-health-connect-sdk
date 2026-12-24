@@ -28,6 +28,7 @@ from koras_health_connect.models import (
     CanonicalRecord,
     MeasuredValue,
     ObservationKind,
+    ScoreScale,
     TimeInterval,
     WellnessMetric,
     WellnessObservation,
@@ -94,6 +95,10 @@ class ColumnMapping(ContractModel):
     constant_metric: str | None = None
     kind: ObservationKind = ObservationKind.AGGREGATE
     aggregation: Aggregation = Aggregation.UNKNOWN
+    #: Source score scale for score metrics (recovery, readiness, stress, training load).
+    scale: ScoreScale | None = None
+    #: Constant, value-free context for every row (e.g. {"window": "overnight"}).
+    context: dict[str, str] = Field(default_factory=dict, max_length=8)
 
     @model_validator(mode="after")
     def _targets(self) -> ColumnMapping:
@@ -258,6 +263,8 @@ def _row(ic: ImportContext, m: ColumnMapping, index: dict[str, int], row: list[s
             aggregation=m.aggregation,
             value=numbers["value"],
             method=texts.get("method"),
+            scale=m.scale,
+            context=dict(m.context),
         )
     try:
         bmetric = BodyMetric(metric_label)

@@ -243,12 +243,14 @@
   "fields": [
    "aggregation",
    "constant_metric",
+   "context",
    "delimiter",
    "end_column",
    "fields",
    "id_column",
    "kind",
    "record_type",
+   "scale",
    "start_column",
    "time_zone"
   ],
@@ -554,6 +556,32 @@
   ],
   "kind": "class",
   "members": []
+ },
+ "PerformanceRecord": {
+  "fields": [
+   "activity_id",
+   "distance",
+   "distance_category",
+   "elapsed_time",
+   "event_name",
+   "extensions",
+   "interval",
+   "kind",
+   "provenance",
+   "quality",
+   "record_id",
+   "record_type",
+   "schema_version",
+   "scope",
+   "sport_label",
+   "timing_status"
+  ],
+  "kind": "class",
+  "members": [
+   "CATEGORY",
+   "CLASSIFICATION_RULES",
+   "RECORD_TYPE"
+  ]
  },
  "PolicyDeniedError": {
   "kind": "class",

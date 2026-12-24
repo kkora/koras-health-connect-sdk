@@ -15,6 +15,7 @@ from koras_health_connect.models.base import (
     ScoreScale,
 )
 from koras_health_connect.models.body import BodyMeasurement, BodyMetric
+from koras_health_connect.models.performance import PerformanceKind, PerformanceRecord, TimingStatus
 from koras_health_connect.models.provenance import Provenance, TransformationStep
 from koras_health_connect.models.sleep import SleepSession, SleepStage, SleepStageType
 from koras_health_connect.models.values import Instant, MeasuredValue, TimeInterval, ValueStatus, ZoneStatus, measure
@@ -30,14 +31,15 @@ from koras_health_connect.models.workout import (
 )
 
 AnyRecord = Annotated[
-    ActivityRecord | WorkoutRecord | WellnessObservation | SleepSession | BodyMeasurement,
+    ActivityRecord | WorkoutRecord | WellnessObservation | SleepSession | BodyMeasurement | PerformanceRecord,
     Field(discriminator="record_type"),
 ]
 """Discriminated union of every canonical record type."""
 
 RECORD_ADAPTER: TypeAdapter[AnyRecord] = TypeAdapter(AnyRecord)
 RECORD_TYPES: dict[str, type[CanonicalRecord]] = {
-    cls.RECORD_TYPE: cls for cls in (ActivityRecord, WorkoutRecord, WellnessObservation, SleepSession, BodyMeasurement)
+    cls.RECORD_TYPE: cls
+    for cls in (ActivityRecord, WorkoutRecord, WellnessObservation, SleepSession, BodyMeasurement, PerformanceRecord)
 }
 
 
@@ -61,6 +63,8 @@ __all__ = [
     "LapTrigger",
     "MeasuredValue",
     "ObservationKind",
+    "PerformanceKind",
+    "PerformanceRecord",
     "Provenance",
     "ProviderMetric",
     "QualityIssue",
@@ -77,6 +81,7 @@ __all__ = [
     "SwimEnvironment",
     "SwimLength",
     "TimeInterval",
+    "TimingStatus",
     "TrackPoint",
     "TransformationStep",
     "ValueStatus",

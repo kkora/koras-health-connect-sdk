@@ -7,6 +7,8 @@ scores. Each returns value-free ``QualityIssue`` lists or plain projections of s
 
 from __future__ import annotations
 
+import itertools
+
 from koras_health_connect.abstractions.contracts import ContractModel
 from koras_health_connect.models import ActivityRecord, CanonicalRecord, MeasuredValue, SportType, WorkoutRecord
 from koras_health_connect.models.base import QualityIssue, QualitySeverity
@@ -209,6 +211,271 @@ def lap_totals_consistency(workout: WorkoutRecord, activity: ActivityRecord) -> 
     return out
 
 
+# --- HC-SDK-027..031 Walking, cycling, swimming, strength, multisport -------------------------------
+WALK_MAX_AVG_SPEED = 3.5  # m/s; above this a "walk" is likely mislabelled (data quality only)
+
+
+def activity_type_issues(record: CanonicalRecord) -> list[QualityIssue]:
+    out: list[QualityIssue] = []
+    if isinstance(record, ActivityRecord):
+        a = record
+        if (
+            a.sport in (SportType.WALKING, SportType.HIKING)
+            and a.avg_speed.value is not None
+            and a.avg_speed.value > WALK_MAX_AVG_SPEED
+        ):
+            out.append(_issue("WALK_SPEED_IMPLAUSIBLE", "avg_speed"))
+        if a.sport is SportType.SWIMMING:
+            env = a.swim_environment
+            if a.pool_length.is_present and env is not None and env.value == "open_water":
+                out.append(_issue("POOL_LENGTH_IN_OPEN_WATER", "pool_length", QualitySeverity.ERROR))
+            if env is None or env.value == "unknown":
+                out.append(_issue("SWIM_ENVIRONMENT_UNKNOWN", "swim_environment"))
+    if isinstance(record, WorkoutRecord):
+        w = record
+        if w.swim_lengths:
+            lengths = [sl.length.value for sl in w.swim_lengths]
+            if any(v is not None and v <= 0 for v in lengths):
+                out.append(_issue("SWIM_LENGTH_NOT_POSITIVE", "swim_lengths", QualitySeverity.ERROR))
+            if len({round(v, 3) for v in lengths if v is not None}) > 1:
+                out.append(_issue("SWIM_LENGTHS_INCONSISTENT", "swim_lengths"))
+        for i, st in enumerate(w.strength_sets):
+            if st.load.is_present and st.load.unit != "kg":
+                out.append(_issue("STRENGTH_LOAD_NOT_MASS", f"strength_sets[{i}]", QualitySeverity.ERROR))
+                break
+        if w.strength_sets and [s.index for s in w.strength_sets] != sorted({s.index for s in w.strength_sets}):
+            out.append(_issue("STRENGTH_SET_ORDER", "strength_sets"))
+        if w.cadence_semantic.value == "rpm" and w.route == () and any(s.power for s in w.samples):
+            pass  # indoor cycling without GPS is valid; nothing to flag
+    return out
+
+
+def swim_distance_consistency(activity: ActivityRecord, workout: WorkoutRecord) -> list[QualityIssue]:
+    """Compare reported lengths with reported distance; pool length is never used to invent distance."""
+    vals = [sl.length.value for sl in workout.swim_lengths]
+    if not vals or any(v is None for v in vals) or activity.distance.value is None:
+        return []
+    if abs(sum(v for v in vals if v is not None) - activity.distance.value) > 1.0:
+        return [_issue("SWIM_DISTANCE_MISMATCH", "swim_lengths")]
+    return []
+
+
+def multisport_issues(parent: ActivityRecord, legs: list[ActivityRecord]) -> list[QualityIssue]:
+    """Validate a multisport session and its legs. Totals are never summed or invented."""
+    out: list[QualityIssue] = []
+    if parent.sport is not SportType.MULTISPORT:
+        out.append(_issue("PARENT_NOT_MULTISPORT", "sport", QualitySeverity.ERROR))
+    for leg in legs:
+        if leg.parent_activity_id != parent.record_id:
+            out.append(_issue("LEG_PARENT_MISMATCH", "parent_activity_id", QualitySeverity.ERROR))
+    ordered = sorted(legs, key=lambda x: x.leg_index if x.leg_index is not None else -1)
+    if [x.leg_index for x in ordered] != list(range(len(ordered))):
+        out.append(_issue("LEG_INDEX_GAP", "leg_index"))
+    for a, b in itertools.pairwise(ordered):
+        if a.interval.end is not None and b.interval.start.utc < a.interval.end.utc:
+            out.append(_issue("LEG_OVERLAP", "legs"))
+            break
+    if parent.interval.end is not None:
+        for leg in ordered:
+            if leg.interval.start.utc < parent.interval.start.utc or (
+                leg.interval.end is not None and leg.interval.end.utc > parent.interval.end.utc
+            ):
+                out.append(_issue("LEG_OUTSIDE_SESSION", "legs"))
+                break
+    return out
+
+
+# --- HC-SDK-033..044, 046 Wellness metrics ---------------------------------------------------------
+class MetricRule(ContractModel):
+    units: frozenset[str]
+    kinds: frozenset[str] = frozenset({"sample", "aggregate"})
+    method_expected: bool = False
+    scale_required: bool = False
+    window_required: bool = False
+
+
+SCORE = frozenset({"score"})
+METRIC_RULES: dict[str, MetricRule] = {
+    "heart_rate": MetricRule(units=frozenset({"bpm"})),
+    "resting_heart_rate": MetricRule(
+        units=frozenset({"bpm"}), kinds=frozenset({"aggregate"}), window_required=True, method_expected=True
+    ),
+    "hrv": MetricRule(units=frozenset({"hrv_ms"}), method_expected=True, window_required=True),
+    "vo2_max": MetricRule(units=frozenset({"mL/kg/min"}), method_expected=True),
+    "recovery_score": MetricRule(units=SCORE, scale_required=True, window_required=True),
+    "readiness_score": MetricRule(units=SCORE, scale_required=True, window_required=True),
+    "stress": MetricRule(units=SCORE, scale_required=True),
+    "blood_oxygen": MetricRule(units=frozenset({"%"})),
+    "respiratory_rate": MetricRule(units=frozenset({"breaths/min"})),
+    "steps": MetricRule(units=frozenset({"count"}), kinds=frozenset({"aggregate"}), window_required=True),
+    "training_load": MetricRule(units=SCORE, method_expected=True, scale_required=True, window_required=True),
+    "hydration": MetricRule(units=frozenset({"mL"})),
+    "nutrition_energy": MetricRule(units=frozenset({"kcal"})),
+    "nutrition_protein": MetricRule(units=frozenset({"g"})),
+    "nutrition_carbohydrate": MetricRule(units=frozenset({"g"})),
+    "nutrition_fat": MetricRule(units=frozenset({"g"})),
+}
+HRV_METHODS = frozenset({"rmssd", "sdnn", "lnrmssd"})
+
+
+def wellness_issues(record: CanonicalRecord) -> list[QualityIssue]:
+    from koras_health_connect.models import WellnessObservation
+
+    if not isinstance(record, WellnessObservation):
+        return []
+    rule = METRIC_RULES.get(record.metric.value)
+    if rule is None:
+        return []
+    out: list[QualityIssue] = []
+    if record.value.is_present and record.value.unit not in rule.units:
+        out.append(_issue("METRIC_UNIT_MISMATCH", "value", QualitySeverity.ERROR))
+    if record.kind.value not in rule.kinds:
+        out.append(_issue("METRIC_KIND_UNEXPECTED", "kind", QualitySeverity.ERROR))
+    if rule.method_expected and not record.method:
+        out.append(_issue("METHOD_UNKNOWN", "method"))
+    if record.metric.value == "hrv" and record.method and record.method.lower() not in HRV_METHODS:
+        out.append(_issue("HRV_METHOD_UNRECOGNIZED", "method"))
+    if rule.scale_required and record.scale is None:
+        out.append(_issue("SCORE_WITHOUT_SCALE", "scale"))
+    if rule.window_required and record.interval.end is None:
+        out.append(_issue("WINDOW_MISSING", "interval", QualitySeverity.ERROR))
+    is_intake = record.metric.value.startswith("nutrition_") or record.metric.value == "hydration"
+    if is_intake and record.value.value is not None and record.value.value < 0:
+        out.append(_issue("NEGATIVE_QUANTITY", "value", QualitySeverity.ERROR))
+    if record.metric.value == "steps" and record.interval.start.local_date is None:
+        out.append(_issue("MISSING_LOCAL_DAY", "interval.start"))
+    return out
+
+
+def comparable(a: CanonicalRecord, b: CanonicalRecord) -> bool:
+    """True only when two observations measure the same thing the same way (same metric, unit, method,
+    scale and source). Vendor scores, HRV methods and body-composition methods are never equated."""
+    from koras_health_connect.models import BodyMeasurement, WellnessObservation
+
+    if isinstance(a, WellnessObservation) and isinstance(b, WellnessObservation):
+        return (a.metric, a.value.unit, (a.method or "").lower(), a.scale, a.provenance.source_id) == (
+            b.metric,
+            b.value.unit,
+            (b.method or "").lower(),
+            b.scale,
+            b.provenance.source_id,
+        )
+    if isinstance(a, BodyMeasurement) and isinstance(b, BodyMeasurement):
+        return (a.metric, a.value.unit, (a.method or "").lower()) == (
+            b.metric,
+            b.value.unit,
+            (b.method or "").lower(),
+        ) and a.method is not None
+    return False
+
+
+def daily_totals(observations: list[CanonicalRecord], metric: str = "steps") -> dict[tuple[str, str], float]:
+    """Source-reported daily totals keyed by (source, local date). Totals from different sources are kept
+    apart and never summed; multiple entries from one source for one day are reported, not added."""
+    from koras_health_connect.models import WellnessObservation
+
+    out: dict[tuple[str, str], float] = {}
+    for o in observations:
+        if not isinstance(o, WellnessObservation) or o.metric.value != metric or o.value.value is None:
+            continue
+        day = o.interval.start.local_date
+        if day is None:
+            continue
+        key = (o.provenance.source_id, day.isoformat())
+        if key in out:
+            raise ValueError("multiple daily totals for one source and day; resolve explicitly")
+        out[key] = o.value.value
+    return out
+
+
+# --- HC-SDK-036 Sleep duration and stages ----------------------------------------------------------
+SLEEP_STAGE_VOCAB: dict[str, str] = {
+    "awake": "awake",
+    "wake": "awake",
+    "light": "light",
+    "core": "light",
+    "n1": "light",
+    "n2": "light",
+    "deep": "deep",
+    "n3": "deep",
+    "slow_wave": "deep",
+    "rem": "rem",
+    "asleep": "asleep_unspecified",
+    "sleeping": "asleep_unspecified",
+    "out_of_bed": "out_of_bed",
+}
+
+
+def map_sleep_stage(label: str | None) -> str:
+    """Traceable stage mapping; unknown labels → 'unknown' (the source label is kept by the caller)."""
+    if not label:
+        return "unknown"
+    return SLEEP_STAGE_VOCAB.get(label.strip().lower().replace(" ", "_"), "unknown")
+
+
+def sleep_issues(record: CanonicalRecord) -> list[QualityIssue]:
+    from koras_health_connect.models import SleepSession
+
+    if not isinstance(record, SleepSession):
+        return []
+    out: list[QualityIssue] = []
+    if any(st.stage.value == "unknown" for st in record.stages):
+        out.append(_issue("UNKNOWN_SLEEP_STAGE", "stages"))
+    for st in record.stages:
+        mapped = map_sleep_stage(st.source_label)
+        if st.source_label and mapped not in ("unknown", st.stage.value):
+            out.append(_issue("STAGE_LABEL_MAPPING_MISMATCH", "stages"))
+            break
+    asleep = sum(
+        (st.interval.duration_seconds or 0)
+        for st in record.stages
+        if st.stage.value in ("light", "deep", "rem", "asleep_unspecified")
+    )
+    total = record.reported_total_sleep.value
+    if record.stages and total is not None and abs(total - asleep) > 15 * 60:
+        out.append(_issue("REPORTED_TOTAL_DIFFERS_FROM_STAGES", "reported_total_sleep"))
+    return out
+
+
+# --- HC-SDK-047 Running dynamics -------------------------------------------------------------------
+DYNAMICS_RANGES = {
+    "vertical_oscillation_mm": (20.0, 200.0),
+    "ground_contact_time_ms": (100.0, 600.0),
+    "stride_length_m": (0.3, 3.5),
+}
+
+
+def running_dynamics_issues(record: CanonicalRecord) -> list[QualityIssue]:
+    if not isinstance(record, WorkoutRecord):
+        return []
+    for i, s in enumerate(record.samples):
+        for name, (lo, hi) in DYNAMICS_RANGES.items():
+            v = getattr(s, name)
+            if v is not None and not lo <= v <= hi:
+                return [_issue("RUNNING_DYNAMICS_OUT_OF_RANGE", f"samples[{i}].{name}", QualitySeverity.ERROR)]
+    return []
+
+
+# --- HC-SDK-050 Personal records and race results --------------------------------------------------
+def performance_issues(record: CanonicalRecord) -> list[QualityIssue]:
+    from koras_health_connect.models import PerformanceRecord
+    from koras_health_connect.models.performance import DISTANCE_CATEGORIES
+
+    if not isinstance(record, PerformanceRecord):
+        return []
+    out: list[QualityIssue] = []
+    if record.timing_status.value in ("disputed", "unknown"):
+        out.append(_issue("TIMING_NOT_CONFIRMED", "timing_status"))
+    if record.distance_category != "unknown" and record.distance_category not in DISTANCE_CATEGORIES:
+        out.append(_issue("DISTANCE_CATEGORY_UNSUPPORTED", "distance_category"))
+    nominal = DISTANCE_CATEGORIES.get(record.distance_category)
+    if nominal and record.distance.value is not None and abs(record.distance.value - nominal) > 0.02 * nominal:
+        out.append(_issue("DISTANCE_CATEGORY_MISMATCH", "distance"))
+    if record.elapsed_time.status.value == "missing":
+        out.append(_issue("ELAPSED_TIME_MISSING", "elapsed_time"))
+    return out
+
+
 def domain_issues(record: CanonicalRecord) -> list[QualityIssue]:
     out: list[QualityIssue] = []
     if isinstance(record, ActivityRecord):
@@ -218,4 +485,9 @@ def domain_issues(record: CanonicalRecord) -> list[QualityIssue]:
     out.extend(gps_issues(record))
     out.extend(cadence_issues(record))
     out.extend(lap_issues(record))
+    out.extend(activity_type_issues(record))
+    out.extend(wellness_issues(record))
+    out.extend(sleep_issues(record))
+    out.extend(running_dynamics_issues(record))
+    out.extend(performance_issues(record))
     return out

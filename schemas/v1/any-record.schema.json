@@ -697,6 +697,136 @@
       "title": "ObservationKind",
       "type": "string"
     },
+    "PerformanceKind": {
+      "enum": [
+        "personal_record",
+        "race_result"
+      ],
+      "title": "PerformanceKind",
+      "type": "string"
+    },
+    "PerformanceRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "activity_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity Id"
+        },
+        "distance": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "distance_category": {
+          "default": "unknown",
+          "maxLength": 128,
+          "title": "Distance Category",
+          "type": "string"
+        },
+        "elapsed_time": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "event_name": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Event Name"
+        },
+        "extensions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ProviderMetric"
+          },
+          "maxItems": 64,
+          "title": "Extensions",
+          "type": "array"
+        },
+        "interval": {
+          "$ref": "#/$defs/TimeInterval"
+        },
+        "kind": {
+          "$ref": "#/$defs/PerformanceKind"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityReport"
+        },
+        "record_id": {
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "performance",
+          "default": "performance",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "1.0.0",
+          "pattern": "^1\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/RecordScope"
+        },
+        "sport_label": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sport Label"
+        },
+        "timing_status": {
+          "$ref": "#/$defs/TimingStatus",
+          "default": "unknown"
+        }
+      },
+      "required": [
+        "record_id",
+        "scope",
+        "provenance",
+        "interval",
+        "kind"
+      ],
+      "title": "PerformanceRecord",
+      "type": "object"
+    },
     "Provenance": {
       "additionalProperties": false,
       "properties": {
@@ -1563,6 +1693,16 @@
       "title": "TimeInterval",
       "type": "object"
     },
+    "TimingStatus": {
+      "enum": [
+        "official",
+        "device",
+        "disputed",
+        "unknown"
+      ],
+      "title": "TimingStatus",
+      "type": "string"
+    },
     "TrackPoint": {
       "additionalProperties": false,
       "description": "Precise location. Classified LOCATION; excluded from default exports and AI disclosure.",
@@ -1945,6 +2085,7 @@
     "mapping": {
       "activity": "#/$defs/ActivityRecord",
       "body": "#/$defs/BodyMeasurement",
+      "performance": "#/$defs/PerformanceRecord",
       "sleep": "#/$defs/SleepSession",
       "wellness": "#/$defs/WellnessObservation",
       "workout": "#/$defs/WorkoutRecord"
@@ -1966,6 +2107,9 @@
     },
     {
       "$ref": "#/$defs/BodyMeasurement"
+    },
+    {
+      "$ref": "#/$defs/PerformanceRecord"
     }
   ],
   "x-koras-schema-version": "1.0.0"
