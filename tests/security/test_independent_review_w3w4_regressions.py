@@ -289,3 +289,23 @@ def test_rejected_token_already_replaced_is_not_refreshed_again():
     second = e["manager"].access_token(e["ctx"], e["oauth"], rejected_token="at-0")  # stale rejection
     assert first == second == "at-new"
     assert len([x for x in e["transport"].requests if x.url == f"{BASE}/token"]) == 1
+
+
+# --- W2: physically impossible values are invalid, not VALID ---
+@pytest.mark.feature("HC-SDK-069")
+@pytest.mark.parametrize(
+    ("metric", "value", "unit", "method"),
+    [
+        ("vo2_max", -3, "mL/kg/min", "lab"),
+        ("vo2_max", 400, "mL/kg/min", "lab"),
+        ("active_energy", -500, "kcal", None),
+        ("daily_distance", -10, "m", None),
+        ("active_minutes", 2000, "min", None),
+        ("floors", -1, "count", None),
+    ],
+)
+def test_impossible_wellness_values_are_invalid(metric, value, unit, method):
+    from tests.unit.metrics.w3_helpers import codes, obs, status
+
+    record = obs(metric, value, unit, rid="bad", method=method)
+    assert status(record) == "invalid" and "OUT_OF_RANGE" in codes(record)

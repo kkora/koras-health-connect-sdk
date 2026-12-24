@@ -347,17 +347,34 @@ def wellness_issues(record: CanonicalRecord) -> list[QualityIssue]:
     return out
 
 
+#: Metrics whose value depends on how it was measured: without a stated method they are never comparable.
+METHOD_SENSITIVE = frozenset({"hrv", "vo2_max", "resting_heart_rate", "training_load"})
+
+
 def comparable(a: CanonicalRecord, b: CanonicalRecord) -> bool:
     """True only when two observations measure the same thing the same way (same metric, unit, method,
-    scale and source). Vendor scores, HRV methods and body-composition methods are never equated."""
+    scale, kind, aggregation and source). Vendor scores, HRV methods and body-composition methods are never
+    equated, and a method-sensitive metric with no stated method is comparable with nothing."""
     from koras_health_connect.models import BodyMeasurement, WellnessObservation
 
     if isinstance(a, WellnessObservation) and isinstance(b, WellnessObservation):
-        return (a.metric, a.value.unit, (a.method or "").lower(), a.scale, a.provenance.source_id) == (
+        if a.metric.value in METHOD_SENSITIVE and not (a.method and b.method):
+            return False
+        return (
+            a.metric,
+            a.value.unit,
+            (a.method or "").lower(),
+            a.scale,
+            a.kind,
+            a.aggregation,
+            a.provenance.source_id,
+        ) == (
             b.metric,
             b.value.unit,
             (b.method or "").lower(),
             b.scale,
+            b.kind,
+            b.aggregation,
             b.provenance.source_id,
         )
     if isinstance(a, BodyMeasurement) and isinstance(b, BodyMeasurement):
@@ -369,12 +386,26 @@ def comparable(a: CanonicalRecord, b: CanonicalRecord) -> bool:
     return False
 
 
-def daily_totals(observations: list[CanonicalRecord], metric: str = "steps") -> dict[tuple[str, str], float]:
-    """Source-reported daily totals keyed by (source, local date). Totals from different sources are kept
-    apart and never summed; multiple entries from one source for one day are reported, not added."""
-    from koras_health_connect.models import WellnessObservation
+class DailyTotalConflict(ContractModel):
+    source_id: str
+    local_date: str
+    reason: str  # "multiple_totals" | "not_a_daily_window" | "not_a_sum"
+
+
+def daily_totals(
+    observations: list[CanonicalRecord], metric: str = "steps"
+) -> tuple[dict[tuple[str, str], float], list[DailyTotalConflict]]:
+    """Source-reported daily totals keyed by (source, local date), plus what could not be used.
+
+    Only SUM aggregates whose window covers exactly one local day (22–26 h, allowing DST days) count.
+    Totals from different sources are kept apart and never summed; several totals from one source for one
+    day are reported as a conflict and none of them is chosen.
+    """
+    from koras_health_connect.models import Aggregation, ObservationKind, WellnessObservation
 
     out: dict[tuple[str, str], float] = {}
+    conflicts: list[DailyTotalConflict] = []
+    duplicated: set[tuple[str, str]] = set()
     for o in observations:
         if not isinstance(o, WellnessObservation) or o.metric.value != metric or o.value.value is None:
             continue
@@ -382,10 +413,23 @@ def daily_totals(observations: list[CanonicalRecord], metric: str = "steps") -> 
         if day is None:
             continue
         key = (o.provenance.source_id, day.isoformat())
-        if key in out:
-            raise ValueError("multiple daily totals for one source and day; resolve explicitly")
+        end = o.interval.end
+        hours = (end.utc - o.interval.start.utc).total_seconds() / 3600 if end is not None else 0.0
+        if o.kind is not ObservationKind.AGGREGATE or not 22 <= hours <= 26:
+            conflicts.append(DailyTotalConflict(source_id=key[0], local_date=key[1], reason="not_a_daily_window"))
+            continue
+        if o.aggregation is not Aggregation.SUM:
+            conflicts.append(DailyTotalConflict(source_id=key[0], local_date=key[1], reason="not_a_sum"))
+            continue
+        if key in out or key in duplicated:
+            duplicated.add(key)
+            out.pop(key, None)
+            continue
         out[key] = o.value.value
-    return out
+    conflicts.extend(
+        DailyTotalConflict(source_id=s, local_date=d, reason="multiple_totals") for s, d in sorted(duplicated)
+    )
+    return out, conflicts
 
 
 # --- HC-SDK-036 Sleep duration and stages ----------------------------------------------------------

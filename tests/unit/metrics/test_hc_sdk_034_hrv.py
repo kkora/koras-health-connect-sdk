@@ -22,3 +22,10 @@ def test_unknown_method_marked_and_units_enforced():
 
 def test_window_required():
     assert "WINDOW_MISSING" in codes(obs("hrv", 45, "hrv_ms", method="rmssd", kind=ObservationKind.SAMPLE, end=None))
+
+
+def test_methodless_hrv_is_comparable_with_nothing_and_impossible_values_invalid():
+    a = obs("hrv", 45, "hrv_ms", rid="m1")
+    b = obs("hrv", 45, "hrv_ms", rid="m2")
+    assert not comparable(a, b)  # unknown methods are never equated
+    assert status(obs("hrv", -40, "hrv_ms", rid="neg", method="rmssd")) == "invalid"

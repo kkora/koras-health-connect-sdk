@@ -49,6 +49,12 @@ PLAUSIBLE: dict[str, tuple[float, float]] = {
     "height": (0.3, 2.8),
     "energy_session": (0.0, 50_000.0),
     "steps_day": (0.0, 500_000.0),
+    "hrv_ms": (0.1, 1000.0),  # also covers lnRMSSD-scaled values
+    "vo2_max": (5.0, 100.0),
+    "energy_day": (0.0, 50_000.0),
+    "distance_day": (0.0, 1_000_000.0),
+    "minutes_day": (0.0, 1440.0),
+    "floors_day": (0.0, 10_000.0),
 }
 MAX_ACTIVITY_DURATION = timedelta(days=10)
 FUTURE_TOLERANCE = timedelta(days=1)
@@ -183,6 +189,14 @@ def _wellness(o: WellnessObservation, c: _Collector) -> None:
         WellnessMetric.RESTING_HEART_RATE: "heart_rate",
         WellnessMetric.BLOOD_OXYGEN: "blood_oxygen",
         WellnessMetric.RESPIRATORY_RATE: "respiratory_rate",
+        WellnessMetric.HRV: "hrv_ms",
+        WellnessMetric.VO2_MAX: "vo2_max",
+        WellnessMetric.ACTIVE_ENERGY: "energy_day",
+        WellnessMetric.TOTAL_ENERGY: "energy_day",
+        WellnessMetric.BASAL_ENERGY: "energy_day",
+        WellnessMetric.DAILY_DISTANCE: "distance_day",
+        WellnessMetric.ACTIVE_MINUTES: "minutes_day",
+        WellnessMetric.FLOORS: "floors_day",
     }.get(o.metric)
     if key:
         c.range(o.value, key, "value")
