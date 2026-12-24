@@ -224,6 +224,71 @@ def _body(b: BodyMeasurement, c: _Collector) -> None:
         c.add("METHOD_UNKNOWN", "method", QualitySeverity.WARNING)
 
 
+_SAMPLE_RANGES = {
+    "heart_rate": "heart_rate",
+    "speed": "speed",
+    "power": "power",
+    "cadence": "cadence",
+    "altitude": "altitude",
+    "temperature": "temperature",
+}
+_LAP_RANGES = {
+    "avg_heart_rate": "heart_rate",
+    "max_heart_rate": "heart_rate",
+    "avg_speed": "speed",
+    "avg_power": "power",
+    "avg_cadence": "cadence",
+}
+
+
+def sanitize_samples[R: CanonicalRecord](record: R) -> tuple[R, int]:
+    """Remove implausible individual sample/lap values instead of discarding the whole record (HC-SDK-032).
+
+    Out-of-range sample readings (including a zero heart rate) are cleared to ``None`` and out-of-range lap
+    summaries become ``INVALID`` measured values; the change is recorded as a lineage step so the record
+    states that values were removed. Returns the record and the number of values removed.
+    """
+    if not isinstance(record, WorkoutRecord):
+        return record, 0
+    removed = 0
+    samples = []
+    for s in record.samples:
+        changes: dict[str, Any] = {}
+        for name, key in _SAMPLE_RANGES.items():
+            v = getattr(s, name)
+            lo, hi = PLAUSIBLE[key]
+            if v is not None and (not lo <= v <= hi or (name == "heart_rate" and v == 0)):
+                changes[name] = None
+        if s.distance is not None and s.distance < 0:
+            changes["distance"] = None
+        removed += len(changes)
+        samples.append(s.model_copy(update=changes) if changes else s)
+    laps = []
+    for lap in record.laps:
+        changes = {}
+        for name, key in _LAP_RANGES.items():
+            mv = getattr(lap, name)
+            lo, hi = PLAUSIBLE[key]
+            if mv.value is not None and not lo <= mv.value <= hi:
+                changes[name] = MeasuredValue.invalid(mv.original_value, mv.original_unit)
+        removed += len(changes)
+        laps.append(lap.validated_copy(**changes) if changes else lap)
+    if not removed:
+        return record, 0
+    from koras_health_connect._version import __version__
+    from koras_health_connect.models.provenance import TransformationStep
+
+    step = TransformationStep(
+        step="quality.values_removed",
+        component="normalization.quality",
+        component_version=__version__,
+        note=f"{removed} implausible values removed",
+    )
+    return record.validated_copy(
+        samples=tuple(samples), laps=tuple(laps), provenance=record.provenance.with_step(step)
+    ), removed
+
+
 def validate_record(record: CanonicalRecord, *, now: datetime | None = None) -> QualityReport:
     """Run semantic checks and return a deterministic report (issues sorted by path, code).
 
