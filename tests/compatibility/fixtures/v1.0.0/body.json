@@ -1,0 +1,51 @@
+{
+ "extensions": [],
+ "interval": {
+  "end": null,
+  "start": {
+   "local_date": "2026-01-05",
+   "original_offset_minutes": 60,
+   "original_zone": null,
+   "utc": "2026-01-05T06:00:00Z",
+   "utc_is_assumed": false,
+   "zone_status": "offset_only"
+  }
+ },
+ "method": "scale",
+ "metric": "weight",
+ "provenance": {
+  "adapter_id": "synthetic.simulator",
+  "adapter_version": "0.1.0",
+  "consent_grant_id": null,
+  "decision_id": null,
+  "file_fingerprint": null,
+  "ingested_at": "2026-06-01T00:00:00Z",
+  "lineage": [],
+  "policy_version": null,
+  "record_locator": null,
+  "sdk_version": "0.1.0",
+  "source_id": "synthetic",
+  "source_namespace": "synthetic",
+  "source_record_id": "weight-2026-0",
+  "source_record_version": "1"
+ },
+ "quality": {
+  "issues": [],
+  "status": "unchecked"
+ },
+ "record_id": "622cbfa7-d673-5766-aa02-078e5ceed928",
+ "record_type": "body",
+ "schema_version": "1.0.0",
+ "scope": {
+  "subject_id": "fixture-subject",
+  "tenant_id": "fixture-tenant"
+ },
+ "source_metric_name": null,
+ "value": {
+  "original_unit": "kg",
+  "original_value": 71.11,
+  "status": "present",
+  "unit": "kg",
+  "value": 71.11
+ }
+}

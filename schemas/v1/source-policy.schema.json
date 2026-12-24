@@ -1,0 +1,219 @@
+{
+  "$defs": {
+    "DataCategory": {
+      "description": "Coarse data categories used by consent grants and source policies.",
+      "enum": [
+        "activity",
+        "workout",
+        "heart_rate",
+        "wellness",
+        "sleep",
+        "body",
+        "energy",
+        "location",
+        "nutrition",
+        "provider_extension",
+        "connection"
+      ],
+      "title": "DataCategory",
+      "type": "string"
+    },
+    "Destination": {
+      "description": "Where data is going after the SDK hands it over.",
+      "enum": [
+        "consumer_storage",
+        "user_display",
+        "user_export",
+        "ai_assistant",
+        "third_party"
+      ],
+      "title": "Destination",
+      "type": "string"
+    },
+    "Purpose": {
+      "description": "Why data is being processed. Consent and source policy are evaluated per purpose.",
+      "enum": [
+        "sync",
+        "display",
+        "analytics",
+        "export",
+        "ai_disclosure",
+        "support",
+        "deletion"
+      ],
+      "title": "Purpose",
+      "type": "string"
+    },
+    "SourceStatus": {
+      "enum": [
+        "approved",
+        "approved_offline",
+        "test_only",
+        "candidate",
+        "disabled",
+        "policy_hold"
+      ],
+      "title": "SourceStatus",
+      "type": "string"
+    }
+  },
+  "$id": "https://github.com/kkora/koras-health-connect-sdk/schemas/v1/source-policy.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "ai_disclosure_categories": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DataCategory"
+      },
+      "title": "Ai Disclosure Categories",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "ai_extensions_allowed": {
+      "default": false,
+      "title": "Ai Extensions Allowed",
+      "type": "boolean"
+    },
+    "ai_location_allowed": {
+      "default": false,
+      "title": "Ai Location Allowed",
+      "type": "boolean"
+    },
+    "allowed_categories": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DataCategory"
+      },
+      "title": "Allowed Categories",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "allowed_destinations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Destination"
+      },
+      "title": "Allowed Destinations",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "allowed_purposes": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Purpose"
+      },
+      "title": "Allowed Purposes",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "approval_evidence_ref": {
+      "anyOf": [
+        {
+          "maxLength": 256,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Approval Evidence Ref"
+    },
+    "expires_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expires At"
+    },
+    "export_allowed": {
+      "default": false,
+      "title": "Export Allowed",
+      "type": "boolean"
+    },
+    "extension_namespaces": {
+      "default": [],
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]{1,31}\\.[a-z][a-z0-9_.]{1,63}$",
+        "type": "string"
+      },
+      "title": "Extension Namespaces",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "live_access": {
+      "default": false,
+      "title": "Live Access",
+      "type": "boolean"
+    },
+    "location_allowed": {
+      "default": false,
+      "title": "Location Allowed",
+      "type": "boolean"
+    },
+    "policy_version": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "redistribution_allowed": {
+      "default": false,
+      "title": "Redistribution Allowed",
+      "type": "boolean"
+    },
+    "retention_max_age_days": {
+      "additionalProperties": {
+        "maximum": 36500,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/DataCategory"
+      },
+      "title": "Retention Max Age Days",
+      "type": "object"
+    },
+    "source_id": {
+      "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+      "title": "Source Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/SourceStatus"
+    },
+    "upstream_deletion_allowed": {
+      "default": false,
+      "title": "Upstream Deletion Allowed",
+      "type": "boolean"
+    },
+    "valid_from": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Valid From"
+    }
+  },
+  "required": [
+    "source_id",
+    "policy_version",
+    "status"
+  ],
+  "title": "SourcePolicy",
+  "type": "object",
+  "x-koras-schema-version": "1.0.0"
+}

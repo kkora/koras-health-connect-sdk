@@ -1,0 +1,1025 @@
+{
+  "info": {
+    "_postman_id": "51c112cd-c3fa-5b47-95c6-2027f3b24ded",
+    "name": "KORAS Health Connect reference API (synthetic, local)",
+    "description": "End-to-end scenario against the local reference API: consent, policy denial, sync, replay, held providers, offline import, AI disclosure gating, export, deletion, audit and revocation. Synthetic data only; the API binds to loopback and contacts no provider.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Scenario",
+      "item": [
+        {
+          "id": "e8bb0a73-9dc4-5f9d-b764-feb2411ebf8b",
+          "name": "Meta: Health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Features: HC-SDK-090"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('safety posture', () => { const b = pm.response.json();",
+                  "  pm.expect(b.mode).to.eql('synthetic'); pm.expect(b.live_providers).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "4ceaed20-ab9f-5240-ac9e-f2689e0e9e82",
+          "name": "Meta: Reject missing API key",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "records"
+              ]
+            },
+            "description": "Features: HC-SDK-090"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('typed error', () => pm.expect(pm.response.json().error.code).to.eql('HC-AUTH-001'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "82181eaa-8404-5ee6-b6cb-cc3138824845",
+          "name": "Sources: List sources and catalog",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/sources",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sources"
+              ]
+            },
+            "description": "Features: HC-SDK-087, HC-SDK-001, HC-SDK-002, HC-SDK-007"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('held providers stay on hold', () => { const s = {};",
+                  "  pm.response.json().policies.forEach(p => s[p.source_id] = p.status);",
+                  "  pm.expect(s.strava).to.eql('policy_hold'); pm.expect(s.oura).to.eql('policy_hold'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "58e0b7a7-69df-54a8-a2ba-ba70572d3580",
+          "name": "Sync: Sync without consent is denied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/sources/synthetic/sync",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sources",
+                "synthetic",
+                "sync"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categories\": [\n    \"activity\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Features: HC-SDK-082, HC-SDK-055"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('denied', () => pm.expect(pm.response.json().status).to.eql('denied'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "330ecde2-0389-5a76-9022-80074f1feff3",
+          "name": "Consent: Grant consent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/consents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "consents"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grant_id\": \"pm-grant\",\n  \"source_id\": \"synthetic\",\n  \"categories\": [\n    \"activity\",\n    \"heart_rate\",\n    \"workout\",\n    \"location\"\n  ],\n  \"purposes\": [\n    \"sync\",\n    \"display\",\n    \"ai_disclosure\",\n    \"export\",\n    \"deletion\"\n  ],\n  \"destinations\": [\n    \"consumer_storage\",\n    \"user_display\",\n    \"ai_assistant\",\n    \"user_export\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Features: HC-SDK-022"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('grant recorded', () => pm.expect(pm.response.json().grant_id).to.eql('pm-grant'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "f1f8a7ea-5f27-5315-8c5d-02849051bc1c",
+          "name": "Sync: Manual sync",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/sources/synthetic/sync",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sources",
+                "synthetic",
+                "sync"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categories\": [\n    \"activity\"\n  ],\n  \"page_size\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Features: HC-SDK-055, HC-SDK-060, HC-SDK-088"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('completed', () => { const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql('completed'); pm.expect(b.records_persisted).to.be.above(0);",
+                  "  pm.collectionVariables.set('persisted', b.records_persisted); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "67af3981-1580-59b6-b8a0-d7bc90584cc5",
+          "name": "Sync: Replay is deduplicated",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/sources/synthetic/sync",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sources",
+                "synthetic",
+                "sync"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categories\": [\n    \"activity\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Features: HC-SDK-057, HC-SDK-060"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('nothing new persisted', () => pm.expect(pm.response.json().records_persisted).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "88ab208f-8e2b-5aeb-9ee2-e8187ec546fc",
+          "name": "Records: List records",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/records?source_id=synthetic",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "records"
+              ],
+              "query": [
+                {
+                  "key": "source_id",
+                  "value": "synthetic"
+                }
+              ]
+            },
+            "description": "Features: HC-SDK-085, HC-SDK-071"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('count matches sync', () =>",
+                  "  pm.expect(pm.response.json().count).to.eql(Number(pm.collectionVariables.get('persisted'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "643dab2c-9b9e-52d4-996d-5ccfe680174f",
+          "name": "Sync: Held provider is refused",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/sources/strava/sync",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sources",
+                "strava",
+                "sync"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categories\": [\n    \"activity\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Features: HC-SDK-002"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('policy error', () => pm.expect(pm.response.json().error.category).to.eql('policy'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "53388b0d-12d2-5896-b061-bad052e214fd",
+          "name": "Import: Import synthetic GPX without consent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/gpx+xml"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/imports/gpx",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "imports",
+                "gpx"
+              ]
+            },
+            "body": {
+              "mode": "file",
+              "file": {
+                "src": "fixtures/synthetic-run.gpx"
+              }
+            },
+            "description": "Features: HC-SDK-013"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('denied', () => pm.expect(pm.response.json().status).to.eql('denied'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "d1fe59c9-433c-5876-9902-8ba0c15c5d8b",
+          "name": "Consent: Grant file consent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/consents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "consents"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grant_id\": \"pm-gpx\",\n  \"source_id\": \"file.gpx\",\n  \"categories\": [\n    \"activity\",\n    \"heart_rate\",\n    \"location\",\n    \"workout\"\n  ],\n  \"purposes\": [\n    \"sync\"\n  ],\n  \"destinations\": [\n    \"consumer_storage\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Features: HC-SDK-022"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "145062d3-5efc-54dc-a2d2-b97938077f70",
+          "name": "Import: Import synthetic GPX",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/gpx+xml"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/imports/gpx",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "imports",
+                "gpx"
+              ]
+            },
+            "body": {
+              "mode": "file",
+              "file": {
+                "src": "fixtures/synthetic-run.gpx"
+              }
+            },
+            "description": "Features: HC-SDK-013, HC-SDK-051"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('imported', () => pm.expect(pm.response.json().status).to.eql('completed'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "14419101-d2c6-59e6-a4de-6ad393d8efce",
+          "name": "Privacy: AI disclosure decision",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/ai-disclosures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ai-disclosures"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_id\": \"synthetic\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Features: HC-SDK-075, HC-SDK-076"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('location withheld', () => { const b = pm.response.json();",
+                  "  pm.expect(b.allowed).to.eql(true); pm.expect(JSON.stringify(b.payload)).to.not.include('route'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "de25b979-5ce1-5d11-a07d-de64c8f0eef5",
+          "name": "Privacy: Export CSV",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/exports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "exports"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_id\": \"synthetic\",\n  \"format\": \"csv\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Features: HC-SDK-081"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('exported', () => pm.expect(pm.response.json().exported).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "ada2af38-2825-50c2-814c-a2c1f13b3e91",
+          "name": "Privacy: Delete activity data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/deletions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "deletions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_id\": \"synthetic\",\n  \"request_id\": \"pm-delete-0001\",\n  \"categories\": [\n    \"activity\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Features: HC-SDK-078"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 202', () => pm.response.to.have.status(202));",
+                  "pm.test('complete with receipt', () => { const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql('complete'); pm.expect(b.receipts.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "7f8fa00f-84de-5a7a-a354-a60b311edaee",
+          "name": "Privacy: Audit trail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/audit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "audit"
+              ]
+            },
+            "description": "Features: HC-SDK-080"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('pseudonymous', () => pm.expect(JSON.stringify(pm.response.json()))",
+                  "  .to.not.include(pm.environment.get('subjectId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "3da9a0b2-f560-5dd8-b584-52e39e42da61",
+          "name": "Consent: Revoke consent",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/consents/pm-grant",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "consents",
+                "pm-grant"
+              ]
+            },
+            "description": "Features: HC-SDK-079"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('revoked with completed cleanup', () => { const b = pm.response.json();",
+                  "  pm.expect(b.revoked).to.eql(true);",
+                  "  b.cleanup_tasks.forEach(t => pm.expect(t.status).to.eql('completed')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "24413842-9534-57fa-b6ab-e533506bd7c8",
+          "name": "Records: Stored records removed after revocation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/records?source_id=synthetic",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "records"
+              ],
+              "query": [
+                {
+                  "key": "source_id",
+                  "value": "synthetic"
+                }
+              ]
+            },
+            "description": "Features: HC-SDK-079"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('nothing left', () => pm.expect(pm.response.json().count).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "9e639cbd-c9a1-55f6-9185-d1136de8db5e",
+          "name": "Sync: Sync after revocation is denied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "X-Subject-Id",
+                "value": "{{subjectId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/sources/synthetic/sync",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sources",
+                "synthetic",
+                "sync"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categories\": [\n    \"activity\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Features: HC-SDK-079, HC-SDK-082"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('denied', () => pm.expect(pm.response.json().status).to.eql('denied'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "persisted",
+      "value": "0"
+    }
+  ]
+}

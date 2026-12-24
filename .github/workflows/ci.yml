@@ -1,0 +1,166 @@
+# Continuous integration for the KORAS Health Connect SDK.
+# Validates and tests only: there is no publish, release, tag or deploy step, and the workflow has read-only
+# repository permissions. Live provider access stays disabled (the test suite blocks non-loopback sockets).
+# Actions are pinned to full commit SHAs, each verified against its release tag on 2026-12-24 (tag shown in the comment).
+name: ci
+
+on:
+  push:
+    branches: [develop, main, "feat/**", "fix/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: python -m pip install --upgrade "pip>=25.1" && python -m pip install -e . --group lint --group test
+      - name: Ruff
+        run: |
+          ruff check src tests tooling samples
+          ruff format --check src tests tooling samples
+      - name: Mypy (strict)
+        run: mypy src
+
+  test:
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: python -m pip install --upgrade "pip>=25.1" && python -m pip install -e . --group test
+      - name: Tests with coverage
+        run: >
+          python -m pytest -q tests
+          --junitxml=build/test-results/junit.xml
+          --cov=koras_health_connect --cov-branch --cov-report=json:build/coverage.json
+      - name: Coverage gates
+        run: python tooling/check_coverage.py build/coverage.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: test-results-${{ matrix.os }}-py${{ matrix.python }}
+          path: |
+            build/test-results/junit.xml
+            build/coverage.json
+          retention-days: 14
+
+  conformance:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the baseline comparison reads the baseline commit
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: python -m pip install --upgrade "pip>=25.1" && python -m pip install -e . --group test
+      - name: Planning baseline (preserved validator, unmodified)
+        run: python tooling/validate_baseline.py
+      - name: Implementation conformance
+        run: python tooling/validate_implementation.py
+      - name: Generated artifacts are current
+        run: |
+          python tooling/export_schemas.py --check
+          python tooling/api_snapshot.py --check
+          python tooling/postman/build_collection.py --check
+
+  security:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: python -m pip install --upgrade "pip>=25.1" && python -m pip install -e . --group security
+      - name: Secret scan
+        run: python tooling/scan_secrets.py
+      - name: Bandit (medium and above fail)
+        run: bandit -q -r src -ll
+      - name: Dependency vulnerabilities
+        run: pip-audit --progress-spinner off --skip-editable
+      - name: Licence policy (no copyleft in the installed set)
+        run: >
+          pip-licenses --partial-match
+          --fail-on "GNU General Public License;GPL;AGPL;LGPL;SSPL;European Union Public Licence"
+
+  package:
+    needs: [test, conformance, security]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: python -m pip install --upgrade "pip>=25.1" && python -m pip install --group release --group security
+      - name: Build, clean install, smoke test, artifact secret scan, SBOM, checksums (no publish)
+        run: python tooling/release_check.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distribution-candidate
+          path: |
+            dist/
+            build/release/
+          retention-days: 14
+
+  postman:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Install
+        run: python -m pip install --upgrade "pip>=25.1" && python -m pip install -e . --group test
+      - name: Newman scenario against the loopback reference API
+        run: python tooling/postman/run_newman.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: newman-reports
+          path: build/postman/
+          retention-days: 14

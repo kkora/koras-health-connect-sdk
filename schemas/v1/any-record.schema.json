@@ -1,0 +1,2116 @@
+{
+  "$defs": {
+    "ActivityRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "active_energy": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "avg_cadence": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "avg_heart_rate": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "avg_power": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "avg_speed": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "cadence_semantic": {
+          "$ref": "#/$defs/CadenceSemantic",
+          "default": "unknown"
+        },
+        "distance": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "elapsed_time": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "extensions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ProviderMetric"
+          },
+          "maxItems": 64,
+          "title": "Extensions",
+          "type": "array"
+        },
+        "indoor": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Indoor"
+        },
+        "interval": {
+          "$ref": "#/$defs/TimeInterval"
+        },
+        "leg_index": {
+          "anyOf": [
+            {
+              "maximum": 64,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Leg Index"
+        },
+        "max_heart_rate": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "max_power": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "max_speed": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "moving_time": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "parent_activity_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Activity Id"
+        },
+        "pool_length": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityReport"
+        },
+        "record_id": {
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "activity",
+          "default": "activity",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "1.0.0",
+          "pattern": "^1\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/RecordScope"
+        },
+        "source_sport": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Sport"
+        },
+        "sport": {
+          "$ref": "#/$defs/SportType",
+          "default": "unknown"
+        },
+        "sub_sport": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sub Sport"
+        },
+        "swim_environment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SwimEnvironment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "total_ascent": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "total_descent": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "total_energy": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "workout_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Workout Id"
+        }
+      },
+      "required": [
+        "record_id",
+        "scope",
+        "provenance",
+        "interval"
+      ],
+      "title": "ActivityRecord",
+      "type": "object"
+    },
+    "Aggregation": {
+      "enum": [
+        "point",
+        "average",
+        "minimum",
+        "maximum",
+        "sum",
+        "last",
+        "unknown"
+      ],
+      "title": "Aggregation",
+      "type": "string"
+    },
+    "BodyMeasurement": {
+      "additionalProperties": false,
+      "properties": {
+        "extensions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ProviderMetric"
+          },
+          "maxItems": 64,
+          "title": "Extensions",
+          "type": "array"
+        },
+        "interval": {
+          "$ref": "#/$defs/TimeInterval"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "metric": {
+          "$ref": "#/$defs/BodyMetric"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityReport"
+        },
+        "record_id": {
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "body",
+          "default": "body",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "1.0.0",
+          "pattern": "^1\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/RecordScope"
+        },
+        "source_metric_name": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Metric Name"
+        },
+        "value": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        }
+      },
+      "required": [
+        "record_id",
+        "scope",
+        "provenance",
+        "interval",
+        "metric"
+      ],
+      "title": "BodyMeasurement",
+      "type": "object"
+    },
+    "BodyMetric": {
+      "enum": [
+        "weight",
+        "height",
+        "bmi",
+        "body_fat_percent",
+        "lean_mass",
+        "muscle_mass",
+        "bone_mass",
+        "body_water_percent",
+        "visceral_fat_rating",
+        "other"
+      ],
+      "title": "BodyMetric",
+      "type": "string"
+    },
+    "CadenceSemantic": {
+      "enum": [
+        "rpm",
+        "spm",
+        "strides_per_minute",
+        "strokes_per_minute",
+        "unknown"
+      ],
+      "title": "CadenceSemantic",
+      "type": "string"
+    },
+    "Instant": {
+      "additionalProperties": false,
+      "description": "A point in time normalized to UTC with original zone metadata (HC-SDK-067).\n\nWhen ``zone_status`` is UNKNOWN the source supplied a naive local time; ``utc`` then holds\nthat wall-clock reading *labelled* UTC and ``utc_is_assumed`` is True. Consumers must not\ntreat such instants as precise absolute times.",
+      "properties": {
+        "local_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Local Date"
+        },
+        "original_offset_minutes": {
+          "anyOf": [
+            {
+              "maximum": 1080,
+              "minimum": -1080,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Offset Minutes"
+        },
+        "original_zone": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Zone"
+        },
+        "utc": {
+          "format": "date-time",
+          "title": "Utc",
+          "type": "string"
+        },
+        "utc_is_assumed": {
+          "default": false,
+          "title": "Utc Is Assumed",
+          "type": "boolean"
+        },
+        "zone_status": {
+          "$ref": "#/$defs/ZoneStatus"
+        }
+      },
+      "required": [
+        "utc",
+        "zone_status"
+      ],
+      "title": "Instant",
+      "type": "object"
+    },
+    "Lap": {
+      "additionalProperties": false,
+      "properties": {
+        "avg_cadence": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "avg_heart_rate": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "avg_power": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "avg_speed": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "distance": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "elapsed_time": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "energy": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "interval": {
+          "$ref": "#/$defs/TimeInterval"
+        },
+        "max_heart_rate": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "moving_time": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "source_lap_id": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Lap Id"
+        },
+        "trigger": {
+          "$ref": "#/$defs/LapTrigger",
+          "default": "unknown"
+        }
+      },
+      "required": [
+        "index",
+        "interval"
+      ],
+      "title": "Lap",
+      "type": "object"
+    },
+    "LapTrigger": {
+      "enum": [
+        "manual",
+        "distance",
+        "time",
+        "position",
+        "heart_rate",
+        "session_end",
+        "unknown"
+      ],
+      "title": "LapTrigger",
+      "type": "string"
+    },
+    "MeasuredValue": {
+      "additionalProperties": false,
+      "description": "A measurement with explicit presence state. Missing is never represented as zero.",
+      "properties": {
+        "original_unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Unit"
+        },
+        "original_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Value"
+        },
+        "status": {
+          "$ref": "#/$defs/ValueStatus",
+          "default": "present"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "MeasuredValue",
+      "type": "object"
+    },
+    "ObservationKind": {
+      "enum": [
+        "sample",
+        "aggregate"
+      ],
+      "title": "ObservationKind",
+      "type": "string"
+    },
+    "PerformanceKind": {
+      "enum": [
+        "personal_record",
+        "race_result"
+      ],
+      "title": "PerformanceKind",
+      "type": "string"
+    },
+    "PerformanceRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "activity_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity Id"
+        },
+        "distance": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "distance_category": {
+          "default": "unknown",
+          "maxLength": 128,
+          "title": "Distance Category",
+          "type": "string"
+        },
+        "elapsed_time": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "event_name": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Event Name"
+        },
+        "extensions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ProviderMetric"
+          },
+          "maxItems": 64,
+          "title": "Extensions",
+          "type": "array"
+        },
+        "interval": {
+          "$ref": "#/$defs/TimeInterval"
+        },
+        "kind": {
+          "$ref": "#/$defs/PerformanceKind"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityReport"
+        },
+        "record_id": {
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "performance",
+          "default": "performance",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "1.0.0",
+          "pattern": "^1\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/RecordScope"
+        },
+        "sport_label": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sport Label"
+        },
+        "timing_status": {
+          "$ref": "#/$defs/TimingStatus",
+          "default": "unknown"
+        }
+      },
+      "required": [
+        "record_id",
+        "scope",
+        "provenance",
+        "interval",
+        "kind"
+      ],
+      "title": "PerformanceRecord",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "adapter_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Adapter Id",
+          "type": "string"
+        },
+        "adapter_version": {
+          "maxLength": 32,
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "consent_grant_id": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consent Grant Id"
+        },
+        "decision_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decision Id"
+        },
+        "file_fingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Fingerprint"
+        },
+        "ingested_at": {
+          "format": "date-time",
+          "title": "Ingested At",
+          "type": "string"
+        },
+        "lineage": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TransformationStep"
+          },
+          "maxItems": 64,
+          "title": "Lineage",
+          "type": "array"
+        },
+        "policy_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policy Version"
+        },
+        "record_locator": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Record Locator"
+        },
+        "sdk_version": {
+          "maxLength": 32,
+          "title": "Sdk Version",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_namespace": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Source Namespace",
+          "type": "string"
+        },
+        "source_record_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Source Record Id",
+          "type": "string"
+        },
+        "source_record_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Record Version"
+        }
+      },
+      "required": [
+        "source_id",
+        "source_namespace",
+        "source_record_id",
+        "adapter_id",
+        "adapter_version",
+        "sdk_version",
+        "ingested_at"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "ProviderMetric": {
+      "additionalProperties": false,
+      "description": "Namespaced provider-specific value preserved with its original unit/method (HC-SDK-070).",
+      "properties": {
+        "method": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "namespace": {
+          "pattern": "^[a-z][a-z0-9_]{1,31}\\.[a-z][a-z0-9_.]{1,63}$",
+          "title": "Namespace",
+          "type": "string"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScoreScale"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "schema_ref": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Schema Ref"
+        },
+        "text_value": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text Value"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MeasuredValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "namespace"
+      ],
+      "title": "ProviderMetric",
+      "type": "object"
+    },
+    "QualityIssue": {
+      "additionalProperties": false,
+      "description": "A structured validation finding. Carries a code and path, never the offending value.",
+      "properties": {
+        "code": {
+          "pattern": "^[A-Z][A-Z0-9_]{2,63}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 128,
+          "title": "Path",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/QualitySeverity"
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "severity"
+      ],
+      "title": "QualityIssue",
+      "type": "object"
+    },
+    "QualityReport": {
+      "additionalProperties": false,
+      "properties": {
+        "issues": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/QualityIssue"
+          },
+          "maxItems": 256,
+          "title": "Issues",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/QualityStatus",
+          "default": "unchecked"
+        }
+      },
+      "title": "QualityReport",
+      "type": "object"
+    },
+    "QualitySeverity": {
+      "enum": [
+        "warning",
+        "error"
+      ],
+      "title": "QualitySeverity",
+      "type": "string"
+    },
+    "QualityStatus": {
+      "enum": [
+        "unchecked",
+        "valid",
+        "warning",
+        "invalid"
+      ],
+      "title": "QualityStatus",
+      "type": "string"
+    },
+    "RecordScope": {
+      "additionalProperties": false,
+      "description": "Consumer-owned tenant/subject binding carried by every canonical record (HC-SDK-071).",
+      "properties": {
+        "subject_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$",
+          "title": "Subject Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$",
+          "title": "Tenant Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "subject_id"
+      ],
+      "title": "RecordScope",
+      "type": "object"
+    },
+    "Sample": {
+      "additionalProperties": false,
+      "description": "One time-series sample. ``None`` = not reported. Units: bpm, W, cadence per workout\nsemantic, m/s, m (distance), m (altitude), \u00b0C.",
+      "properties": {
+        "altitude": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Altitude"
+        },
+        "cadence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cadence"
+        },
+        "distance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distance"
+        },
+        "ground_contact_time_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ground Contact Time Ms"
+        },
+        "heart_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Heart Rate"
+        },
+        "power": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Power"
+        },
+        "speed": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speed"
+        },
+        "stride_length_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stride Length M"
+        },
+        "temperature": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Temperature"
+        },
+        "time": {
+          "$ref": "#/$defs/Instant"
+        },
+        "vertical_oscillation_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vertical Oscillation Mm"
+        }
+      },
+      "required": [
+        "time"
+      ],
+      "title": "Sample",
+      "type": "object"
+    },
+    "ScoreScale": {
+      "additionalProperties": false,
+      "description": "Scale of a source-specific score. Scores on different scales are never equated.",
+      "properties": {
+        "higher_is_better": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Higher Is Better"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum"
+        }
+      },
+      "title": "ScoreScale",
+      "type": "object"
+    },
+    "SleepSession": {
+      "additionalProperties": false,
+      "properties": {
+        "extensions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ProviderMetric"
+          },
+          "maxItems": 64,
+          "title": "Extensions",
+          "type": "array"
+        },
+        "interval": {
+          "$ref": "#/$defs/TimeInterval"
+        },
+        "is_nap": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Is Nap"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityReport"
+        },
+        "record_id": {
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "sleep",
+          "default": "sleep",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "reported_stage_totals": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StageTotal"
+          },
+          "maxItems": 16,
+          "title": "Reported Stage Totals",
+          "type": "array"
+        },
+        "reported_time_in_bed": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "reported_total_sleep": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "schema_version": {
+          "default": "1.0.0",
+          "pattern": "^1\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/RecordScope"
+        },
+        "stages": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SleepStage"
+          },
+          "maxItems": 10000,
+          "title": "Stages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "record_id",
+        "scope",
+        "provenance",
+        "interval"
+      ],
+      "title": "SleepSession",
+      "type": "object"
+    },
+    "SleepStage": {
+      "additionalProperties": false,
+      "properties": {
+        "interval": {
+          "$ref": "#/$defs/TimeInterval"
+        },
+        "source_label": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Label"
+        },
+        "stage": {
+          "$ref": "#/$defs/SleepStageType"
+        }
+      },
+      "required": [
+        "stage",
+        "interval"
+      ],
+      "title": "SleepStage",
+      "type": "object"
+    },
+    "SleepStageType": {
+      "enum": [
+        "awake",
+        "light",
+        "deep",
+        "rem",
+        "asleep_unspecified",
+        "out_of_bed",
+        "unknown"
+      ],
+      "title": "SleepStageType",
+      "type": "string"
+    },
+    "SportType": {
+      "enum": [
+        "running",
+        "walking",
+        "hiking",
+        "cycling",
+        "swimming",
+        "strength",
+        "multisport",
+        "transition",
+        "rowing",
+        "other",
+        "unknown"
+      ],
+      "title": "SportType",
+      "type": "string"
+    },
+    "StageTotal": {
+      "additionalProperties": false,
+      "properties": {
+        "duration": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "stage": {
+          "$ref": "#/$defs/SleepStageType"
+        }
+      },
+      "required": [
+        "stage"
+      ],
+      "title": "StageTotal",
+      "type": "object"
+    },
+    "StrengthSet": {
+      "additionalProperties": false,
+      "properties": {
+        "duration": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "exercise_category": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exercise Category"
+        },
+        "exercise_name": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exercise Name"
+        },
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "interval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimeInterval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "load": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "repetitions": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Repetitions"
+        },
+        "set_type": {
+          "$ref": "#/$defs/StrengthSetType",
+          "default": "unknown"
+        }
+      },
+      "required": [
+        "index"
+      ],
+      "title": "StrengthSet",
+      "type": "object"
+    },
+    "StrengthSetType": {
+      "enum": [
+        "active",
+        "rest",
+        "warmup",
+        "unknown"
+      ],
+      "title": "StrengthSetType",
+      "type": "string"
+    },
+    "SwimEnvironment": {
+      "enum": [
+        "pool",
+        "open_water",
+        "unknown"
+      ],
+      "title": "SwimEnvironment",
+      "type": "string"
+    },
+    "SwimLength": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "interval": {
+          "$ref": "#/$defs/TimeInterval"
+        },
+        "length": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        },
+        "stroke_type": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stroke Type"
+        },
+        "strokes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Strokes"
+        }
+      },
+      "required": [
+        "index",
+        "interval"
+      ],
+      "title": "SwimLength",
+      "type": "object"
+    },
+    "TimeInterval": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Instant"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "start": {
+          "$ref": "#/$defs/Instant"
+        }
+      },
+      "required": [
+        "start"
+      ],
+      "title": "TimeInterval",
+      "type": "object"
+    },
+    "TimingStatus": {
+      "enum": [
+        "official",
+        "device",
+        "disputed",
+        "unknown"
+      ],
+      "title": "TimingStatus",
+      "type": "string"
+    },
+    "TrackPoint": {
+      "additionalProperties": false,
+      "description": "Precise location. Classified LOCATION; excluded from default exports and AI disclosure.",
+      "properties": {
+        "altitude": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Altitude"
+        },
+        "horizontal_accuracy": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Horizontal Accuracy"
+        },
+        "latitude": {
+          "maximum": 90.0,
+          "minimum": -90.0,
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "maximum": 180.0,
+          "minimum": -180.0,
+          "title": "Longitude",
+          "type": "number"
+        },
+        "time": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Instant"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude"
+      ],
+      "title": "TrackPoint",
+      "type": "object"
+    },
+    "TransformationStep": {
+      "additionalProperties": false,
+      "description": "One step in a record's lineage (parse, normalize, convert, filter, ...).",
+      "properties": {
+        "component": {
+          "maxLength": 128,
+          "title": "Component",
+          "type": "string"
+        },
+        "component_version": {
+          "maxLength": 32,
+          "title": "Component Version",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "step": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,63}$",
+          "title": "Step",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step",
+        "component",
+        "component_version"
+      ],
+      "title": "TransformationStep",
+      "type": "object"
+    },
+    "ValueStatus": {
+      "enum": [
+        "present",
+        "missing",
+        "invalid",
+        "not_supported",
+        "withheld"
+      ],
+      "title": "ValueStatus",
+      "type": "string"
+    },
+    "WellnessMetric": {
+      "enum": [
+        "heart_rate",
+        "resting_heart_rate",
+        "hrv",
+        "vo2_max",
+        "recovery_score",
+        "readiness_score",
+        "stress",
+        "blood_oxygen",
+        "respiratory_rate",
+        "steps",
+        "active_energy",
+        "total_energy",
+        "basal_energy",
+        "daily_distance",
+        "active_minutes",
+        "floors",
+        "training_load",
+        "hydration",
+        "nutrition_energy",
+        "nutrition_protein",
+        "nutrition_carbohydrate",
+        "nutrition_fat",
+        "other"
+      ],
+      "title": "WellnessMetric",
+      "type": "string"
+    },
+    "WellnessObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "aggregation": {
+          "$ref": "#/$defs/Aggregation",
+          "default": "unknown"
+        },
+        "context": {
+          "maxProperties": 16,
+          "patternProperties": {
+            "^[a-z][a-z0-9_]{0,31}$": {
+              "maxLength": 128,
+              "type": "string"
+            }
+          },
+          "title": "Context",
+          "type": "object"
+        },
+        "extensions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ProviderMetric"
+          },
+          "maxItems": 64,
+          "title": "Extensions",
+          "type": "array"
+        },
+        "interval": {
+          "$ref": "#/$defs/TimeInterval"
+        },
+        "kind": {
+          "$ref": "#/$defs/ObservationKind"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "metric": {
+          "$ref": "#/$defs/WellnessMetric"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityReport"
+        },
+        "record_id": {
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "wellness",
+          "default": "wellness",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScoreScale"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "schema_version": {
+          "default": "1.0.0",
+          "pattern": "^1\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/RecordScope"
+        },
+        "source_metric_name": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Metric Name"
+        },
+        "value": {
+          "$ref": "#/$defs/MeasuredValue",
+          "default": {
+            "original_unit": null,
+            "original_value": null,
+            "status": "missing",
+            "unit": null,
+            "value": null
+          }
+        }
+      },
+      "required": [
+        "record_id",
+        "scope",
+        "provenance",
+        "interval",
+        "metric",
+        "kind"
+      ],
+      "title": "WellnessObservation",
+      "type": "object"
+    },
+    "WorkoutRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "activity_id": {
+          "title": "Activity Id",
+          "type": "string"
+        },
+        "cadence_semantic": {
+          "$ref": "#/$defs/CadenceSemantic",
+          "default": "unknown"
+        },
+        "extensions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ProviderMetric"
+          },
+          "maxItems": 64,
+          "title": "Extensions",
+          "type": "array"
+        },
+        "interval": {
+          "$ref": "#/$defs/TimeInterval"
+        },
+        "laps": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Lap"
+          },
+          "maxItems": 10000,
+          "title": "Laps",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityReport"
+        },
+        "record_id": {
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "workout",
+          "default": "workout",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "route": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TrackPoint"
+          },
+          "maxItems": 500000,
+          "title": "Route",
+          "type": "array"
+        },
+        "samples": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Sample"
+          },
+          "maxItems": 500000,
+          "title": "Samples",
+          "type": "array"
+        },
+        "schema_version": {
+          "default": "1.0.0",
+          "pattern": "^1\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/RecordScope"
+        },
+        "strength_sets": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StrengthSet"
+          },
+          "maxItems": 10000,
+          "title": "Strength Sets",
+          "type": "array"
+        },
+        "swim_lengths": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SwimLength"
+          },
+          "maxItems": 10000,
+          "title": "Swim Lengths",
+          "type": "array"
+        }
+      },
+      "required": [
+        "record_id",
+        "scope",
+        "provenance",
+        "interval",
+        "activity_id"
+      ],
+      "title": "WorkoutRecord",
+      "type": "object"
+    },
+    "ZoneStatus": {
+      "enum": [
+        "known_zone",
+        "offset_only",
+        "utc_reported",
+        "unknown"
+      ],
+      "title": "ZoneStatus",
+      "type": "string"
+    }
+  },
+  "$id": "https://github.com/kkora/koras-health-connect-sdk/schemas/v1/any-record.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "discriminator": {
+    "mapping": {
+      "activity": "#/$defs/ActivityRecord",
+      "body": "#/$defs/BodyMeasurement",
+      "performance": "#/$defs/PerformanceRecord",
+      "sleep": "#/$defs/SleepSession",
+      "wellness": "#/$defs/WellnessObservation",
+      "workout": "#/$defs/WorkoutRecord"
+    },
+    "propertyName": "record_type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ActivityRecord"
+    },
+    {
+      "$ref": "#/$defs/WorkoutRecord"
+    },
+    {
+      "$ref": "#/$defs/WellnessObservation"
+    },
+    {
+      "$ref": "#/$defs/SleepSession"
+    },
+    {
+      "$ref": "#/$defs/BodyMeasurement"
+    },
+    {
+      "$ref": "#/$defs/PerformanceRecord"
+    }
+  ],
+  "x-koras-schema-version": "1.0.0"
+}

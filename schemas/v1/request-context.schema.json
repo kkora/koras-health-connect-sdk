@@ -1,0 +1,85 @@
+{
+  "$defs": {
+    "Destination": {
+      "description": "Where data is going after the SDK hands it over.",
+      "enum": [
+        "consumer_storage",
+        "user_display",
+        "user_export",
+        "ai_assistant",
+        "third_party"
+      ],
+      "title": "Destination",
+      "type": "string"
+    },
+    "Purpose": {
+      "description": "Why data is being processed. Consent and source policy are evaluated per purpose.",
+      "enum": [
+        "sync",
+        "display",
+        "analytics",
+        "export",
+        "ai_disclosure",
+        "support",
+        "deletion"
+      ],
+      "title": "Purpose",
+      "type": "string"
+    }
+  },
+  "$id": "https://github.com/kkora/koras-health-connect-sdk/schemas/v1/request-context.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Explicit, consumer-authenticated context required for every SDK operation.\n\nThe SDK never holds global user state; each call carries its own context.",
+  "properties": {
+    "connection_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Connection Id"
+    },
+    "correlation_id": {
+      "pattern": "^[A-Za-z0-9-]{8,64}$",
+      "title": "Correlation Id",
+      "type": "string"
+    },
+    "destination": {
+      "$ref": "#/$defs/Destination"
+    },
+    "purpose": {
+      "$ref": "#/$defs/Purpose"
+    },
+    "source_id": {
+      "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+      "title": "Source Id",
+      "type": "string"
+    },
+    "subject_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$",
+      "title": "Subject Id",
+      "type": "string"
+    },
+    "tenant_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$",
+      "title": "Tenant Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "tenant_id",
+    "subject_id",
+    "source_id",
+    "purpose",
+    "destination"
+  ],
+  "title": "RequestContext",
+  "type": "object",
+  "x-koras-schema-version": "1.0.0"
+}

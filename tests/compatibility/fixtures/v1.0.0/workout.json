@@ -1,0 +1,366 @@
+{
+ "activity_id": "021a778b-4bed-5221-a1c2-121ccf53a0b4",
+ "cadence_semantic": "spm",
+ "extensions": [],
+ "interval": {
+  "end": {
+   "local_date": "2026-01-05",
+   "original_offset_minutes": 60,
+   "original_zone": null,
+   "utc": "2026-01-05T06:38:07Z",
+   "utc_is_assumed": false,
+   "zone_status": "offset_only"
+  },
+  "start": {
+   "local_date": "2026-01-05",
+   "original_offset_minutes": 60,
+   "original_zone": null,
+   "utc": "2026-01-05T06:00:00Z",
+   "utc_is_assumed": false,
+   "zone_status": "offset_only"
+  }
+ },
+ "laps": [
+  {
+   "avg_cadence": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "avg_heart_rate": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "avg_power": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "avg_speed": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "distance": {
+    "original_unit": "km",
+    "original_value": 3.1765,
+    "status": "present",
+    "unit": "m",
+    "value": 3176.5
+   },
+   "elapsed_time": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "energy": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "index": 0,
+   "interval": {
+    "end": {
+     "local_date": "2026-01-05",
+     "original_offset_minutes": 60,
+     "original_zone": null,
+     "utc": "2026-01-05T06:19:03.500000Z",
+     "utc_is_assumed": false,
+     "zone_status": "offset_only"
+    },
+    "start": {
+     "local_date": "2026-01-05",
+     "original_offset_minutes": 60,
+     "original_zone": null,
+     "utc": "2026-01-05T06:00:00Z",
+     "utc_is_assumed": false,
+     "zone_status": "offset_only"
+    }
+   },
+   "max_heart_rate": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "moving_time": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "source_lap_id": null,
+   "trigger": "distance"
+  },
+  {
+   "avg_cadence": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "avg_heart_rate": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "avg_power": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "avg_speed": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "distance": {
+    "original_unit": "km",
+    "original_value": 3.1765,
+    "status": "present",
+    "unit": "m",
+    "value": 3176.5
+   },
+   "elapsed_time": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "energy": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "index": 1,
+   "interval": {
+    "end": {
+     "local_date": "2026-01-05",
+     "original_offset_minutes": 60,
+     "original_zone": null,
+     "utc": "2026-01-05T06:38:07Z",
+     "utc_is_assumed": false,
+     "zone_status": "offset_only"
+    },
+    "start": {
+     "local_date": "2026-01-05",
+     "original_offset_minutes": 60,
+     "original_zone": null,
+     "utc": "2026-01-05T06:19:03.500000Z",
+     "utc_is_assumed": false,
+     "zone_status": "offset_only"
+    }
+   },
+   "max_heart_rate": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "moving_time": {
+    "original_unit": null,
+    "original_value": null,
+    "status": "missing",
+    "unit": null,
+    "value": null
+   },
+   "source_lap_id": null,
+   "trigger": "distance"
+  }
+ ],
+ "provenance": {
+  "adapter_id": "synthetic.simulator",
+  "adapter_version": "0.1.0",
+  "consent_grant_id": null,
+  "decision_id": null,
+  "file_fingerprint": null,
+  "ingested_at": "2026-06-01T00:00:00Z",
+  "lineage": [],
+  "policy_version": null,
+  "record_locator": null,
+  "sdk_version": "0.1.0",
+  "source_id": "synthetic",
+  "source_namespace": "synthetic",
+  "source_record_id": "wo-2026-0",
+  "source_record_version": "1"
+ },
+ "quality": {
+  "issues": [],
+  "status": "unchecked"
+ },
+ "record_id": "f2edd26f-a750-59b0-9990-f6b45e8d13d7",
+ "record_type": "workout",
+ "route": [
+  {
+   "altitude": null,
+   "horizontal_accuracy": null,
+   "latitude": 10.0,
+   "longitude": -30.0,
+   "time": {
+    "local_date": "2026-01-05",
+    "original_offset_minutes": 60,
+    "original_zone": null,
+    "utc": "2026-01-05T06:00:00Z",
+    "utc_is_assumed": false,
+    "zone_status": "offset_only"
+   }
+  },
+  {
+   "altitude": null,
+   "horizontal_accuracy": null,
+   "latitude": 10.01,
+   "longitude": -29.99,
+   "time": {
+    "local_date": "2026-01-05",
+    "original_offset_minutes": 60,
+    "original_zone": null,
+    "utc": "2026-01-05T06:10:00Z",
+    "utc_is_assumed": false,
+    "zone_status": "offset_only"
+   }
+  },
+  {
+   "altitude": null,
+   "horizontal_accuracy": null,
+   "latitude": 10.02,
+   "longitude": -29.98,
+   "time": {
+    "local_date": "2026-01-05",
+    "original_offset_minutes": 60,
+    "original_zone": null,
+    "utc": "2026-01-05T06:20:00Z",
+    "utc_is_assumed": false,
+    "zone_status": "offset_only"
+   }
+  },
+  {
+   "altitude": null,
+   "horizontal_accuracy": null,
+   "latitude": 10.03,
+   "longitude": -29.97,
+   "time": {
+    "local_date": "2026-01-05",
+    "original_offset_minutes": 60,
+    "original_zone": null,
+    "utc": "2026-01-05T06:30:00Z",
+    "utc_is_assumed": false,
+    "zone_status": "offset_only"
+   }
+  }
+ ],
+ "samples": [
+  {
+   "altitude": 200.0,
+   "cadence": null,
+   "distance": null,
+   "ground_contact_time_ms": null,
+   "heart_rate": 138.0,
+   "power": null,
+   "speed": 2.778,
+   "stride_length_m": null,
+   "temperature": null,
+   "time": {
+    "local_date": "2026-01-05",
+    "original_offset_minutes": 60,
+    "original_zone": null,
+    "utc": "2026-01-05T06:00:00Z",
+    "utc_is_assumed": false,
+    "zone_status": "offset_only"
+   },
+   "vertical_oscillation_mm": null
+  },
+  {
+   "altitude": 210.0,
+   "cadence": null,
+   "distance": null,
+   "ground_contact_time_ms": null,
+   "heart_rate": 140.0,
+   "power": null,
+   "speed": 2.778,
+   "stride_length_m": null,
+   "temperature": null,
+   "time": {
+    "local_date": "2026-01-05",
+    "original_offset_minutes": 60,
+    "original_zone": null,
+    "utc": "2026-01-05T06:10:00Z",
+    "utc_is_assumed": false,
+    "zone_status": "offset_only"
+   },
+   "vertical_oscillation_mm": null
+  },
+  {
+   "altitude": 220.0,
+   "cadence": null,
+   "distance": null,
+   "ground_contact_time_ms": null,
+   "heart_rate": 131.0,
+   "power": null,
+   "speed": 2.778,
+   "stride_length_m": null,
+   "temperature": null,
+   "time": {
+    "local_date": "2026-01-05",
+    "original_offset_minutes": 60,
+    "original_zone": null,
+    "utc": "2026-01-05T06:20:00Z",
+    "utc_is_assumed": false,
+    "zone_status": "offset_only"
+   },
+   "vertical_oscillation_mm": null
+  },
+  {
+   "altitude": 230.0,
+   "cadence": null,
+   "distance": null,
+   "ground_contact_time_ms": null,
+   "heart_rate": 133.0,
+   "power": null,
+   "speed": 2.778,
+   "stride_length_m": null,
+   "temperature": null,
+   "time": {
+    "local_date": "2026-01-05",
+    "original_offset_minutes": 60,
+    "original_zone": null,
+    "utc": "2026-01-05T06:30:00Z",
+    "utc_is_assumed": false,
+    "zone_status": "offset_only"
+   },
+   "vertical_oscillation_mm": null
+  }
+ ],
+ "schema_version": "1.0.0",
+ "scope": {
+  "subject_id": "fixture-subject",
+  "tenant_id": "fixture-tenant"
+ },
+ "strength_sets": [],
+ "swim_lengths": []
+}

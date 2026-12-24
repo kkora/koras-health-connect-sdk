@@ -1,0 +1,190 @@
+{
+  "$defs": {
+    "DataCategory": {
+      "description": "Coarse data categories used by consent grants and source policies.",
+      "enum": [
+        "activity",
+        "workout",
+        "heart_rate",
+        "wellness",
+        "sleep",
+        "body",
+        "energy",
+        "location",
+        "nutrition",
+        "provider_extension",
+        "connection"
+      ],
+      "title": "DataCategory",
+      "type": "string"
+    },
+    "Destination": {
+      "description": "Where data is going after the SDK hands it over.",
+      "enum": [
+        "consumer_storage",
+        "user_display",
+        "user_export",
+        "ai_assistant",
+        "third_party"
+      ],
+      "title": "Destination",
+      "type": "string"
+    },
+    "Purpose": {
+      "description": "Why data is being processed. Consent and source policy are evaluated per purpose.",
+      "enum": [
+        "sync",
+        "display",
+        "analytics",
+        "export",
+        "ai_disclosure",
+        "support",
+        "deletion"
+      ],
+      "title": "Purpose",
+      "type": "string"
+    }
+  },
+  "$id": "https://github.com/kkora/koras-health-connect-sdk/schemas/v1/consent-grant.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A versioned, consumer-issued grant bound to tenant, subject and source.",
+  "properties": {
+    "categories": {
+      "items": {
+        "$ref": "#/$defs/DataCategory"
+      },
+      "title": "Categories",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "connection_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Connection Id"
+    },
+    "destinations": {
+      "items": {
+        "$ref": "#/$defs/Destination"
+      },
+      "title": "Destinations",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "expires_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expires At"
+    },
+    "grant_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$",
+      "title": "Grant Id",
+      "type": "string"
+    },
+    "issued_at": {
+      "format": "date-time",
+      "title": "Issued At",
+      "type": "string"
+    },
+    "issuer": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Issuer",
+      "type": "string"
+    },
+    "purposes": {
+      "items": {
+        "$ref": "#/$defs/Purpose"
+      },
+      "title": "Purposes",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "revoked_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Revoked At"
+    },
+    "scopes": {
+      "default": [],
+      "items": {
+        "maxLength": 128,
+        "type": "string"
+      },
+      "title": "Scopes",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "signature": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Signature"
+    },
+    "source_id": {
+      "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+      "title": "Source Id",
+      "type": "string"
+    },
+    "subject_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$",
+      "title": "Subject Id",
+      "type": "string"
+    },
+    "tenant_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$",
+      "title": "Tenant Id",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "grant_id",
+    "version",
+    "tenant_id",
+    "subject_id",
+    "source_id",
+    "categories",
+    "purposes",
+    "destinations",
+    "issued_at",
+    "issuer"
+  ],
+  "title": "ConsentGrant",
+  "type": "object",
+  "x-koras-schema-version": "1.0.0"
+}

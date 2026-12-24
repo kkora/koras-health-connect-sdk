@@ -1,0 +1,11 @@
+KORAS Health Connect SDK
+Copyright 2026 kkora
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This software does not include, and the licence grants no rights to, any provider SDK, API, data,
+documentation or trademark. Provider names are used only to identify interoperability targets and do
+not imply partnership, endorsement or permission.
+
+Runtime dependencies (not bundled): pydantic (MIT), defusedxml (PSF-2.0), tzdata (Apache-2.0, Windows only).
+Optional: cryptography (Apache-2.0 OR BSD-3-Clause).

@@ -1,0 +1,1018 @@
+{
+ "ADAPTER_CONTRACT_VERSION": {
+  "kind": "constant"
+ },
+ "AIDisclosureDecision": {
+  "fields": [
+   "allowed",
+   "destination",
+   "payload",
+   "per_record",
+   "reasons",
+   "records_considered",
+   "records_disclosed"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "AIDisclosureGate": {
+  "kind": "class",
+  "members": [
+   "evaluate"
+  ]
+ },
+ "AccessDecision": {
+  "fields": [
+   "allowed",
+   "categories",
+   "consent_grant_ids",
+   "context_fingerprint",
+   "decision_id",
+   "expires_at",
+   "issued_at",
+   "live_access",
+   "operation",
+   "policy_version",
+   "reasons",
+   "required_scope",
+   "seal",
+   "source_id",
+   "upstream"
+  ],
+  "kind": "class",
+  "members": [
+   "canonical_bytes"
+  ]
+ },
+ "ActivityRecord": {
+  "fields": [
+   "active_energy",
+   "avg_cadence",
+   "avg_heart_rate",
+   "avg_power",
+   "avg_speed",
+   "cadence_semantic",
+   "distance",
+   "elapsed_time",
+   "extensions",
+   "indoor",
+   "interval",
+   "leg_index",
+   "max_heart_rate",
+   "max_power",
+   "max_speed",
+   "moving_time",
+   "parent_activity_id",
+   "pool_length",
+   "provenance",
+   "quality",
+   "record_id",
+   "record_type",
+   "schema_version",
+   "scope",
+   "source_sport",
+   "sport",
+   "sub_sport",
+   "swim_environment",
+   "total_ascent",
+   "total_descent",
+   "total_energy",
+   "workout_id"
+  ],
+  "kind": "class",
+  "members": [
+   "CATEGORY",
+   "CLASSIFICATION_RULES",
+   "RECORD_TYPE",
+   "required_categories"
+  ]
+ },
+ "AdapterDescriptor": {
+  "fields": [
+   "adapter_id",
+   "adapter_version",
+   "capabilities",
+   "contract_version",
+   "max_page_size",
+   "requires_network",
+   "source_id",
+   "source_kind"
+  ],
+  "kind": "class",
+  "members": [
+   "categories"
+  ]
+ },
+ "AnyRecord": {
+  "kind": "function",
+  "parameters": [
+   "args",
+   "kwargs"
+  ]
+ },
+ "AuditEvent": {
+  "fields": [
+   "action",
+   "correlation_id",
+   "decision_id",
+   "destination",
+   "error_code",
+   "event_id",
+   "outcome",
+   "policy_version",
+   "purpose",
+   "reasons",
+   "record_count",
+   "scope_ref",
+   "sequence",
+   "source_id",
+   "timestamp"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "AuditSink": {
+  "kind": "class",
+  "members": [
+   "append"
+  ]
+ },
+ "AuthorizationError": {
+  "kind": "class",
+  "members": []
+ },
+ "AuthorizedReadRequest": {
+  "fields": [
+   "binding",
+   "context",
+   "decision",
+   "query"
+  ],
+  "kind": "class",
+  "members": [
+   "binding_payload"
+  ]
+ },
+ "BodyMeasurement": {
+  "fields": [
+   "extensions",
+   "interval",
+   "method",
+   "metric",
+   "provenance",
+   "quality",
+   "record_id",
+   "record_type",
+   "schema_version",
+   "scope",
+   "source_metric_name",
+   "value"
+  ],
+  "kind": "class",
+  "members": [
+   "CATEGORY",
+   "CLASSIFICATION_RULES",
+   "RECORD_TYPE"
+  ]
+ },
+ "CancellationToken": {
+  "kind": "class",
+  "members": [
+   "cancel",
+   "cancelled",
+   "raise_if_cancelled",
+   "reason",
+   "wait"
+  ]
+ },
+ "CanonicalRecord": {
+  "fields": [
+   "extensions",
+   "interval",
+   "provenance",
+   "quality",
+   "record_id",
+   "schema_version",
+   "scope"
+  ],
+  "kind": "class",
+  "members": [
+   "CLASSIFICATION_RULES",
+   "RECORD_TYPE",
+   "required_categories"
+  ]
+ },
+ "Capability": {
+  "fields": [
+   "category",
+   "history_days",
+   "notes",
+   "supports_cursor"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "Checkpoint": {
+  "fields": [
+   "committed_at",
+   "cursor",
+   "high_watermark",
+   "key",
+   "last_batch_id",
+   "records_committed",
+   "status",
+   "version"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "CheckpointStore": {
+  "kind": "class",
+  "members": [
+   "compare_and_set",
+   "get"
+  ]
+ },
+ "Clock": {
+  "kind": "class",
+  "members": [
+   "now"
+  ]
+ },
+ "ColumnMapping": {
+  "fields": [
+   "aggregation",
+   "constant_metric",
+   "context",
+   "delimiter",
+   "end_column",
+   "fields",
+   "id_column",
+   "kind",
+   "record_type",
+   "scale",
+   "start_column",
+   "time_zone"
+  ],
+  "kind": "class",
+  "members": [
+   "columns"
+  ]
+ },
+ "ColumnSpec": {
+  "fields": [
+   "column",
+   "unit"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "ConfigurationError": {
+  "kind": "class",
+  "members": []
+ },
+ "ConsentGrant": {
+  "fields": [
+   "categories",
+   "connection_id",
+   "destinations",
+   "expires_at",
+   "grant_id",
+   "issued_at",
+   "issuer",
+   "purposes",
+   "revoked_at",
+   "scopes",
+   "signature",
+   "source_id",
+   "subject_id",
+   "tenant_id",
+   "version"
+  ],
+  "kind": "class",
+  "members": [
+   "signing_payload"
+  ]
+ },
+ "ConsentStore": {
+  "kind": "class",
+  "members": [
+   "get",
+   "grants_for",
+   "put",
+   "revoke"
+  ]
+ },
+ "ContractValidationError": {
+  "kind": "class",
+  "members": []
+ },
+ "DataCategory": {
+  "enum": [
+   "ACTIVITY",
+   "BODY",
+   "CONNECTION",
+   "ENERGY",
+   "HEART_RATE",
+   "LOCATION",
+   "NUTRITION",
+   "PROVIDER_EXTENSION",
+   "SLEEP",
+   "WELLNESS",
+   "WORKOUT"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "DeletionCoordinator": {
+  "kind": "class",
+  "members": [
+   "request",
+   "status"
+  ]
+ },
+ "DeletionReceipt": {
+  "fields": [
+   "component",
+   "deleted_count",
+   "evidence_ref",
+   "status"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "Destination": {
+  "enum": [
+   "AI_ASSISTANT",
+   "CONSUMER_STORAGE",
+   "THIRD_PARTY",
+   "USER_DISPLAY",
+   "USER_EXPORT"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "DurableAck": {
+  "fields": [
+   "accepted_record_ids",
+   "batch_id",
+   "failure_code",
+   "persisted_count",
+   "storage_version",
+   "subject_id",
+   "success",
+   "tenant_id"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "ERROR_CODES": {
+  "kind": "constant"
+ },
+ "ErrorCategory": {
+  "enum": [
+   "AUTHORIZATION",
+   "CANCELLED",
+   "CONFIGURATION",
+   "CONFLICT",
+   "INTEGRITY",
+   "INTERNAL",
+   "NOT_FOUND",
+   "POLICY",
+   "RATE_LIMIT",
+   "TRANSIENT",
+   "TRANSPORT",
+   "UNAVAILABLE",
+   "VALIDATION"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "ExportFormat": {
+  "enum": [
+   "CSV",
+   "JSON",
+   "NDJSON"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "Exporter": {
+  "kind": "class",
+  "members": [
+   "export"
+  ]
+ },
+ "FileLimits": {
+  "fields": [
+   "max_bytes",
+   "max_csv_columns",
+   "max_json_depth",
+   "max_line_bytes",
+   "max_parse_seconds",
+   "max_records",
+   "max_xml_elements"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "FixedClock": {
+  "kind": "class",
+  "members": [
+   "advance",
+   "now",
+   "set"
+  ]
+ },
+ "GrantVerifier": {
+  "kind": "class",
+  "members": [
+   "verify"
+  ]
+ },
+ "HealthConnect": {
+  "kind": "class",
+  "members": [
+   "adapters",
+   "read_page",
+   "register_adapter",
+   "synthetic"
+  ]
+ },
+ "HealthConnectError": {
+  "kind": "class",
+  "members": []
+ },
+ "HmacGrantVerifier": {
+  "kind": "class",
+  "members": [
+   "sign",
+   "verify"
+  ]
+ },
+ "ImportFormat": {
+  "enum": [
+   "CSV",
+   "FIT",
+   "GPX",
+   "JSON",
+   "TCX"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "ImportResult": {
+  "fields": [
+   "file_fingerprint",
+   "format",
+   "issues",
+   "records",
+   "rejected"
+  ],
+  "kind": "class",
+  "members": [
+   "ok"
+  ]
+ },
+ "InMemoryAuditSink": {
+  "kind": "class",
+  "members": [
+   "append",
+   "events"
+  ]
+ },
+ "InMemoryCheckpointStore": {
+  "kind": "class",
+  "members": [
+   "compare_and_set",
+   "get"
+  ]
+ },
+ "InMemoryRecordSink": {
+  "kind": "class",
+  "members": [
+   "count",
+   "persist",
+   "records"
+  ]
+ },
+ "IntegrityError": {
+  "kind": "class",
+  "members": []
+ },
+ "LimitExceededError": {
+  "kind": "class",
+  "members": []
+ },
+ "MeasuredValue": {
+  "fields": [
+   "original_unit",
+   "original_value",
+   "status",
+   "unit",
+   "value"
+  ],
+  "kind": "class",
+  "members": [
+   "carries_data",
+   "invalid",
+   "is_present",
+   "missing",
+   "not_supported"
+  ]
+ },
+ "OpaqueCursor": {
+  "fields": [
+   "value"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "Operation": {
+  "enum": [
+   "AI_DISCLOSE",
+   "CONNECT",
+   "DELETE",
+   "DISPLAY",
+   "EXPORT",
+   "NORMALIZE",
+   "READ",
+   "STORE"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "OperationCancelledError": {
+  "kind": "class",
+  "members": []
+ },
+ "OperationOutcome": {
+  "enum": [
+   "CANCELLED",
+   "DENIED",
+   "FAILED",
+   "PARTIAL",
+   "SUCCESS"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "PerformanceRecord": {
+  "fields": [
+   "activity_id",
+   "distance",
+   "distance_category",
+   "elapsed_time",
+   "event_name",
+   "extensions",
+   "interval",
+   "kind",
+   "provenance",
+   "quality",
+   "record_id",
+   "record_type",
+   "schema_version",
+   "scope",
+   "sport_label",
+   "timing_status"
+  ],
+  "kind": "class",
+  "members": [
+   "CATEGORY",
+   "CLASSIFICATION_RULES",
+   "RECORD_TYPE"
+  ]
+ },
+ "PolicyDeniedError": {
+  "kind": "class",
+  "members": []
+ },
+ "PolicyEngine": {
+  "kind": "class",
+  "members": [
+   "bind_read",
+   "decide",
+   "extension_namespaces",
+   "policies",
+   "recheck",
+   "require",
+   "verify",
+   "verify_binding"
+  ]
+ },
+ "PolicyRegistry": {
+  "kind": "class",
+  "members": [
+   "get",
+   "register",
+   "restrict",
+   "sources"
+  ]
+ },
+ "ProviderAdapter": {
+  "kind": "class",
+  "members": [
+   "bind_authority",
+   "descriptor",
+   "read_page"
+  ]
+ },
+ "Purpose": {
+  "enum": [
+   "AI_DISCLOSURE",
+   "ANALYTICS",
+   "DELETION",
+   "DISPLAY",
+   "EXPORT",
+   "SUPPORT",
+   "SYNC"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "RateLimitedError": {
+  "kind": "class",
+  "members": []
+ },
+ "ReadQuery": {
+  "fields": [
+   "categories",
+   "cursor",
+   "end",
+   "page_size",
+   "start"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "RecordBatch": {
+  "fields": [
+   "batch_id",
+   "records",
+   "scope",
+   "source_id"
+  ],
+  "kind": "class",
+  "members": [
+   "record_ids"
+  ]
+ },
+ "RecordScope": {
+  "fields": [
+   "subject_id",
+   "tenant_id"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "RecordSink": {
+  "kind": "class",
+  "members": [
+   "persist"
+  ]
+ },
+ "RequestContext": {
+  "fields": [
+   "connection_id",
+   "correlation_id",
+   "destination",
+   "purpose",
+   "source_id",
+   "subject_id",
+   "tenant_id"
+  ],
+  "kind": "class",
+  "members": [
+   "for_purpose",
+   "scope"
+  ]
+ },
+ "RetrySettings": {
+  "fields": [
+   "base_delay_seconds",
+   "jitter",
+   "max_attempts",
+   "max_delay_seconds",
+   "max_retry_after_seconds"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "SCHEMA_VERSION": {
+  "kind": "constant"
+ },
+ "SDKConfig": {
+  "fields": [
+   "allow_network",
+   "audit_required",
+   "decision_ttl_seconds",
+   "enabled_live_providers",
+   "file_limits",
+   "max_page_size",
+   "mode",
+   "retry",
+   "telemetry_enabled"
+  ],
+  "kind": "class",
+  "members": [
+   "allow_test_only_sources",
+   "load",
+   "production"
+  ]
+ },
+ "SdkMode": {
+  "enum": [
+   "OFFLINE",
+   "PRODUCTION",
+   "SYNTHETIC"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "SleepSession": {
+  "fields": [
+   "extensions",
+   "interval",
+   "is_nap",
+   "provenance",
+   "quality",
+   "record_id",
+   "record_type",
+   "reported_stage_totals",
+   "reported_time_in_bed",
+   "reported_total_sleep",
+   "schema_version",
+   "scope",
+   "stages"
+  ],
+  "kind": "class",
+  "members": [
+   "CATEGORY",
+   "CLASSIFICATION_RULES",
+   "RECORD_TYPE"
+  ]
+ },
+ "SourceKind": {
+  "enum": [
+   "FILE",
+   "NATIVE",
+   "PROVIDER",
+   "SYNTHETIC"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "SourcePolicy": {
+  "fields": [
+   "ai_disclosure_categories",
+   "ai_extensions_allowed",
+   "ai_location_allowed",
+   "allowed_categories",
+   "allowed_destinations",
+   "allowed_purposes",
+   "approval_evidence_ref",
+   "expires_at",
+   "export_allowed",
+   "extension_namespaces",
+   "live_access",
+   "location_allowed",
+   "policy_version",
+   "redistribution_allowed",
+   "retention_max_age_days",
+   "source_id",
+   "status",
+   "upstream_deletion_allowed",
+   "valid_from"
+  ],
+  "kind": "class",
+  "members": [
+   "is_current",
+   "usable"
+  ]
+ },
+ "SourceStatus": {
+  "enum": [
+   "APPROVED",
+   "APPROVED_OFFLINE",
+   "CANDIDATE",
+   "DISABLED",
+   "POLICY_HOLD",
+   "TEST_ONLY"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "SportType": {
+  "enum": [
+   "CYCLING",
+   "HIKING",
+   "MULTISPORT",
+   "OTHER",
+   "ROWING",
+   "RUNNING",
+   "STRENGTH",
+   "SWIMMING",
+   "TRANSITION",
+   "UNKNOWN",
+   "WALKING"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "SyncEngine": {
+  "kind": "class",
+  "members": [
+   "candidates",
+   "import_files",
+   "run"
+  ]
+ },
+ "SyncMode": {
+  "enum": [
+   "BACKFILL",
+   "FILE",
+   "INCREMENTAL",
+   "INITIAL",
+   "MANUAL",
+   "SCHEDULED",
+   "WEBHOOK"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "SyncPage": {
+  "fields": [
+   "complete",
+   "diagnostics",
+   "next_cursor",
+   "records"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "SyncResult": {
+  "fields": [
+   "checkpoint_status",
+   "checkpoint_version",
+   "conflicts",
+   "duplicate_candidates",
+   "duplicates_skipped",
+   "error_code",
+   "mode",
+   "pages",
+   "records_persisted",
+   "records_received",
+   "records_rejected",
+   "retries",
+   "run_id",
+   "status"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "SyncRunStatus": {
+  "enum": [
+   "CANCELLED",
+   "COMPLETED",
+   "DENIED",
+   "FAILED",
+   "PARTIAL"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "SystemClock": {
+  "kind": "class",
+  "members": [
+   "now"
+  ]
+ },
+ "TransientError": {
+  "kind": "class",
+  "members": []
+ },
+ "WellnessMetric": {
+  "enum": [
+   "ACTIVE_ENERGY",
+   "ACTIVE_MINUTES",
+   "BASAL_ENERGY",
+   "BLOOD_OXYGEN",
+   "DAILY_DISTANCE",
+   "FLOORS",
+   "HEART_RATE",
+   "HRV",
+   "HYDRATION",
+   "NUTRITION_CARBOHYDRATE",
+   "NUTRITION_ENERGY",
+   "NUTRITION_FAT",
+   "NUTRITION_PROTEIN",
+   "OTHER",
+   "READINESS_SCORE",
+   "RECOVERY_SCORE",
+   "RESPIRATORY_RATE",
+   "RESTING_HEART_RATE",
+   "STEPS",
+   "STRESS",
+   "TOTAL_ENERGY",
+   "TRAINING_LOAD",
+   "VO2_MAX"
+  ],
+  "kind": "class",
+  "members": []
+ },
+ "WellnessObservation": {
+  "fields": [
+   "aggregation",
+   "context",
+   "extensions",
+   "interval",
+   "kind",
+   "method",
+   "metric",
+   "provenance",
+   "quality",
+   "record_id",
+   "record_type",
+   "scale",
+   "schema_version",
+   "scope",
+   "source_metric_name",
+   "value"
+  ],
+  "kind": "class",
+  "members": [
+   "CATEGORY",
+   "CLASSIFICATION_RULES",
+   "RECORD_TYPE",
+   "data_category",
+   "required_categories"
+  ]
+ },
+ "WorkoutRecord": {
+  "fields": [
+   "activity_id",
+   "cadence_semantic",
+   "extensions",
+   "interval",
+   "laps",
+   "provenance",
+   "quality",
+   "record_id",
+   "record_type",
+   "route",
+   "samples",
+   "schema_version",
+   "scope",
+   "strength_sets",
+   "swim_lengths"
+  ],
+  "kind": "class",
+  "members": [
+   "CATEGORY",
+   "CLASSIFICATION_RULES",
+   "RECORD_TYPE",
+   "required_categories"
+  ]
+ },
+ "__version__": {
+  "kind": "constant"
+ },
+ "import_file": {
+  "kind": "function",
+  "parameters": [
+   "ctx",
+   "data",
+   "path",
+   "root",
+   "limits",
+   "mapping",
+   "ingested_at"
+  ]
+ },
+ "measure": {
+  "kind": "function",
+  "parameters": [
+   "value",
+   "unit"
+  ]
+ },
+ "parse_record": {
+  "kind": "function",
+  "parameters": [
+   "data"
+  ]
+ },
+ "register_extension": {
+  "kind": "function",
+  "parameters": [
+   "sdk",
+   "factory",
+   "policy",
+   "verify_contract"
+  ]
+ },
+ "version_info": {
+  "kind": "function",
+  "parameters": []
+ }
+}
