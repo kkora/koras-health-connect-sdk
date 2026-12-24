@@ -19,11 +19,29 @@ SAMPLES = {
     "jwt": "eyJ" + "c" * 12 + ".eyJ" + "d" * 12 + "." + "e" * 12,
     "credential-assignment": 'client_secret = "' + "Z" * 30 + '"',
 }
+MORE_ASSIGNMENTS = [
+    '{"client_secret": "' + "Y" * 30 + '"}',  # JSON
+    "PROVIDER_CLIENT_SECRET=" + "X" * 30,  # prefixed env var, unquoted
+    "api_key: " + "W" * 30,  # YAML, unquoted
+    "-----BEGIN ENCRYPTED " + "PRIVATE KEY-----",
+]
 
 
 @pytest.mark.parametrize(("rule", "text"), SAMPLES.items())
 def test_scanner_detects_each_credential_format(rule, text):
     assert scan.RULES[rule].search(text)
+
+
+@pytest.mark.parametrize("text", MORE_ASSIGNMENTS)
+def test_scanner_detects_other_assignment_forms(text):
+    assert any(p.search(text) for p in scan.RULES.values())
+
+
+def test_non_utf8_files_are_scanned_not_skipped(tmp_path):
+    (tmp_path / "utf16.txt").write_bytes(("token AKIA" + "ABCDEFGHIJKLMNOP").encode("utf-16"))
+    (tmp_path / "binary.bin").write_bytes(b"\x80\x81\x00garbage AKIA" + b"QRSTUVWXYZABCDEF" + b"\x80\x81")
+    assert len(scan.scan([tmp_path / "utf16.txt", tmp_path / "binary.bin"], tmp_path)) == 2
+    assert scan.main([str(tmp_path)]) == 1
 
 
 def test_fake_fixture_tokens_do_not_match():
@@ -32,4 +50,4 @@ def test_fake_fixture_tokens_do_not_match():
 
 
 def test_repository_contains_no_credential_shaped_strings():
-    assert scan.main() == 0
+    assert scan.main([]) == 0

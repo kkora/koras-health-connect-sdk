@@ -42,9 +42,9 @@ print(json.dumps({"version": k.__version__, "public_names": len(k.__all__), "ada
 """
 
 
-def run(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
+def run(cmd: list[str], *, check: bool = True, **kw: object) -> subprocess.CompletedProcess[str]:
     print("+", " ".join(cmd))
-    return subprocess.run(cmd, check=True, text=True, capture_output=True, **kw)  # type: ignore[call-overload]
+    return subprocess.run(cmd, check=check, text=True, capture_output=True, **kw)  # type: ignore[call-overload]
 
 
 def venv_python(venv: Path) -> Path:
@@ -58,6 +58,17 @@ def main() -> int:
     wheels, sdists = sorted(DIST.glob("*.whl")), sorted(DIST.glob("*.tar.gz"))
     if len(wheels) != 1 or len(sdists) != 1:
         raise SystemExit("expected exactly one wheel and one sdist")
+    with tempfile.TemporaryDirectory() as unpacked:  # scan exactly what would ship
+        import tarfile
+        import zipfile
+
+        with tarfile.open(sdists[0]) as tar:
+            tar.extractall(Path(unpacked) / "sdist", filter="data")
+        with zipfile.ZipFile(wheels[0]) as whl:
+            whl.extractall(Path(unpacked) / "wheel")  # noqa: S202 - our own freshly built wheel
+        scan = run([sys.executable, str(ROOT / "tooling" / "scan_secrets.py"), unpacked], check=False)
+        if scan.returncode != 0:
+            raise SystemExit("secret scan of built artifacts failed:\n" + scan.stdout)
     with tempfile.TemporaryDirectory() as tmp:
         venv = Path(tmp) / "venv"
         run([sys.executable, "-m", "venv", str(venv)])

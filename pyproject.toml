@@ -68,7 +68,7 @@ include = [
   "/README.md", "/LICENSE", "/NOTICE", "/CHANGELOG.md", "/SECURITY.md", "/CONTRIBUTING.md", "/AGENTS.md",
   "/pyproject.toml", "/.gitattributes",
 ]
-exclude = ["__pycache__", "*.pyc"]
+exclude = ["__pycache__", "*.pyc", ".env", ".env.*", "*.pem", "*.key", "*.p12", "*.pfx", "credentials*.json", "client_secret*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

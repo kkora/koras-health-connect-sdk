@@ -1,20 +1,31 @@
-"""Scan tracked files for credential-shaped strings (release gate; complements hosted secret scanning).
+"""Scan for credential-shaped strings (release gate; complements hosted secret scanning).
 
-Usage: python tooling/scan_secrets.py   (exit 1 on any finding; prints file:line and rule, never the match)
+Usage:
+  python tooling/scan_secrets.py            # tracked + untracked, non-ignored files of the working tree
+  python tooling/scan_secrets.py DIR [...]  # every file under the given directories (e.g. an unpacked sdist)
 
-Rules cover well-known credential formats plus private-key blocks and credential-like assignments with long
-random values. Test fixtures use short, obviously fake values ("at-0", "rt-1"), which do not match.
+Exit 1 on any finding; output is file:line and rule, never the matched value. Every file is scanned: text is
+decoded by BOM (UTF-8/16/32) or as Latin-1, so ASCII credential patterns match in any encoding and binary files
+cannot be skipped by failing to decode. Test fixtures use short, obviously fake values ("at-0", "rt-1").
 """
 
 from __future__ import annotations
 
+import codecs
 import re
 import subprocess
+import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+_KEY_NAMES = (
+    r"(?:client_secret|api_key|apikey|access_token|refresh_token|password|passwd|secret_key|private_key|auth_token)"
+)
 RULES: dict[str, re.Pattern[str]] = {
-    "private-key-block": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----"),
+    "private-key-block": re.compile(
+        r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP |ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----"
+    ),
     "aws-access-key-id": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
     "github-token": re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{60,}\b"),
     "slack-token": re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}\b"),
@@ -22,50 +33,89 @@ RULES: dict[str, re.Pattern[str]] = {
     "stripe-key": re.compile(r"\b(?:sk|rk)_(?:live|test)_[0-9A-Za-z]{20,}\b"),
     "anthropic-or-openai-key": re.compile(r"\bsk-(?:ant-)?[A-Za-z0-9_-]{32,}\b"),
     "jwt": re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b"),
+    # Any (optionally prefixed, e.g. PROVIDER_CLIENT_SECRET) credential name, quoted or not, JSON or env style,
+    # followed by a long random-looking value.
     "credential-assignment": re.compile(
-        r"(?i)\b(?:client_secret|api_key|apikey|access_token|refresh_token|password|secret_key)\b\s*[:=]\s*"
-        r"[\"'][A-Za-z0-9+/_=-]{24,}[\"']"
+        rf"(?i)(?<![A-Za-z0-9])(?:[A-Za-z0-9]+_)*{_KEY_NAMES}[\"']?\s*[:=]\s*[\"']?"
+        r"(?![A-Za-z0-9+/_=.~-]*\()"  # not a code expression such as refresh_token.get_secret_value()
+        r"[A-Za-z0-9+/_=.~-]{24,}"
     ),
 }
-SKIP_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".fit", ".pdf", ".zip", ".whl", ".gz"}
+SKIP_DIRS = {
+    ".git",
+    ".venv",
+    "build",
+    "dist",
+    "node_modules",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+}
+_BOMS = (
+    (codecs.BOM_UTF32_LE, "utf-32-le"),
+    (codecs.BOM_UTF32_BE, "utf-32-be"),
+    (codecs.BOM_UTF8, "utf-8-sig"),
+    (codecs.BOM_UTF16_LE, "utf-16-le"),
+    (codecs.BOM_UTF16_BE, "utf-16-be"),
+)
 
 
-SKIP_DIRS = {".git", ".venv", "build", "dist", "node_modules", "__pycache__", ".pytest_cache", ".mypy_cache"}
+def decode(data: bytes) -> str:
+    for bom, enc in _BOMS:
+        if data.startswith(bom):
+            return data[len(bom) :].decode(enc, errors="replace")
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data.decode("latin-1")  # total: every byte maps, so nothing is ever skipped
 
 
-def tracked_files() -> list[Path]:
-    """Git-tracked files; outside a git checkout (e.g. an unpacked sdist), every file under the root."""
+def _walk(base: Path) -> list[Path]:
+    return [p for p in base.rglob("*") if p.is_file() and not SKIP_DIRS & set(p.relative_to(base).parts)]
+
+
+def working_tree_files() -> list[Path]:
+    """Tracked and untracked, non-ignored files; outside a git checkout, every file under the root."""
     try:
         out = subprocess.run(
-            ["git", "ls-files", "-z"],
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
             cwd=ROOT,
             capture_output=True,
             check=True,
         ).stdout.decode()
     except (OSError, subprocess.CalledProcessError):
-        return [p for p in ROOT.rglob("*") if p.is_file() and not SKIP_DIRS & set(p.relative_to(ROOT).parts)]
+        return _walk(ROOT)
     files = [ROOT / p for p in out.split("\0") if p]
-    if not files:  # inside some other repository that does not track this tree
-        return [p for p in ROOT.rglob("*") if p.is_file() and not SKIP_DIRS & set(p.relative_to(ROOT).parts)]
-    return files
+    return [p for p in files if p.is_file()] or _walk(ROOT)
 
 
-def main() -> int:
+def scan(paths: Iterable[Path], base: Path) -> list[str]:
     findings = []
-    for path in tracked_files():
-        if path.suffix.lower() in SKIP_SUFFIXES or not path.is_file():
-            continue
+    for path in paths:
         try:
-            text = path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
+            text = decode(path.read_bytes())
+        except OSError:
+            findings.append(f"{path.relative_to(base).as_posix()}:0: unreadable")  # fail closed
             continue
         for n, line in enumerate(text.splitlines(), 1):
-            for rule, pattern in RULES.items():
-                if pattern.search(line):
-                    findings.append(f"{path.relative_to(ROOT).as_posix()}:{n}: {rule}")
+            findings.extend(
+                f"{path.relative_to(base).as_posix()}:{n}: {rule}" for rule, p in RULES.items() if p.search(line)
+            )
+    return findings
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    findings: list[str] = []
+    if args:
+        for d in map(Path, args):
+            findings += scan(_walk(d), d)
+    else:
+        findings = scan(working_tree_files(), ROOT)
     for f in findings:
         print("possible secret:", f)
-    print(f"secret scan: {len(findings)} finding(s) in tracked files")
+    print(f"secret scan: {len(findings)} finding(s)")
     return 1 if findings else 0
 
 

@@ -14,3 +14,13 @@ dist/
 node_modules/
 postman/reports/*.tmp.json
 .tmp/
+
+# Credentials must never be committed or packaged
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+client_secret*.json
