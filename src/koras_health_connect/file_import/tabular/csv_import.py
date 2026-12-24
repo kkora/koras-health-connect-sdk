@@ -99,7 +99,10 @@ class ColumnMapping(ContractModel):
     #: Source score scale for score metrics (recovery, readiness, stress, training load).
     scale: ScoreScale | None = None
     #: Constant, value-free context for every row (e.g. {"window": "overnight"}).
-    context: dict[str, str] = Field(default_factory=dict, max_length=8)
+    context: dict[
+        Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,31}$")],
+        Annotated[str, StringConstraints(max_length=128)],
+    ] = Field(default_factory=dict, max_length=8)
 
     @model_validator(mode="after")
     def _targets(self) -> ColumnMapping:
@@ -114,6 +117,10 @@ class ColumnMapping(ContractModel):
             raise ValueError("wellness/body mappings need a metric column or constant_metric")
         if self.record_type in ("wellness", "body") and "value" not in self.fields:
             raise ValueError("wellness/body mappings need a value column")
+        single_metric = self.record_type == "wellness" and "metric" not in self.fields and bool(self.constant_metric)
+        if (self.scale is not None or self.context) and not single_metric:
+            # One vendor scale/context describes one metric: never stamp it on rows holding other metrics.
+            raise ValueError("scale/context require a wellness mapping with constant_metric and no metric column")
         return self
 
     def columns(self) -> set[str]:

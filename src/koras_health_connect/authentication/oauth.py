@@ -82,6 +82,7 @@ class AuthorizationRequest(ContractModel):
 
 class _Pending(ContractModel):
     ctx_fingerprint: str
+    principal: str  # tenant/subject/source without the caller-chosen connection ID (quota key)
     connection_id: str
     verifier: str | None
     expires_at: datetime
@@ -121,7 +122,7 @@ def map_provider_error(resp: HttpResponse) -> HealthConnectError:
 
 class OAuthClient:
     MAX_PENDING = 10_000  # outstanding authorization flows per client
-    MAX_PENDING_PER_CONTEXT = 5
+    MAX_PENDING_PER_CONTEXT = 5  # per tenant/subject/source, whatever connection IDs are used
 
     def __init__(
         self,
@@ -174,14 +175,15 @@ class OAuthClient:
         with self._lock:
             for stale in [k for k, v in self._pending.items() if v.expires_at <= now]:
                 del self._pending[stale]  # abandoned flows never accumulate
-            fingerprint = _fingerprint(ctx)
-            mine = [k for k, v in self._pending.items() if v.ctx_fingerprint == fingerprint]
+            principal = _fingerprint(ctx.model_copy(update={"connection_id": None}))
+            mine = [k for k, v in self._pending.items() if v.principal == principal]
             for oldest in mine[: max(0, len(mine) - self.MAX_PENDING_PER_CONTEXT + 1)]:
-                del self._pending[oldest]  # a context only ever displaces its own oldest flows
+                del self._pending[oldest]  # a principal only ever displaces its own oldest flows
             if len(self._pending) >= self.MAX_PENDING:  # memory backstop across many contexts
                 raise RateLimitedError(details={"reason": "too_many_pending_authorizations"})
             self._pending[state] = _Pending(
                 ctx_fingerprint=_fingerprint(ctx),
+                principal=principal,
                 connection_id=connection_id,
                 verifier=verifier,
                 expires_at=expires,

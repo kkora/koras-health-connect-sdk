@@ -337,3 +337,31 @@ def test_token_provider_remembers_digests_only_and_forgets_them_on_revocation():
     assert remembered and token not in remembered and all(len(d) == 64 for d in remembered)
     e["manager"].revoke(e["ctx"])
     assert e["manager"]._issued == {}
+
+
+@pytest.mark.feature("HC-SDK-016")
+def test_pending_flow_quota_cannot_be_bypassed_by_varying_connection_ids():
+    from tests.support.factories import ctx
+
+    sdk, tokens, transport, oauth, clock = _oauth_env()
+    for i in range(oauth.MAX_PENDING_PER_CONTEXT * 3):
+        oauth.begin(ctx(source="example_cloud"), f"conn-{i}")
+    assert oauth.pending_count() == oauth.MAX_PENDING_PER_CONTEXT
+
+
+@pytest.mark.feature("HC-SDK-014")
+def test_csv_scale_and_context_only_for_single_metric_wellness_mappings():
+    from pydantic import ValidationError
+
+    from koras_health_connect.file_import.tabular.csv_import import ColumnMapping, ColumnSpec
+    from koras_health_connect.models import ScoreScale
+
+    scale = ScoreScale(minimum=0, maximum=100, label="vendor")
+    base = {"record_type": "wellness", "start_column": "t", "fields": {"value": ColumnSpec(column="v", unit="score")}}
+    ColumnMapping(**base, constant_metric="recovery_score", scale=scale, context={"window": "overnight"})
+    with pytest.raises(ValidationError):  # the metric varies per row: one scale cannot describe every row
+        ColumnMapping(
+            **{**base, "fields": {**base["fields"], "metric": ColumnSpec(column="m")}}, constant_metric="x", scale=scale
+        )
+    with pytest.raises(ValidationError):  # invalid context keys fail the mapping, not every row
+        ColumnMapping(**base, constant_metric="recovery_score", context={"Bad Key": "x"})
