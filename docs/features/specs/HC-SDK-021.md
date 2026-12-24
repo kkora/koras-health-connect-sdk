@@ -52,7 +52,7 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Formal acceptance | NOT_ACCEPTED |
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
-| Mapped tests (executed) | 7 (7 passed) |
-| Commits | `5fc811428246`, `5ffc308daf98`, `41c512e0ceef` |
-| Implementation paths | `src/koras_health_connect/authentication/transport.py`, `src/koras_health_connect/connections/__init__.py`, `src/koras_health_connect/connections/manager.py`, `src/koras_health_connect/privacy/engine.py`, `src/koras_health_connect/privacy/source_policy.py`, `src/koras_health_connect/providers/approved_providers/__init__.py`, `src/koras_health_connect/providers/approved_providers/cloud.py` |
+| Mapped tests (executed) | 9 (9 passed) |
+| Commits | `5fc811428246`, `5ffc308daf98`, `41c512e0ceef`, `37adbb7ac33d` |
+| Implementation paths | `src/koras_health_connect/authentication/oauth.py`, `src/koras_health_connect/authentication/tokens.py`, `src/koras_health_connect/authentication/transport.py`, `src/koras_health_connect/connections/__init__.py`, `src/koras_health_connect/connections/manager.py`, `src/koras_health_connect/privacy/engine.py`, `src/koras_health_connect/privacy/source_policy.py`, `src/koras_health_connect/providers/approved_providers/__init__.py`, `src/koras_health_connect/providers/approved_providers/cloud.py` |
 

@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 11 (11 passed) |
-| Commits | `af2701989458`, `f7676a9270e2`, `c95eaa2f14ca`, `869f9ed7f861` |
+| Commits | `af2701989458`, `f7676a9270e2`, `c95eaa2f14ca`, `869f9ed7f861`, `e4e2538d49e7`, `b455911a6533`, `e8895543c241`, `590b5e9b3988` |
 | Implementation paths | `schemas/v1/activity-record.schema.json`, `schemas/v1/any-record.schema.json`, `schemas/v1/body-measurement.schema.json`, `schemas/v1/checkpoint.schema.json`, `schemas/v1/consent-grant.schema.json`, `schemas/v1/durable-ack.schema.json`, `schemas/v1/request-context.schema.json`, `schemas/v1/sleep-session.schema.json`, `schemas/v1/source-policy.schema.json`, `schemas/v1/wellness-observation.schema.json` |
 

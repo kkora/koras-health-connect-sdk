@@ -52,7 +52,7 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Formal acceptance | NOT_ACCEPTED |
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
-| Mapped tests (executed) | 5 (5 passed) |
-| Commits | `31591192ba7e`, `3088ac44cf6e` |
-| Implementation paths | `src/koras_health_connect/providers/synthetic/adapter.py`, `src/koras_health_connect/synchronization/engine.py`, `src/koras_health_connect/synchronization/schedule.py` |
+| Mapped tests (executed) | 6 (6 passed) |
+| Commits | `31591192ba7e`, `3088ac44cf6e`, `590b5e9b3988` |
+| Implementation paths | `src/koras_health_connect/connections/manager.py`, `src/koras_health_connect/providers/synthetic/adapter.py`, `src/koras_health_connect/synchronization/engine.py`, `src/koras_health_connect/synchronization/schedule.py`, `tooling/postman/run_newman.py`, `tooling/scan_secrets.py`, `tooling/validate_implementation.py` |
 

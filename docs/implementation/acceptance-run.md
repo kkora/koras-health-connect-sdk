@@ -21,10 +21,10 @@ Each output below was captured from the run, not written by hand.
 | Step | Command | Result |
 | --- | --- | --- |
 | Lint and types | `ruff check …`, `ruff format --check …`, `mypy src` (strict) | clean: 222 files formatted; mypy found no issues in 88 source files |
-| Test suite (3.13) | `pytest -q tests` | 835 passed |
-| Test suite (3.12, clean venv built from dependency groups) | `pytest -q tests` | 835 passed |
+| Test suite (3.13) | `pytest -q tests` | 842 passed (final run at `590b5e9`) |
+| Test suite (3.12, clean venv built from dependency groups) | `pytest -q tests` | 835 passed (at `b455911`, before the final-review fixes) |
 | Test suite from the unpacked sdist | `pytest -q tests` | all passed (827 at the time of the check) |
-| Coverage gates | `tooling/check_coverage.py` | total 94.20 % (gate 92 %); 25 security-critical modules ≥ 90 % |
+| Coverage gates | `tooling/check_coverage.py` | total 94.17 % (gate 92 %); 25 security-critical modules ≥ 90 % |
 | Planning baseline | `tooling/validate_baseline.py` | unmodified validator: exit 1 at the document-register check (Windows path portability, recorded in baseline-evidence.md); neutralized copy: 18/18 passed, 123 registered files |
 | Implementation conformance | `tooling/validate_implementation.py` | PASSED (0 failures) |
 | Secret scan | `tooling/scan_secrets.py` (tree) plus the built sdist and wheel | 0 findings |

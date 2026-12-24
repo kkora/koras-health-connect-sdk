@@ -2,12 +2,12 @@
  "environment": {
   "python": "3.13.7",
   "platform": "Windows-11-10.0.26200-SP0",
-  "generated_at": "2026-12-24T21:35:16+00:00",
-  "git_head": "869f9ed7f861",
+  "generated_at": "2026-12-24T21:54:20+00:00",
+  "git_head": "590b5e9b3988",
   "junit": {
-   "timestamp": "2026-12-24T16:35:00.010721-05:00",
+   "timestamp": "2026-12-24T16:53:08.619635-05:00",
    "totals": {
-    "passed": 832
+    "passed": 842
    },
    "file": "build\\test-results\\junit.xml"
   }
@@ -1466,6 +1466,11 @@
      "sha": "cd5f82f87a29",
      "type": "fix",
      "subject": "fix(HC-SDK-014, HC-SDK-016): key the pending-flow quota on the principal; restrict CSV scale/context to single-metric wellness mappings"
+    },
+    {
+     "sha": "37adbb7ac33d",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-017, HC-SDK-021, HC-SDK-024): OAuth flows never overwrite a live token; revoke is fail-safe; concurrent 401s refresh "
     }
    ],
    "implementation_paths": [
@@ -1501,6 +1506,10 @@
     },
     {
      "test": "tests.security.test_independent_review_w3w4_regressions::test_token_provider_remembers_digests_only_and_forgets_them_on_revocation",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_two_callers_rejected_on_the_same_token_refresh_once",
      "outcome": "passed"
     },
     {
@@ -1544,10 +1553,16 @@
      "sha": "bb4304a7ee5b",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-017): remember only keyed digests of issued tokens and drop them on revocation; per-context quota for pending OAuth f"
+    },
+    {
+     "sha": "37adbb7ac33d",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-017, HC-SDK-021, HC-SDK-024): OAuth flows never overwrite a live token; revoke is fail-safe; concurrent 401s refresh "
     }
    ],
    "implementation_paths": [
     "src/koras_health_connect/authentication/oauth.py",
+    "src/koras_health_connect/authentication/tokens.py",
     "src/koras_health_connect/authentication/transport.py",
     "src/koras_health_connect/connections/__init__.py",
     "src/koras_health_connect/connections/manager.py",
@@ -1743,6 +1758,14 @@
     {
      "test": "tests.unit.connections.test_hc_sdk_021_reconnection::test_account_tombstone_survives_revocation",
      "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_021_reconnection::test_oauth_flow_cannot_overwrite_a_live_connections_token",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_021_reconnection::test_rejected_reconnect_of_a_revoked_connection_stays_revoked",
+     "outcome": "passed"
     }
    ],
    "commits": [
@@ -1760,9 +1783,16 @@
      "sha": "41c512e0ceef",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-021, HC-SDK-024, HC-SDK-002, HC-SDK-007): harden revocation, reconnection and held-family matching"
+    },
+    {
+     "sha": "37adbb7ac33d",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-017, HC-SDK-021, HC-SDK-024): OAuth flows never overwrite a live token; revoke is fail-safe; concurrent 401s refresh "
     }
    ],
    "implementation_paths": [
+    "src/koras_health_connect/authentication/oauth.py",
+    "src/koras_health_connect/authentication/tokens.py",
     "src/koras_health_connect/authentication/transport.py",
     "src/koras_health_connect/connections/__init__.py",
     "src/koras_health_connect/connections/manager.py",
@@ -1964,6 +1994,14 @@
      "outcome": "passed"
     },
     {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_revoke_marks_revoked_even_when_the_token_store_fails",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_token_left_behind_by_a_failed_delete_is_never_served",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.unit.connections.test_hc_sdk_024_revocation::test_local_access_disabled_immediately",
      "outcome": "passed"
     },
@@ -2014,6 +2052,16 @@
      "sha": "91d467ad6bfb",
      "type": "fix",
      "subject": "fix(HC-SDK-004, HC-SDK-024): authorize handoff deletions against all granted categories; refuse when replay guard is full; queue upstream re"
+    },
+    {
+     "sha": "37adbb7ac33d",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-017, HC-SDK-021, HC-SDK-024): OAuth flows never overwrite a live token; revoke is fail-safe; concurrent 401s refresh "
+    },
+    {
+     "sha": "590b5e9b3988",
+     "type": "fix",
+     "subject": "fix(HC-SDK-024, HC-SDK-059, HC-SDK-095): re-check revocation under the lock; report backfill windows outside history; harden tooling gates"
     }
    ],
    "implementation_paths": [
@@ -2021,6 +2069,8 @@
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt",
     "mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift",
     "schemas/v1/native-handoff.schema.json",
+    "src/koras_health_connect/authentication/oauth.py",
+    "src/koras_health_connect/authentication/tokens.py",
     "src/koras_health_connect/authentication/transport.py",
     "src/koras_health_connect/connections/__init__.py",
     "src/koras_health_connect/connections/manager.py",
@@ -2028,7 +2078,11 @@
     "src/koras_health_connect/privacy/engine.py",
     "src/koras_health_connect/privacy/source_policy.py",
     "src/koras_health_connect/providers/approved_providers/__init__.py",
-    "src/koras_health_connect/providers/approved_providers/cloud.py"
+    "src/koras_health_connect/providers/approved_providers/cloud.py",
+    "src/koras_health_connect/synchronization/schedule.py",
+    "tooling/postman/run_newman.py",
+    "tooling/scan_secrets.py",
+    "tooling/validate_implementation.py"
    ],
    "dependencies": [
     "HC-SDK-018",
@@ -3890,6 +3944,10 @@
     {
      "test": "tests.unit.sync.test_hc_sdk_059_backfill::test_windows_outside_declared_history_are_never_requested",
      "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_059_backfill::test_windows_outside_history_are_reported_not_silently_dropped",
+     "outcome": "passed"
     }
    ],
    "commits": [
@@ -3902,12 +3960,21 @@
      "sha": "3088ac44cf6e",
      "type": "fix",
      "subject": "fix(HC-SDK-054, HC-SDK-059): owner-checked renewable schedule leases; enforce provider history and request quota inside backfill windows"
+    },
+    {
+     "sha": "590b5e9b3988",
+     "type": "fix",
+     "subject": "fix(HC-SDK-024, HC-SDK-059, HC-SDK-095): re-check revocation under the lock; report backfill windows outside history; harden tooling gates"
     }
    ],
    "implementation_paths": [
+    "src/koras_health_connect/connections/manager.py",
     "src/koras_health_connect/providers/synthetic/adapter.py",
     "src/koras_health_connect/synchronization/engine.py",
-    "src/koras_health_connect/synchronization/schedule.py"
+    "src/koras_health_connect/synchronization/schedule.py",
+    "tooling/postman/run_newman.py",
+    "tooling/scan_secrets.py",
+    "tooling/validate_implementation.py"
    ],
    "dependencies": [
     "HC-SDK-051",
@@ -6310,6 +6377,16 @@
      "sha": "2fcffb622a7e",
      "type": "feat",
      "subject": "feat(HC-SDK-089): publish developer documentation with executable examples"
+    },
+    {
+     "sha": "8764a505eae1",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089): rewrite README for the local implementation; add SECURITY.md and CONTRIBUTING.md; update CHANGELOG"
+    },
+    {
+     "sha": "25fc4f21eb75",
+     "type": "chore",
+     "subject": "chore(HC-SDK-089): write generated API reference and error docs with LF line endings"
     }
    ],
    "implementation_paths": [
@@ -6816,6 +6893,26 @@
      "sha": "869f9ed7f861",
      "type": "fix",
      "subject": "fix(HC-SDK-095): harden the secret scan and scan the built artifacts"
+    },
+    {
+     "sha": "e4e2538d49e7",
+     "type": "chore",
+     "subject": "chore(HC-SDK-095): add implementation conformance validator; regenerate registers from executed evidence; scan wide encodings"
+    },
+    {
+     "sha": "b455911a6533",
+     "type": "ci",
+     "subject": "ci(HC-SDK-095): add read-only CI workflow (lint, test matrix, conformance, security, package, Newman)"
+    },
+    {
+     "sha": "e8895543c241",
+     "type": "docs",
+     "subject": "docs(HC-SDK-095): record the end-to-end acceptance run and index review, Postman and acceptance records"
+    },
+    {
+     "sha": "590b5e9b3988",
+     "type": "fix",
+     "subject": "fix(HC-SDK-024, HC-SDK-059, HC-SDK-095): re-check revocation under the lock; report backfill windows outside history; harden tooling gates"
     }
    ],
    "implementation_paths": [
@@ -6830,10 +6927,14 @@
     "schemas/v1/source-policy.schema.json",
     "schemas/v1/wellness-observation.schema.json",
     "schemas/v1/workout-record.schema.json",
+    "src/koras_health_connect/connections/manager.py",
+    "src/koras_health_connect/synchronization/schedule.py",
     "tooling/api_snapshot.py",
     "tooling/export_schemas.py",
+    "tooling/postman/run_newman.py",
     "tooling/release_check.py",
-    "tooling/scan_secrets.py"
+    "tooling/scan_secrets.py",
+    "tooling/validate_implementation.py"
    ],
    "dependencies": [
     "HC-SDK-085",
