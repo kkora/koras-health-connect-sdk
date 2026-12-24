@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 7 (7 passed) |
-| Commits | `2f6d08d7f7bb`, `bbbb574fefdc`, `ce15e67dc28e`, `b086e4074d79` |
+| Commits | `2f6d08d7f7bb`, `bbbb574fefdc`, `ce15e67dc28e`, `d8f9f9ef09a6` |
 | Implementation paths | `samples/reference_api/TRACEABILITY.md`, `samples/reference_api/app.py`, `samples/reference_api/openapi.json`, `samples/reference_api/postman/koras-reference-api.postman_collection.json`, `src/koras_health_connect/models/values.py`, `src/koras_health_connect/privacy/sensitive.py`, `src/koras_health_connect/synchronization/engine.py`, `tooling/check_coverage.py`, `tooling/postman/build_collection.py` |
 

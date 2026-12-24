@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 6 (6 passed) |
-| Commits | `ca2d5972508b`, `c12523d14392`, `0fce233ea892` |
+| Commits | `ca2d5972508b`, `b1494b397cd4`, `e75f43d4fd1b` |
 | Implementation paths | `src/koras_health_connect/privacy/__init__.py`, `src/koras_health_connect/privacy/isolation.py` |
 

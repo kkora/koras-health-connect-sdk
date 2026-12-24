@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 11 (11 passed) |
-| Commits | `6d0b74d75ad3`, `69ec49febfa2` |
-| Implementation paths | `src/koras_health_connect/file_import/fit/mapper.py`, `src/koras_health_connect/file_import/gpx/parser.py`, `src/koras_health_connect/file_import/importer.py`, `src/koras_health_connect/file_import/tabular/csv_import.py`, `src/koras_health_connect/file_import/tabular/json_import.py`, `src/koras_health_connect/file_import/tcx/parser.py`, `src/koras_health_connect/file_import/xml_common.py`, `src/koras_health_connect/testing/fit_writer.py`, `src/koras_health_connect/testing/fixtures.py` |
+| Commits | `726569479999`, `1d8c825c12d7` |
+| Implementation paths | `src/koras_health_connect/file_import/gpx/parser.py`, `src/koras_health_connect/file_import/importer.py`, `src/koras_health_connect/file_import/tabular/csv_import.py`, `src/koras_health_connect/file_import/tabular/json_import.py`, `src/koras_health_connect/file_import/tcx/parser.py`, `src/koras_health_connect/file_import/xml_common.py`, `src/koras_health_connect/testing/fixtures.py` |
 

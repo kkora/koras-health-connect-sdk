@@ -2,12 +2,12 @@
  "environment": {
   "python": "3.13.7",
   "platform": "Windows-11-10.0.26200-SP0",
-  "generated_at": "2026-12-24T21:54:20+00:00",
-  "git_head": "590b5e9b3988",
+  "generated_at": "2026-12-24T22:40:03+00:00",
+  "git_head": "837186037de0",
   "junit": {
-   "timestamp": "2026-12-24T16:53:08.619635-05:00",
+   "timestamp": "2026-12-24T17:39:26.619143-05:00",
    "totals": {
-    "passed": 842
+    "passed": 826
    },
    "file": "build\\test-results\\junit.xml"
   }
@@ -161,13 +161,13 @@
    "name": "FIT file import",
    "wave": "W2",
    "domain": "Provider connectivity",
-   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "technical_implementation": "BLOCKED_EXTERNAL_PERMISSION",
    "test_execution": "TESTED_LOCAL",
-   "external_permission": "NOT_REQUIRED",
-   "external_reason": "FIT protocol licence review (SDK-D11)",
+   "external_permission": "BLOCKED_EXTERNAL_PERMISSION",
+   "external_reason": "FIT redistribution rights unresolved (FIT Protocol License Agreement, SDK-D11); decoder kept local only",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "BLOCKED",
-   "final_status": "COMPLETE_LOCAL"
+   "distribution_readiness": "NOT_READY",
+   "final_status": "BLOCKED_EXTERNAL_PERMISSION"
   },
   {
    "id": "HC-SDK-013",

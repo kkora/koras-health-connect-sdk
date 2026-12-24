@@ -43,7 +43,7 @@ coverage is the automated pytest suite. Counts come from the evidence ledger of 
 | HC-SDK-009 | COROS integration | BLOCKED_EXTERNAL_PERMISSION | SDK-only | 4/4 | `test_provider_catalog_and_denials` |
 | HC-SDK-010 | Samsung Health integration | BLOCKED_ENVIRONMENT | SDK-only | 9/9 | `test_native_handoff`, `test_provider_catalog_and_denials` |
 | HC-SDK-011 | Suunto integration | BLOCKED_EXTERNAL_PERMISSION | SDK-only | 4/4 | `test_provider_catalog_and_denials` |
-| HC-SDK-012 | FIT file import | COMPLETE_LOCAL | SDK-only | 24/24 | `test_hc_sdk_012_fit`, `test_independent_review_w2_regressions` |
+| HC-SDK-012 | FIT file import | BLOCKED_EXTERNAL_PERMISSION | SDK-only | 3/3 | `test_hc_sdk_012_fit_deferred` |
 | HC-SDK-013 | GPX file import | COMPLETE_LOCAL | #10, #12 | 11/11 | `test_hc_sdk_013_gpx`, `test_independent_review_w2_regressions`, `test_reference_api` |
 | HC-SDK-014 | TCX file import | COMPLETE_LOCAL | SDK-only | 13/13 | `test_hc_sdk_014_tcx`, `test_independent_review_w2_regressions`, `test_independent_review_w3w4_regressions` |
 | HC-SDK-015 | CSV and JSON import | COMPLETE_LOCAL | SDK-only | 25/25 | `test_hc_sdk_015_tabular`, `test_independent_review_w2_regressions` |
@@ -121,7 +121,7 @@ coverage is the automated pytest suite. Counts come from the evidence ledger of 
 | HC-SDK-087 | Provider capability registry | COMPLETE_LOCAL | #3 | 5/5 | `test_hc_sdk_087_registry`, `test_independent_review_w1_regressions` |
 | HC-SDK-088 | Synthetic provider simulator | COMPLETE_LOCAL | #6 | 12/12 | `test_hc_sdk_088_synthetic` |
 | HC-SDK-089 | Developer documentation | COMPLETE_LOCAL | SDK-only | 6/6 | `test_hc_sdk_089_docs` |
-| HC-SDK-090 | Sample applications | COMPLETE_LOCAL | #1, #2 | 28/28 | `test_hc_sdk_090_samples`, `test_postman_artifacts`, `test_reference_api` |
+| HC-SDK-090 | Sample applications | COMPLETE_LOCAL | #1, #2 | 30/30 | `test_hc_sdk_090_samples`, `test_postman_artifacts`, `test_reference_api` |
 | HC-SDK-091 | SDK versioning | COMPLETE_LOCAL | SDK-only | 17/17 | `test_hc_sdk_091_versioning` |
 | HC-SDK-092 | Provider contract testing | COMPLETE_LOCAL | SDK-only | 9/9 | `test_hc_sdk_092_contract_suite`, `test_independent_review_w1_regressions` |
 | HC-SDK-093 | SDK observability | COMPLETE_LOCAL | SDK-only | 13/13 | `test_hc_sdk_093_observability` |

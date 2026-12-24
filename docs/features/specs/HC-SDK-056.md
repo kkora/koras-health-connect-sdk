@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 12 (12 passed) |
-| Commits | `f66956d360f2`, `8ca61446345c` |
+| Commits | `bff629300df6`, `85127af20a55` |
 | Implementation paths | `src/koras_health_connect/normalization/sports.py`, `src/koras_health_connect/synchronization/conflict.py`, `src/koras_health_connect/synchronization/dedup.py`, `src/koras_health_connect/synchronization/engine.py`, `src/koras_health_connect/synchronization/retry.py` |
 

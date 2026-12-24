@@ -60,7 +60,7 @@ PROVIDERS = {f"HC-SDK-{n:03d}" for n in range(1, 12)}
 HELD = {"HC-SDK-002": "strava", "HC-SDK-007": "oura"}
 FORBIDDEN_IMPORTS = re.compile(
     r"^\s*(?:from|import)\s+(fastapi|flask|django|starlette|uvicorn|sqlalchemy|psycopg|pymongo|redis|mcp|anthropic|"
-    r"openai|langchain|requests|httpx|aiohttp|boto3)\b",
+    r"openai|langchain|requests|httpx2?|aiohttp|boto3|urllib\.request|urllib3|http\.client)\b",
     re.MULTILINE,
 )
 
@@ -131,10 +131,25 @@ def holds(r: Report, rows: list[dict[str, str]]) -> None:
 
 
 def tests_tagged(r: Report, rows: list[dict[str, str]]) -> None:
-    """From executed evidence (JUnit feature properties collected by build_registers), not from source text."""
+    """From executed evidence (JUnit feature properties collected by build_registers), and every test listed in
+    the ledger must still exist, so a stale ledger cannot vouch for deleted tests."""
     evidence = json.loads((ROOT / "planning/implementation/evidence.json").read_text(encoding="utf-8"))
     entries = evidence["features"] if isinstance(evidence, dict) else evidence
-    passed = {e["id"] for e in entries if e["tests"] and all(t["outcome"] == "passed" for t in e["tests"])}
+    stale: list[str] = []
+    passed: set[str] = set()
+    for e in entries:
+        live = []
+        for t in e["tests"]:
+            module, _, name = t["test"].partition("::")
+            path = ROOT / (module.replace(".", "/") + ".py")
+            func = name.split("[", 1)[0]
+            if not path.exists() or not re.search(rf"def {re.escape(func)}\(", path.read_text(encoding="utf-8")):
+                stale.append(t["test"])
+            else:
+                live.append(t)
+        if live and all(t["outcome"] == "passed" for t in live) and len(live) == len(e["tests"]):
+            passed.add(e["id"])
+    r.check(not stale, f"evidence ledger lists only existing tests{'' if not stale else f' (stale: {stale[:3]})'}")
     missing = sorted({row["id"] for row in rows} - passed)
     r.check(
         not missing,

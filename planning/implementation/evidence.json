@@ -2,12 +2,12 @@
  "environment": {
   "python": "3.13.7",
   "platform": "Windows-11-10.0.26200-SP0",
-  "generated_at": "2026-12-24T21:54:20+00:00",
-  "git_head": "590b5e9b3988",
+  "generated_at": "2026-12-24T22:40:03+00:00",
+  "git_head": "837186037de0",
   "junit": {
-   "timestamp": "2026-12-24T16:53:08.619635-05:00",
+   "timestamp": "2026-12-24T17:39:26.619143-05:00",
    "totals": {
-    "passed": 842
+    "passed": 826
    },
    "file": "build\\test-results\\junit.xml"
   }
@@ -36,7 +36,7 @@
    ],
    "commits": [
     {
-     "sha": "7707164ec637",
+     "sha": "29b81b042680",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
     }
@@ -139,12 +139,12 @@
    ],
    "commits": [
     {
-     "sha": "7707164ec637",
+     "sha": "29b81b042680",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
     },
     {
-     "sha": "41c512e0ceef",
+     "sha": "79ce81f210e3",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-021, HC-SDK-024, HC-SDK-002, HC-SDK-007): harden revocation, reconnection and held-family matching"
     }
@@ -211,17 +211,17 @@
    ],
    "commits": [
     {
-     "sha": "7707164ec637",
+     "sha": "29b81b042680",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
     },
     {
-     "sha": "e94292670a94",
+     "sha": "c2bea0f13953",
      "type": "chore",
      "subject": "chore(HC-SDK-003, HC-SDK-004, HC-SDK-010): define native bridge handoff contract and Python receiver"
     },
     {
-     "sha": "0de1801a16cf",
+     "sha": "d84bdede2b16",
      "type": "fix",
      "subject": "fix(HC-SDK-003, HC-SDK-004, HC-SDK-010, HC-SDK-024): bound handoff freshness and replay; gate all handoff output; two-phase consent revocati"
     }
@@ -322,22 +322,22 @@
    ],
    "commits": [
     {
-     "sha": "7707164ec637",
+     "sha": "29b81b042680",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
     },
     {
-     "sha": "e94292670a94",
+     "sha": "c2bea0f13953",
      "type": "chore",
      "subject": "chore(HC-SDK-003, HC-SDK-004, HC-SDK-010): define native bridge handoff contract and Python receiver"
     },
     {
-     "sha": "0de1801a16cf",
+     "sha": "d84bdede2b16",
      "type": "fix",
      "subject": "fix(HC-SDK-003, HC-SDK-004, HC-SDK-010, HC-SDK-024): bound handoff freshness and replay; gate all handoff output; two-phase consent revocati"
     },
     {
-     "sha": "91d467ad6bfb",
+     "sha": "f746993025d6",
      "type": "fix",
      "subject": "fix(HC-SDK-004, HC-SDK-024): authorize handoff deletions against all granted categories; refuse when replay guard is full; queue upstream re"
     }
@@ -398,7 +398,7 @@
    ],
    "commits": [
     {
-     "sha": "7707164ec637",
+     "sha": "29b81b042680",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
     }
@@ -445,7 +445,7 @@
    ],
    "commits": [
     {
-     "sha": "7707164ec637",
+     "sha": "29b81b042680",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
     }
@@ -549,12 +549,12 @@
    ],
    "commits": [
     {
-     "sha": "7707164ec637",
+     "sha": "29b81b042680",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
     },
     {
-     "sha": "41c512e0ceef",
+     "sha": "79ce81f210e3",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-021, HC-SDK-024, HC-SDK-002, HC-SDK-007): harden revocation, reconnection and held-family matching"
     }
@@ -601,7 +601,7 @@
    ],
    "commits": [
     {
-     "sha": "7707164ec637",
+     "sha": "29b81b042680",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
     }
@@ -648,7 +648,7 @@
    ],
    "commits": [
     {
-     "sha": "7707164ec637",
+     "sha": "29b81b042680",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
     }
@@ -715,17 +715,17 @@
    ],
    "commits": [
     {
-     "sha": "7707164ec637",
+     "sha": "29b81b042680",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
     },
     {
-     "sha": "e94292670a94",
+     "sha": "c2bea0f13953",
      "type": "chore",
      "subject": "chore(HC-SDK-003, HC-SDK-004, HC-SDK-010): define native bridge handoff contract and Python receiver"
     },
     {
-     "sha": "0de1801a16cf",
+     "sha": "d84bdede2b16",
      "type": "fix",
      "subject": "fix(HC-SDK-003, HC-SDK-004, HC-SDK-010, HC-SDK-024): bound handoff freshness and replay; gate all handoff output; two-phase consent revocati"
     }
@@ -786,7 +786,7 @@
    ],
    "commits": [
     {
-     "sha": "7707164ec637",
+     "sha": "29b81b042680",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
     }
@@ -815,130 +815,51 @@
    "evidence_id": "E-HC-SDK-012",
    "tests": [
     {
-     "test": "tests.security.test_independent_review_w2_regressions::test_hostile_fit_values_never_escape_untyped[overrides0]",
+     "test": "tests.unit.file_import.test_hc_sdk_012_fit_deferred::test_fit_files_are_recognised_and_refused_with_a_typed_error",
      "outcome": "passed"
     },
     {
-     "test": "tests.security.test_independent_review_w2_regressions::test_hostile_fit_values_never_escape_untyped[overrides1]",
+     "test": "tests.unit.file_import.test_hc_sdk_012_fit_deferred::test_file_fit_source_policy_is_disabled",
      "outcome": "passed"
     },
     {
-     "test": "tests.security.test_independent_review_w2_regressions::test_hostile_fit_values_never_escape_untyped[overrides2]",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.security.test_independent_review_w2_regressions::test_session_without_start_time_is_not_given_the_end_time",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.security.test_independent_review_w2_regressions::test_one_implausible_sample_does_not_discard_the_workout",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.security.test_independent_review_w2_regressions::test_overlapping_sessions_cannot_amplify_samples",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_golden_synthetic_fit_yields_canonical_workout_with_provenance",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_missing_measurements_stay_missing_not_zero",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_reimport_is_deterministic",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_endianness_and_compressed_timestamps[kw0]",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_endianness_and_compressed_timestamps[kw1]",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_developer_fields_skipped_and_reported",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_corrupt_truncated_and_trailing_rejected_predictably[<lambda>-ContractValidationError0]",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_corrupt_truncated_and_trailing_rejected_predictably[<lambda>-ContractValidationError1]",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_corrupt_truncated_and_trailing_rejected_predictably[<lambda>-ContractValidationError2]",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_corrupt_truncated_and_trailing_rejected_predictably[<lambda>-ContractValidationError3]",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_crc_known_vectors",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_size_and_record_limits",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_non_activity_and_sessionless_files",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_sniffing_by_content_not_extension_and_context_mismatch",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_indoor_cycling_without_gps",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_fuzzed_mutations_never_raise_untyped",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_decoder_rejects_garbage_headers",
-     "outcome": "passed"
-    },
-    {
-     "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_path_inputs_confined_and_errors_path_free",
+     "test": "tests.unit.file_import.test_hc_sdk_012_fit_deferred::test_no_fit_implementation_ships",
      "outcome": "passed"
     }
    ],
    "commits": [
     {
-     "sha": "32025a067c7a",
+     "sha": "dd32dfc58a83",
      "type": "feat",
      "subject": "feat(HC-SDK-012): add bounded offline FIT import without a vendor SDK"
     },
     {
-     "sha": "e846fbd73006",
+     "sha": "169b7bb3025f",
      "type": "fix",
      "subject": "fix(HC-SDK-012): wrap filesystem errors so import errors never echo paths"
     },
     {
-     "sha": "69ec49febfa2",
+     "sha": "1d8c825c12d7",
      "type": "fix",
      "subject": "fix(HC-SDK-012, HC-SDK-013, HC-SDK-014, HC-SDK-015): contain hostile file content and stop fabricating values"
     },
     {
-     "sha": "bada38925ff3",
+     "sha": "9af08031ee51",
      "type": "fix",
      "subject": "fix(HC-SDK-058, HC-SDK-015, HC-SDK-012): bind conflict acceptance to source and content; bound logical CSV rows"
+    },
+    {
+     "sha": "57faf73806be",
+     "type": "fix",
+     "subject": "fix(HC-SDK-012, HC-SDK-026, HC-SDK-028, HC-SDK-029, HC-SDK-032, HC-SDK-047, HC-SDK-048, HC-SDK-049): exclude FIT decoding pending licence re"
     }
    ],
    "implementation_paths": [
+    "samples/README.md",
+    "samples/offline/import_files.py",
+    "samples/reference_api/app.py",
     "src/koras_health_connect/file_import/__init__.py",
     "src/koras_health_connect/file_import/base.py",
-    "src/koras_health_connect/file_import/fit/__init__.py",
-    "src/koras_health_connect/file_import/fit/decoder.py",
-    "src/koras_health_connect/file_import/fit/mapper.py",
     "src/koras_health_connect/file_import/gpx/__init__.py",
     "src/koras_health_connect/file_import/gpx/parser.py",
     "src/koras_health_connect/file_import/importer.py",
@@ -949,12 +870,15 @@
     "src/koras_health_connect/file_import/tcx/parser.py",
     "src/koras_health_connect/file_import/xml_common.py",
     "src/koras_health_connect/models/activity.py",
+    "src/koras_health_connect/normalization/provider_metrics.py",
     "src/koras_health_connect/normalization/sports.py",
     "src/koras_health_connect/normalization/units.py",
+    "src/koras_health_connect/privacy/source_policy.py",
     "src/koras_health_connect/synchronization/checkpoint.py",
     "src/koras_health_connect/synchronization/conflict.py",
     "src/koras_health_connect/synchronization/engine.py",
-    "src/koras_health_connect/testing/fit_writer.py"
+    "src/koras_health_connect/testing/fixtures.py",
+    "tooling/build_registers.py"
    ],
    "dependencies": [
     "HC-SDK-061",
@@ -1022,25 +946,23 @@
    ],
    "commits": [
     {
-     "sha": "6d0b74d75ad3",
+     "sha": "726569479999",
      "type": "feat",
      "subject": "feat(HC-SDK-013): add hardened GPX import"
     },
     {
-     "sha": "69ec49febfa2",
+     "sha": "1d8c825c12d7",
      "type": "fix",
      "subject": "fix(HC-SDK-012, HC-SDK-013, HC-SDK-014, HC-SDK-015): contain hostile file content and stop fabricating values"
     }
    ],
    "implementation_paths": [
-    "src/koras_health_connect/file_import/fit/mapper.py",
     "src/koras_health_connect/file_import/gpx/parser.py",
     "src/koras_health_connect/file_import/importer.py",
     "src/koras_health_connect/file_import/tabular/csv_import.py",
     "src/koras_health_connect/file_import/tabular/json_import.py",
     "src/koras_health_connect/file_import/tcx/parser.py",
     "src/koras_health_connect/file_import/xml_common.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "src/koras_health_connect/testing/fixtures.py"
    ],
    "dependencies": [
@@ -1117,31 +1039,29 @@
    ],
    "commits": [
     {
-     "sha": "5e1938745c94",
+     "sha": "3608cda6060e",
      "type": "feat",
      "subject": "feat(HC-SDK-014): add hardened TCX import"
     },
     {
-     "sha": "69ec49febfa2",
+     "sha": "1d8c825c12d7",
      "type": "fix",
      "subject": "fix(HC-SDK-012, HC-SDK-013, HC-SDK-014, HC-SDK-015): contain hostile file content and stop fabricating values"
     },
     {
-     "sha": "cd5f82f87a29",
+     "sha": "5a3897eb3ced",
      "type": "fix",
      "subject": "fix(HC-SDK-014, HC-SDK-016): key the pending-flow quota on the principal; restrict CSV scale/context to single-metric wellness mappings"
     }
    ],
    "implementation_paths": [
     "src/koras_health_connect/authentication/oauth.py",
-    "src/koras_health_connect/file_import/fit/mapper.py",
     "src/koras_health_connect/file_import/gpx/parser.py",
     "src/koras_health_connect/file_import/importer.py",
     "src/koras_health_connect/file_import/tabular/csv_import.py",
     "src/koras_health_connect/file_import/tabular/json_import.py",
     "src/koras_health_connect/file_import/tcx/parser.py",
-    "src/koras_health_connect/file_import/xml_common.py",
-    "src/koras_health_connect/testing/fit_writer.py"
+    "src/koras_health_connect/file_import/xml_common.py"
    ],
    "dependencies": [
     "HC-SDK-061",
@@ -1265,29 +1185,28 @@
    ],
    "commits": [
     {
-     "sha": "982f4a68a6ca",
+     "sha": "d11e69bb02a6",
      "type": "feat",
      "subject": "feat(HC-SDK-015): add CSV (explicit mapping) and versioned JSON import"
     },
     {
-     "sha": "69ec49febfa2",
+     "sha": "1d8c825c12d7",
      "type": "fix",
      "subject": "fix(HC-SDK-012, HC-SDK-013, HC-SDK-014, HC-SDK-015): contain hostile file content and stop fabricating values"
     },
     {
-     "sha": "bada38925ff3",
+     "sha": "9af08031ee51",
      "type": "fix",
      "subject": "fix(HC-SDK-058, HC-SDK-015, HC-SDK-012): bind conflict acceptance to source and content; bound logical CSV rows"
     },
     {
-     "sha": "87fb23ad98d3",
+     "sha": "cdde006900da",
      "type": "fix",
      "subject": "fix(HC-SDK-015): bound CSV rows using the reader's own row boundaries"
     }
    ],
    "implementation_paths": [
     "src/koras_health_connect/file_import/base.py",
-    "src/koras_health_connect/file_import/fit/mapper.py",
     "src/koras_health_connect/file_import/gpx/parser.py",
     "src/koras_health_connect/file_import/importer.py",
     "src/koras_health_connect/file_import/tabular/__init__.py",
@@ -1297,8 +1216,7 @@
     "src/koras_health_connect/file_import/xml_common.py",
     "src/koras_health_connect/synchronization/checkpoint.py",
     "src/koras_health_connect/synchronization/conflict.py",
-    "src/koras_health_connect/synchronization/engine.py",
-    "src/koras_health_connect/testing/fit_writer.py"
+    "src/koras_health_connect/synchronization/engine.py"
    ],
    "dependencies": [
     "HC-SDK-061",
@@ -1433,42 +1351,42 @@
    ],
    "commits": [
     {
-     "sha": "233b9d8a0d44",
+     "sha": "703a38fb486c",
      "type": "feat",
      "subject": "feat(HC-SDK-016): add OAuth 2.0 authorization-code flow with PKCE"
     },
     {
-     "sha": "0aa2fda7feae",
+     "sha": "75df95082be2",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-018): bind OAuth flows to one connection, authorize refreshes, prevent token version reset"
     },
     {
-     "sha": "a3ffbdcddfda",
+     "sha": "2964ca68109b",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-018): pass granted scopes unchanged on refresh; generation-checked token rotation"
     },
     {
-     "sha": "41c512e0ceef",
+     "sha": "79ce81f210e3",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-021, HC-SDK-024, HC-SDK-002, HC-SDK-007): harden revocation, reconnection and held-family matching"
     },
     {
-     "sha": "aa2747c08e7f",
+     "sha": "b14896aaf629",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-017): parse string expiries and comma scopes; reject invalid expiries; force one refresh after a 401; purge abandoned"
     },
     {
-     "sha": "bb4304a7ee5b",
+     "sha": "5df0d65970d4",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-017): remember only keyed digests of issued tokens and drop them on revocation; per-context quota for pending OAuth f"
     },
     {
-     "sha": "cd5f82f87a29",
+     "sha": "5a3897eb3ced",
      "type": "fix",
      "subject": "fix(HC-SDK-014, HC-SDK-016): key the pending-flow quota on the principal; restrict CSV scale/context to single-metric wellness mappings"
     },
     {
-     "sha": "37adbb7ac33d",
+     "sha": "87e2330d8515",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-017, HC-SDK-021, HC-SDK-024): OAuth flows never overwrite a live token; revoke is fail-safe; concurrent 401s refresh "
     }
@@ -1535,27 +1453,27 @@
    ],
    "commits": [
     {
-     "sha": "5fc811428246",
+     "sha": "2af462525797",
      "type": "feat",
      "subject": "feat(HC-SDK-017, HC-SDK-019, HC-SDK-020, HC-SDK-021, HC-SDK-023, HC-SDK-024, HC-SDK-025): add connection lifecycle management"
     },
     {
-     "sha": "5ffc308daf98",
+     "sha": "a2650b1ae105",
      "type": "fix",
      "subject": "fix(HC-SDK-021, HC-SDK-024, HC-SDK-017): drop tokens on rejected reconnects; keep account tombstones; serialize revocation"
     },
     {
-     "sha": "aa2747c08e7f",
+     "sha": "b14896aaf629",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-017): parse string expiries and comma scopes; reject invalid expiries; force one refresh after a 401; purge abandoned"
     },
     {
-     "sha": "bb4304a7ee5b",
+     "sha": "5df0d65970d4",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-017): remember only keyed digests of issued tokens and drop them on revocation; per-context quota for pending OAuth f"
     },
     {
-     "sha": "37adbb7ac33d",
+     "sha": "87e2330d8515",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-017, HC-SDK-021, HC-SDK-024): OAuth flows never overwrite a live token; revoke is fail-safe; concurrent 401s refresh "
     }
@@ -1613,17 +1531,17 @@
    ],
    "commits": [
     {
-     "sha": "caa6daed2377",
+     "sha": "2f6249911b7f",
      "type": "feat",
      "subject": "feat(HC-SDK-018): add vault-backed, scope-bound secure token storage"
     },
     {
-     "sha": "0aa2fda7feae",
+     "sha": "75df95082be2",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-018): bind OAuth flows to one connection, authorize refreshes, prevent token version reset"
     },
     {
-     "sha": "a3ffbdcddfda",
+     "sha": "2964ca68109b",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-018): pass granted scopes unchanged on refresh; generation-checked token rotation"
     }
@@ -1667,7 +1585,7 @@
    ],
    "commits": [
     {
-     "sha": "5fc811428246",
+     "sha": "2af462525797",
      "type": "feat",
      "subject": "feat(HC-SDK-017, HC-SDK-019, HC-SDK-020, HC-SDK-021, HC-SDK-023, HC-SDK-024, HC-SDK-025): add connection lifecycle management"
     }
@@ -1707,7 +1625,7 @@
    ],
    "commits": [
     {
-     "sha": "5fc811428246",
+     "sha": "2af462525797",
      "type": "feat",
      "subject": "feat(HC-SDK-017, HC-SDK-019, HC-SDK-020, HC-SDK-021, HC-SDK-023, HC-SDK-024, HC-SDK-025): add connection lifecycle management"
     }
@@ -1770,22 +1688,22 @@
    ],
    "commits": [
     {
-     "sha": "5fc811428246",
+     "sha": "2af462525797",
      "type": "feat",
      "subject": "feat(HC-SDK-017, HC-SDK-019, HC-SDK-020, HC-SDK-021, HC-SDK-023, HC-SDK-024, HC-SDK-025): add connection lifecycle management"
     },
     {
-     "sha": "5ffc308daf98",
+     "sha": "a2650b1ae105",
      "type": "fix",
      "subject": "fix(HC-SDK-021, HC-SDK-024, HC-SDK-017): drop tokens on rejected reconnects; keep account tombstones; serialize revocation"
     },
     {
-     "sha": "41c512e0ceef",
+     "sha": "79ce81f210e3",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-021, HC-SDK-024, HC-SDK-002, HC-SDK-007): harden revocation, reconnection and held-family matching"
     },
     {
-     "sha": "37adbb7ac33d",
+     "sha": "87e2330d8515",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-017, HC-SDK-021, HC-SDK-024): OAuth flows never overwrite a live token; revoke is fail-safe; concurrent 401s refresh "
     }
@@ -1938,7 +1856,7 @@
    ],
    "commits": [
     {
-     "sha": "5fc811428246",
+     "sha": "2af462525797",
      "type": "feat",
      "subject": "feat(HC-SDK-017, HC-SDK-019, HC-SDK-020, HC-SDK-021, HC-SDK-023, HC-SDK-024, HC-SDK-025): add connection lifecycle management"
     }
@@ -2024,42 +1942,42 @@
    ],
    "commits": [
     {
-     "sha": "5fc811428246",
+     "sha": "2af462525797",
      "type": "feat",
      "subject": "feat(HC-SDK-017, HC-SDK-019, HC-SDK-020, HC-SDK-021, HC-SDK-023, HC-SDK-024, HC-SDK-025): add connection lifecycle management"
     },
     {
-     "sha": "5ffc308daf98",
+     "sha": "a2650b1ae105",
      "type": "fix",
      "subject": "fix(HC-SDK-021, HC-SDK-024, HC-SDK-017): drop tokens on rejected reconnects; keep account tombstones; serialize revocation"
     },
     {
-     "sha": "41c512e0ceef",
+     "sha": "79ce81f210e3",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-021, HC-SDK-024, HC-SDK-002, HC-SDK-007): harden revocation, reconnection and held-family matching"
     },
     {
-     "sha": "0de1801a16cf",
+     "sha": "d84bdede2b16",
      "type": "fix",
      "subject": "fix(HC-SDK-003, HC-SDK-004, HC-SDK-010, HC-SDK-024): bound handoff freshness and replay; gate all handoff output; two-phase consent revocati"
     },
     {
-     "sha": "760ac4e4b72b",
+     "sha": "0a78a394d917",
      "type": "test",
      "subject": "test(HC-SDK-024): expect the fail-closed audit error (HC-POL-005) in the sibling-revocation regression"
     },
     {
-     "sha": "91d467ad6bfb",
+     "sha": "f746993025d6",
      "type": "fix",
      "subject": "fix(HC-SDK-004, HC-SDK-024): authorize handoff deletions against all granted categories; refuse when replay guard is full; queue upstream re"
     },
     {
-     "sha": "37adbb7ac33d",
+     "sha": "87e2330d8515",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-017, HC-SDK-021, HC-SDK-024): OAuth flows never overwrite a live token; revoke is fail-safe; concurrent 401s refresh "
     },
     {
-     "sha": "590b5e9b3988",
+     "sha": "d26e0de24211",
      "type": "fix",
      "subject": "fix(HC-SDK-024, HC-SDK-059, HC-SDK-095): re-check revocation under the lock; report backfill windows outside history; harden tooling gates"
     }
@@ -2111,7 +2029,7 @@
    ],
    "commits": [
     {
-     "sha": "5fc811428246",
+     "sha": "2af462525797",
      "type": "feat",
      "subject": "feat(HC-SDK-017, HC-SDK-019, HC-SDK-020, HC-SDK-021, HC-SDK-023, HC-SDK-024, HC-SDK-025): add connection lifecycle management"
     }
@@ -2174,14 +2092,29 @@
    ],
    "commits": [
     {
-     "sha": "297038830721",
+     "sha": "43337e9411fd",
      "type": "feat",
      "subject": "feat(HC-SDK-026): normalize running activities consistently across formats"
+    },
+    {
+     "sha": "57faf73806be",
+     "type": "fix",
+     "subject": "fix(HC-SDK-012, HC-SDK-026, HC-SDK-028, HC-SDK-029, HC-SDK-032, HC-SDK-047, HC-SDK-048, HC-SDK-049): exclude FIT decoding pending licence re"
     }
    ],
    "implementation_paths": [
+    "samples/README.md",
+    "samples/offline/import_files.py",
+    "samples/reference_api/app.py",
+    "src/koras_health_connect/file_import/importer.py",
+    "src/koras_health_connect/models/activity.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/normalization/quality.py"
+    "src/koras_health_connect/normalization/provider_metrics.py",
+    "src/koras_health_connect/normalization/quality.py",
+    "src/koras_health_connect/normalization/sports.py",
+    "src/koras_health_connect/privacy/source_policy.py",
+    "src/koras_health_connect/testing/fixtures.py",
+    "tooling/build_registers.py"
    ],
    "dependencies": [
     "HC-SDK-061",
@@ -2219,12 +2152,12 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "9a03b67dc819",
+     "sha": "302ff1192f75",
      "type": "test",
      "subject": "test(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-047): verify activity types and running dynamics acceptance criteria"
     }
@@ -2237,7 +2170,6 @@
     "src/koras_health_connect/models/__init__.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -2268,25 +2200,39 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "9a03b67dc819",
+     "sha": "302ff1192f75",
      "type": "test",
      "subject": "test(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-047): verify activity types and running dynamics acceptance criteria"
+    },
+    {
+     "sha": "57faf73806be",
+     "type": "fix",
+     "subject": "fix(HC-SDK-012, HC-SDK-026, HC-SDK-028, HC-SDK-029, HC-SDK-032, HC-SDK-047, HC-SDK-048, HC-SDK-049): exclude FIT decoding pending licence re"
     }
    ],
    "implementation_paths": [
+    "samples/README.md",
+    "samples/offline/import_files.py",
+    "samples/reference_api/app.py",
     "schemas/v1/any-record.schema.json",
     "schemas/v1/performance-record.schema.json",
     "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/importer.py",
     "src/koras_health_connect/file_import/tabular/csv_import.py",
     "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/activity.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
+    "src/koras_health_connect/normalization/provider_metrics.py",
+    "src/koras_health_connect/normalization/sports.py",
+    "src/koras_health_connect/privacy/source_policy.py",
+    "src/koras_health_connect/testing/fixtures.py",
+    "tooling/build_registers.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -2317,25 +2263,39 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "9a03b67dc819",
+     "sha": "302ff1192f75",
      "type": "test",
      "subject": "test(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-047): verify activity types and running dynamics acceptance criteria"
+    },
+    {
+     "sha": "57faf73806be",
+     "type": "fix",
+     "subject": "fix(HC-SDK-012, HC-SDK-026, HC-SDK-028, HC-SDK-029, HC-SDK-032, HC-SDK-047, HC-SDK-048, HC-SDK-049): exclude FIT decoding pending licence re"
     }
    ],
    "implementation_paths": [
+    "samples/README.md",
+    "samples/offline/import_files.py",
+    "samples/reference_api/app.py",
     "schemas/v1/any-record.schema.json",
     "schemas/v1/performance-record.schema.json",
     "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/importer.py",
     "src/koras_health_connect/file_import/tabular/csv_import.py",
     "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/activity.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
+    "src/koras_health_connect/normalization/provider_metrics.py",
+    "src/koras_health_connect/normalization/sports.py",
+    "src/koras_health_connect/privacy/source_policy.py",
+    "src/koras_health_connect/testing/fixtures.py",
+    "tooling/build_registers.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -2366,12 +2326,12 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "9a03b67dc819",
+     "sha": "302ff1192f75",
      "type": "test",
      "subject": "test(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-047): verify activity types and running dynamics acceptance criteria"
     }
@@ -2384,7 +2344,6 @@
     "src/koras_health_connect/models/__init__.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -2415,12 +2374,12 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "9a03b67dc819",
+     "sha": "302ff1192f75",
      "type": "test",
      "subject": "test(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-047): verify activity types and running dynamics acceptance criteria"
     }
@@ -2433,7 +2392,6 @@
     "src/koras_health_connect/models/__init__.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -2472,19 +2430,34 @@
    ],
    "commits": [
     {
-     "sha": "697030e9790c",
+     "sha": "9a8aa2b99bfe",
      "type": "feat",
      "subject": "feat(HC-SDK-032): represent heart-rate samples and source summaries"
     },
     {
-     "sha": "b1fe548d6084",
+     "sha": "ce55cd521ed5",
      "type": "fix",
      "subject": "fix(HC-SDK-032, HC-SDK-069): remove implausible sample values instead of discarding records"
+    },
+    {
+     "sha": "57faf73806be",
+     "type": "fix",
+     "subject": "fix(HC-SDK-012, HC-SDK-026, HC-SDK-028, HC-SDK-029, HC-SDK-032, HC-SDK-047, HC-SDK-048, HC-SDK-049): exclude FIT decoding pending licence re"
     }
    ],
    "implementation_paths": [
+    "samples/README.md",
+    "samples/offline/import_files.py",
+    "samples/reference_api/app.py",
+    "src/koras_health_connect/file_import/importer.py",
+    "src/koras_health_connect/models/activity.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/normalization/quality.py"
+    "src/koras_health_connect/normalization/provider_metrics.py",
+    "src/koras_health_connect/normalization/quality.py",
+    "src/koras_health_connect/normalization/sports.py",
+    "src/koras_health_connect/privacy/source_policy.py",
+    "src/koras_health_connect/testing/fixtures.py",
+    "tooling/build_registers.py"
    ],
    "dependencies": [
     "HC-SDK-062",
@@ -2514,12 +2487,12 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "80d93016543b",
+     "sha": "39fee41e32f5",
      "type": "test",
      "subject": "test(HC-SDK-033, HC-SDK-034, HC-SDK-035): verify heart and cardiorespiratory fitness metrics acceptance criteria"
     }
@@ -2532,7 +2505,6 @@
     "src/koras_health_connect/models/__init__.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -2566,17 +2538,17 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "80d93016543b",
+     "sha": "39fee41e32f5",
      "type": "test",
      "subject": "test(HC-SDK-033, HC-SDK-034, HC-SDK-035): verify heart and cardiorespiratory fitness metrics acceptance criteria"
     },
     {
-     "sha": "f12465dcc7d6",
+     "sha": "4ebca03f417a",
      "type": "fix",
      "subject": "fix(HC-SDK-034, HC-SDK-043, HC-SDK-069): reject impossible wellness values; never equate method-less measurements; report non-daily totals"
     }
@@ -2590,7 +2562,6 @@
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
     "src/koras_health_connect/normalization/quality.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -2617,12 +2588,12 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "80d93016543b",
+     "sha": "39fee41e32f5",
      "type": "test",
      "subject": "test(HC-SDK-033, HC-SDK-034, HC-SDK-035): verify heart and cardiorespiratory fitness metrics acceptance criteria"
     }
@@ -2635,7 +2606,6 @@
     "src/koras_health_connect/models/__init__.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -2666,12 +2636,12 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "0bfc88a9db9a",
+     "sha": "5b0dca738805",
      "type": "test",
      "subject": "test(HC-SDK-036): verify sleep stages acceptance criteria"
     }
@@ -2684,7 +2654,6 @@
     "src/koras_health_connect/models/__init__.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -2715,12 +2684,12 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "0077c46a730b",
+     "sha": "5994363f9f55",
      "type": "test",
      "subject": "test(HC-SDK-037, HC-SDK-038, HC-SDK-046): verify source-specific scores acceptance criteria"
     }
@@ -2733,7 +2702,6 @@
     "src/koras_health_connect/models/__init__.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -2760,12 +2728,12 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "0077c46a730b",
+     "sha": "5994363f9f55",
      "type": "test",
      "subject": "test(HC-SDK-037, HC-SDK-038, HC-SDK-046): verify source-specific scores acceptance criteria"
     }
@@ -2778,7 +2746,6 @@
     "src/koras_health_connect/models/__init__.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -2805,12 +2772,12 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "65d4585a03a8",
+     "sha": "3914227b0010",
      "type": "test",
      "subject": "test(HC-SDK-039, HC-SDK-040): verify SpO2 and respiratory rate acceptance criteria"
     }
@@ -2823,7 +2790,6 @@
     "src/koras_health_connect/models/__init__.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -2850,12 +2816,12 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "65d4585a03a8",
+     "sha": "3914227b0010",
      "type": "test",
      "subject": "test(HC-SDK-039, HC-SDK-040): verify SpO2 and respiratory rate acceptance criteria"
     }
@@ -2868,7 +2834,6 @@
     "src/koras_health_connect/models/__init__.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -2898,12 +2863,12 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "7eec45487c5c",
+     "sha": "53e5d20dbec4",
      "type": "test",
      "subject": "test(HC-SDK-041): verify body composition acceptance criteria"
     }
@@ -2916,7 +2881,6 @@
     "src/koras_health_connect/models/__init__.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -2951,7 +2915,7 @@
    ],
    "commits": [
     {
-     "sha": "d68d523be16c",
+     "sha": "331ff7593034",
      "type": "feat",
      "subject": "feat(HC-SDK-042, HC-SDK-045): represent energy and GPS/elevation data"
     }
@@ -2991,17 +2955,17 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "31656a67aa0f",
+     "sha": "6324cf3bdd5e",
      "type": "test",
      "subject": "test(HC-SDK-043, HC-SDK-044): verify daily steps and nutrition acceptance criteria"
     },
     {
-     "sha": "f12465dcc7d6",
+     "sha": "4ebca03f417a",
      "type": "fix",
      "subject": "fix(HC-SDK-034, HC-SDK-043, HC-SDK-069): reject impossible wellness values; never equate method-less measurements; report non-daily totals"
     }
@@ -3015,7 +2979,6 @@
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
     "src/koras_health_connect/normalization/quality.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -3045,12 +3008,12 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "31656a67aa0f",
+     "sha": "6324cf3bdd5e",
      "type": "test",
      "subject": "test(HC-SDK-043, HC-SDK-044): verify daily steps and nutrition acceptance criteria"
     }
@@ -3063,7 +3026,6 @@
     "src/koras_health_connect/models/__init__.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -3098,7 +3060,7 @@
    ],
    "commits": [
     {
-     "sha": "d68d523be16c",
+     "sha": "331ff7593034",
      "type": "feat",
      "subject": "feat(HC-SDK-042, HC-SDK-045): represent energy and GPS/elevation data"
     }
@@ -3136,12 +3098,12 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "0077c46a730b",
+     "sha": "5994363f9f55",
      "type": "test",
      "subject": "test(HC-SDK-037, HC-SDK-038, HC-SDK-046): verify source-specific scores acceptance criteria"
     }
@@ -3154,7 +3116,6 @@
     "src/koras_health_connect/models/__init__.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -3172,7 +3133,7 @@
    "evidence_id": "E-HC-SDK-047",
    "tests": [
     {
-     "test": "tests.unit.metrics.test_hc_sdk_047_running_dynamics::test_dynamics_samples_with_documented_units_from_fit",
+     "test": "tests.unit.metrics.test_hc_sdk_047_running_dynamics::test_dynamics_samples_with_documented_units_from_import",
      "outcome": "passed"
     },
     {
@@ -3186,25 +3147,39 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "9a03b67dc819",
+     "sha": "302ff1192f75",
      "type": "test",
      "subject": "test(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-047): verify activity types and running dynamics acceptance criteria"
+    },
+    {
+     "sha": "57faf73806be",
+     "type": "fix",
+     "subject": "fix(HC-SDK-012, HC-SDK-026, HC-SDK-028, HC-SDK-029, HC-SDK-032, HC-SDK-047, HC-SDK-048, HC-SDK-049): exclude FIT decoding pending licence re"
     }
    ],
    "implementation_paths": [
+    "samples/README.md",
+    "samples/offline/import_files.py",
+    "samples/reference_api/app.py",
     "schemas/v1/any-record.schema.json",
     "schemas/v1/performance-record.schema.json",
     "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/importer.py",
     "src/koras_health_connect/file_import/tabular/csv_import.py",
     "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/activity.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
+    "src/koras_health_connect/normalization/provider_metrics.py",
+    "src/koras_health_connect/normalization/sports.py",
+    "src/koras_health_connect/privacy/source_policy.py",
+    "src/koras_health_connect/testing/fixtures.py",
+    "tooling/build_registers.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -3239,13 +3214,28 @@
    ],
    "commits": [
     {
-     "sha": "82f0aa7455dc",
+     "sha": "44f5ae398ea8",
      "type": "feat",
      "subject": "feat(HC-SDK-048, HC-SDK-049): validate power/cadence/speed semantics and lap structure"
+    },
+    {
+     "sha": "57faf73806be",
+     "type": "fix",
+     "subject": "fix(HC-SDK-012, HC-SDK-026, HC-SDK-028, HC-SDK-029, HC-SDK-032, HC-SDK-047, HC-SDK-048, HC-SDK-049): exclude FIT decoding pending licence re"
     }
    ],
    "implementation_paths": [
-    "src/koras_health_connect/normalization/metrics.py"
+    "samples/README.md",
+    "samples/offline/import_files.py",
+    "samples/reference_api/app.py",
+    "src/koras_health_connect/file_import/importer.py",
+    "src/koras_health_connect/models/activity.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/normalization/provider_metrics.py",
+    "src/koras_health_connect/normalization/sports.py",
+    "src/koras_health_connect/privacy/source_policy.py",
+    "src/koras_health_connect/testing/fixtures.py",
+    "tooling/build_registers.py"
    ],
    "dependencies": [
     "HC-SDK-064",
@@ -3278,13 +3268,28 @@
    ],
    "commits": [
     {
-     "sha": "82f0aa7455dc",
+     "sha": "44f5ae398ea8",
      "type": "feat",
      "subject": "feat(HC-SDK-048, HC-SDK-049): validate power/cadence/speed semantics and lap structure"
+    },
+    {
+     "sha": "57faf73806be",
+     "type": "fix",
+     "subject": "fix(HC-SDK-012, HC-SDK-026, HC-SDK-028, HC-SDK-029, HC-SDK-032, HC-SDK-047, HC-SDK-048, HC-SDK-049): exclude FIT decoding pending licence re"
     }
    ],
    "implementation_paths": [
-    "src/koras_health_connect/normalization/metrics.py"
+    "samples/README.md",
+    "samples/offline/import_files.py",
+    "samples/reference_api/app.py",
+    "src/koras_health_connect/file_import/importer.py",
+    "src/koras_health_connect/models/activity.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/normalization/provider_metrics.py",
+    "src/koras_health_connect/normalization/sports.py",
+    "src/koras_health_connect/privacy/source_policy.py",
+    "src/koras_health_connect/testing/fixtures.py",
+    "tooling/build_registers.py"
    ],
    "dependencies": [
     "HC-SDK-064",
@@ -3317,12 +3322,12 @@
    ],
    "commits": [
     {
-     "sha": "3042e735a26c",
+     "sha": "0ca689bed64a",
      "type": "feat",
      "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
     },
     {
-     "sha": "95facf5db7ad",
+     "sha": "e07c6c741839",
      "type": "test",
      "subject": "test(HC-SDK-050): verify personal records and race results acceptance criteria"
     }
@@ -3335,7 +3340,6 @@
     "src/koras_health_connect/models/__init__.py",
     "src/koras_health_connect/models/performance.py",
     "src/koras_health_connect/normalization/metrics.py",
-    "src/koras_health_connect/testing/fit_writer.py",
     "tooling/export_schemas.py"
    ],
    "dependencies": [
@@ -3387,7 +3391,7 @@
    ],
    "commits": [
     {
-     "sha": "3581b7b3523c",
+     "sha": "c3c31e2b7fa0",
      "type": "feat",
      "subject": "feat(HC-SDK-051): verify initial historical import for adapters and files"
     }
@@ -3454,22 +3458,22 @@
    ],
    "commits": [
     {
-     "sha": "18664cdbc086",
+     "sha": "815395e0574f",
      "type": "feat",
      "subject": "feat(HC-SDK-052): add incremental sync with watermarks and explicit cursor reset"
     },
     {
-     "sha": "35564a87fa1b",
+     "sha": "656fb8356a9f",
      "type": "fix",
      "subject": "fix(HC-SDK-052, HC-SDK-060): never let the watermark skip unread or late records; authorize and audit resets"
     },
     {
-     "sha": "e5b1f982c859",
+     "sha": "4ac98f64942c",
      "type": "fix",
      "subject": "fix(HC-SDK-052): fail cloud pages that exceed the requested size instead of truncating while advancing the cursor"
     },
     {
-     "sha": "382d67a8010e",
+     "sha": "4fc8b7b66775",
      "type": "fix",
      "subject": "fix(HC-SDK-052, HC-SDK-060): authorize reset_plan and write the reset audit event before mutating the checkpoint"
     }
@@ -3526,7 +3530,7 @@
    ],
    "commits": [
     {
-     "sha": "8336afa5df4d",
+     "sha": "a1bdd69468bd",
      "type": "feat",
      "subject": "feat(HC-SDK-053): add verified webhook primitives that yield scoped sync triggers"
     }
@@ -3575,12 +3579,12 @@
    ],
    "commits": [
     {
-     "sha": "31591192ba7e",
+     "sha": "6eb57e016070",
      "type": "feat",
      "subject": "feat(HC-SDK-054, HC-SDK-059): add schedule-safe invocation and windowed historical backfill"
     },
     {
-     "sha": "3088ac44cf6e",
+     "sha": "3ad62ebae2d5",
      "type": "fix",
      "subject": "fix(HC-SDK-054, HC-SDK-059): owner-checked renewable schedule leases; enforce provider history and request quota inside backfill windows"
     }
@@ -3666,22 +3670,22 @@
    ],
    "commits": [
     {
-     "sha": "f243f3e6fc24",
+     "sha": "9ca9be4ecab5",
      "type": "feat",
      "subject": "feat(HC-SDK-055): add manual synchronization with ack-then-CAS checkpoints"
     },
     {
-     "sha": "79bd5570e19a",
+     "sha": "036107fdfc4a",
      "type": "fix",
      "subject": "fix(HC-SDK-055, HC-SDK-057, HC-SDK-079): re-check authorization before writes and purge derived state on revocation"
     },
     {
-     "sha": "51fa9a06bf12",
+     "sha": "b91025456bc3",
      "type": "fix",
      "subject": "fix(HC-SDK-055, HC-SDK-079): serialize derived-state publication with revocation purge"
     },
     {
-     "sha": "8ca61446345c",
+     "sha": "85127af20a55",
      "type": "fix",
      "subject": "fix(HC-SDK-055, HC-SDK-056, HC-SDK-057, HC-SDK-058): retain conflicting versions and tighten sync semantics"
     }
@@ -3757,12 +3761,12 @@
    ],
    "commits": [
     {
-     "sha": "f66956d360f2",
+     "sha": "bff629300df6",
      "type": "feat",
      "subject": "feat(HC-SDK-056): add bounded, cancellable retry with jitter and Retry-After"
     },
     {
-     "sha": "8ca61446345c",
+     "sha": "85127af20a55",
      "type": "fix",
      "subject": "fix(HC-SDK-055, HC-SDK-056, HC-SDK-057, HC-SDK-058): retain conflicting versions and tighten sync semantics"
     }
@@ -3811,22 +3815,22 @@
    ],
    "commits": [
     {
-     "sha": "a5db43044f9b",
+     "sha": "1af5fc52d294",
      "type": "feat",
      "subject": "feat(HC-SDK-057): add exact replay dedup and conservative cross-source candidates"
     },
     {
-     "sha": "79bd5570e19a",
+     "sha": "036107fdfc4a",
      "type": "fix",
      "subject": "fix(HC-SDK-055, HC-SDK-057, HC-SDK-079): re-check authorization before writes and purge derived state on revocation"
     },
     {
-     "sha": "9dbe2c8549fe",
+     "sha": "2ae2b9bf6060",
      "type": "fix",
      "subject": "fix(HC-SDK-057, HC-SDK-079): read and publish duplicate candidates under the purge lock"
     },
     {
-     "sha": "8ca61446345c",
+     "sha": "85127af20a55",
      "type": "fix",
      "subject": "fix(HC-SDK-055, HC-SDK-056, HC-SDK-057, HC-SDK-058): retain conflicting versions and tighten sync semantics"
     }
@@ -3886,23 +3890,22 @@
    ],
    "commits": [
     {
-     "sha": "5a7a3fdc3a45",
+     "sha": "a383b853fb51",
      "type": "feat",
      "subject": "feat(HC-SDK-058): represent and resolve data conflicts explicitly"
     },
     {
-     "sha": "8ca61446345c",
+     "sha": "85127af20a55",
      "type": "fix",
      "subject": "fix(HC-SDK-055, HC-SDK-056, HC-SDK-057, HC-SDK-058): retain conflicting versions and tighten sync semantics"
     },
     {
-     "sha": "bada38925ff3",
+     "sha": "9af08031ee51",
      "type": "fix",
      "subject": "fix(HC-SDK-058, HC-SDK-015, HC-SDK-012): bind conflict acceptance to source and content; bound logical CSV rows"
     }
    ],
    "implementation_paths": [
-    "src/koras_health_connect/file_import/fit/mapper.py",
     "src/koras_health_connect/file_import/importer.py",
     "src/koras_health_connect/file_import/tabular/csv_import.py",
     "src/koras_health_connect/normalization/sports.py",
@@ -3952,17 +3955,17 @@
    ],
    "commits": [
     {
-     "sha": "31591192ba7e",
+     "sha": "6eb57e016070",
      "type": "feat",
      "subject": "feat(HC-SDK-054, HC-SDK-059): add schedule-safe invocation and windowed historical backfill"
     },
     {
-     "sha": "3088ac44cf6e",
+     "sha": "3ad62ebae2d5",
      "type": "fix",
      "subject": "fix(HC-SDK-054, HC-SDK-059): owner-checked renewable schedule leases; enforce provider history and request quota inside backfill windows"
     },
     {
-     "sha": "590b5e9b3988",
+     "sha": "d26e0de24211",
      "type": "fix",
      "subject": "fix(HC-SDK-024, HC-SDK-059, HC-SDK-095): re-check revocation under the lock; report backfill windows outside history; harden tooling gates"
     }
@@ -4025,17 +4028,17 @@
    ],
    "commits": [
     {
-     "sha": "91eebd816e93",
+     "sha": "fcbf7cd831bf",
      "type": "feat",
      "subject": "feat(HC-SDK-060): add scoped checkpoints, durable acks and atomic CAS"
     },
     {
-     "sha": "35564a87fa1b",
+     "sha": "656fb8356a9f",
      "type": "fix",
      "subject": "fix(HC-SDK-052, HC-SDK-060): never let the watermark skip unread or late records; authorize and audit resets"
     },
     {
-     "sha": "382d67a8010e",
+     "sha": "4fc8b7b66775",
      "type": "fix",
      "subject": "fix(HC-SDK-052, HC-SDK-060): authorize reset_plan and write the reset audit event before mutating the checkpoint"
     }
@@ -4707,12 +4710,12 @@
      "subject": "fix(HC-SDK-069): always emit the truncation marker when issues are capped"
     },
     {
-     "sha": "b1fe548d6084",
+     "sha": "ce55cd521ed5",
      "type": "fix",
      "subject": "fix(HC-SDK-032, HC-SDK-069): remove implausible sample values instead of discarding records"
     },
     {
-     "sha": "f12465dcc7d6",
+     "sha": "4ebca03f417a",
      "type": "fix",
      "subject": "fix(HC-SDK-034, HC-SDK-043, HC-SDK-069): reject impossible wellness values; never equate method-less measurements; report non-daily totals"
     }
@@ -4826,12 +4829,12 @@
      "subject": "feat(HC-SDK-071): enforce explicit tenant and subject isolation"
     },
     {
-     "sha": "c12523d14392",
+     "sha": "b1494b397cd4",
      "type": "fix",
      "subject": "fix(HC-SDK-071): make scoped record IDs injective with JSON-encoded parts"
     },
     {
-     "sha": "0fce233ea892",
+     "sha": "e75f43d4fd1b",
      "type": "test",
      "subject": "test(HC-SDK-071, HC-SDK-075, HC-SDK-077, HC-SDK-079, HC-SDK-080, HC-SDK-081, HC-SDK-092): add regressions for the independent W1 review"
     }
@@ -5062,7 +5065,7 @@
      "subject": "feat(HC-SDK-074): add versioned source policies with narrow-only configuration"
     },
     {
-     "sha": "dabebe8b46f4",
+     "sha": "c4eae9bed690",
      "type": "fix",
      "subject": "fix(HC-SDK-074, HC-SDK-087): match held source families and refuse enforcement overrides"
     }
@@ -5153,7 +5156,7 @@
      "subject": "fix(HC-SDK-075): strip link IDs, quality issues and unlisted extensions from AI payloads"
     },
     {
-     "sha": "0fce233ea892",
+     "sha": "e75f43d4fd1b",
      "type": "test",
      "subject": "test(HC-SDK-071, HC-SDK-075, HC-SDK-077, HC-SDK-079, HC-SDK-080, HC-SDK-081, HC-SDK-092): add regressions for the independent W1 review"
     }
@@ -5221,7 +5224,7 @@
      "subject": "fix(HC-SDK-076): select extensions only on an explicit whole-extension path"
     },
     {
-     "sha": "b086e4074d79",
+     "sha": "d8f9f9ef09a6",
      "type": "fix",
      "subject": "fix(HC-SDK-090, HC-SDK-076, HC-SDK-078, HC-SDK-079): gate reference API record display; delete stored data on revocation; cover derived stat"
     }
@@ -5275,12 +5278,12 @@
      "subject": "feat(HC-SDK-077): enforce source- and category-specific retention"
     },
     {
-     "sha": "e58f418ded1d",
+     "sha": "9c8c89ee2a75",
      "type": "fix",
      "subject": "fix(HC-SDK-077, HC-SDK-080): apply retention and audit to AI disclosure and export"
     },
     {
-     "sha": "0fce233ea892",
+     "sha": "e75f43d4fd1b",
      "type": "test",
      "subject": "test(HC-SDK-071, HC-SDK-075, HC-SDK-077, HC-SDK-079, HC-SDK-080, HC-SDK-081, HC-SDK-092): add regressions for the independent W1 review"
     }
@@ -5347,7 +5350,7 @@
      "subject": "fix(HC-SDK-078): scope deletion state per subject and serialize execution"
     },
     {
-     "sha": "b086e4074d79",
+     "sha": "d8f9f9ef09a6",
      "type": "fix",
      "subject": "fix(HC-SDK-090, HC-SDK-076, HC-SDK-078, HC-SDK-079): gate reference API record display; delete stored data on revocation; cover derived stat"
     }
@@ -5437,32 +5440,32 @@
      "subject": "fix(HC-SDK-079): per-version cleanup and monotonic post-revoke marker"
     },
     {
-     "sha": "6007f120199e",
+     "sha": "2019943eca47",
      "type": "fix",
      "subject": "fix(HC-SDK-079): revoke through the documented ConsentStore protocol"
     },
     {
-     "sha": "0fce233ea892",
+     "sha": "e75f43d4fd1b",
      "type": "test",
      "subject": "test(HC-SDK-071, HC-SDK-075, HC-SDK-077, HC-SDK-079, HC-SDK-080, HC-SDK-081, HC-SDK-092): add regressions for the independent W1 review"
     },
     {
-     "sha": "79bd5570e19a",
+     "sha": "036107fdfc4a",
      "type": "fix",
      "subject": "fix(HC-SDK-055, HC-SDK-057, HC-SDK-079): re-check authorization before writes and purge derived state on revocation"
     },
     {
-     "sha": "51fa9a06bf12",
+     "sha": "b91025456bc3",
      "type": "fix",
      "subject": "fix(HC-SDK-055, HC-SDK-079): serialize derived-state publication with revocation purge"
     },
     {
-     "sha": "9dbe2c8549fe",
+     "sha": "2ae2b9bf6060",
      "type": "fix",
      "subject": "fix(HC-SDK-057, HC-SDK-079): read and publish duplicate candidates under the purge lock"
     },
     {
-     "sha": "b086e4074d79",
+     "sha": "d8f9f9ef09a6",
      "type": "fix",
      "subject": "fix(HC-SDK-090, HC-SDK-076, HC-SDK-078, HC-SDK-079): gate reference API record display; delete stored data on revocation; cover derived stat"
     }
@@ -5524,12 +5527,12 @@
      "subject": "feat(HC-SDK-080): add pseudonymous append-only audit logging"
     },
     {
-     "sha": "e58f418ded1d",
+     "sha": "9c8c89ee2a75",
      "type": "fix",
      "subject": "fix(HC-SDK-077, HC-SDK-080): apply retention and audit to AI disclosure and export"
     },
     {
-     "sha": "0fce233ea892",
+     "sha": "e75f43d4fd1b",
      "type": "test",
      "subject": "test(HC-SDK-071, HC-SDK-075, HC-SDK-077, HC-SDK-079, HC-SDK-080, HC-SDK-081, HC-SDK-092): add regressions for the independent W1 review"
     }
@@ -5612,7 +5615,7 @@
      "subject": "fix(HC-SDK-081): quote all CSV cells and strip control characters"
     },
     {
-     "sha": "0fce233ea892",
+     "sha": "e75f43d4fd1b",
      "type": "test",
      "subject": "test(HC-SDK-071, HC-SDK-075, HC-SDK-077, HC-SDK-079, HC-SDK-080, HC-SDK-081, HC-SDK-092): add regressions for the independent W1 review"
     }
@@ -5723,7 +5726,7 @@
      "subject": "fix(HC-SDK-082): seal scope/live/upstream conditions and tighten gates"
     },
     {
-     "sha": "d16980578fbc",
+     "sha": "cd86584a7719",
      "type": "fix",
      "subject": "fix(HC-SDK-082, HC-SDK-083): prevent decision forgery via the public engine API"
     }
@@ -5827,7 +5830,7 @@
      "subject": "test(HC-SDK-085, HC-SDK-083): enforce dependency direction and forbidden imports"
     },
     {
-     "sha": "d16980578fbc",
+     "sha": "cd86584a7719",
      "type": "fix",
      "subject": "fix(HC-SDK-082, HC-SDK-083): prevent decision forgery via the public engine API"
     }
@@ -6001,7 +6004,7 @@
      "subject": "test(HC-SDK-085, HC-SDK-083): enforce dependency direction and forbidden imports"
     },
     {
-     "sha": "19edd32d64f1",
+     "sha": "b62b68826a14",
      "type": "feat",
      "subject": "feat(HC-SDK-085): export the supported public API from the package root"
     }
@@ -6253,7 +6256,7 @@
      "subject": "test(HC-SDK-083, HC-SDK-087): verify adapter authorization and registry states"
     },
     {
-     "sha": "dabebe8b46f4",
+     "sha": "c4eae9bed690",
      "type": "fix",
      "subject": "fix(HC-SDK-074, HC-SDK-087): match held source families and refuse enforcement overrides"
     }
@@ -6374,17 +6377,17 @@
    ],
    "commits": [
     {
-     "sha": "2fcffb622a7e",
+     "sha": "b1696fdd8a6e",
      "type": "feat",
      "subject": "feat(HC-SDK-089): publish developer documentation with executable examples"
     },
     {
-     "sha": "8764a505eae1",
+     "sha": "ec18bb2bfd9e",
      "type": "docs",
      "subject": "docs(HC-SDK-089): rewrite README for the local implementation; add SECURITY.md and CONTRIBUTING.md; update CHANGELOG"
     },
     {
-     "sha": "25fc4f21eb75",
+     "sha": "b1720a41a92b",
      "type": "chore",
      "subject": "chore(HC-SDK-089): write generated API reference and error docs with LF line endings"
     }
@@ -6438,6 +6441,14 @@
     },
     {
      "test": "tests.reference_api.test_postman_artifacts::test_environment_ships_placeholders_only_and_targets_loopback",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_postman_artifacts::test_collection_covers_every_exposed_endpoint",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_postman_artifacts::test_every_feature_is_mapped_to_postman_or_automated_tests",
      "outcome": "passed"
     },
     {
@@ -6519,19 +6530,24 @@
    ],
    "commits": [
     {
-     "sha": "38ad37ed1fb0",
+     "sha": "0dedafc9bae3",
      "type": "feat",
      "subject": "feat(HC-SDK-090): add offline sample applications"
     },
     {
-     "sha": "ab34c275cc83",
+     "sha": "4f4067caa3bb",
      "type": "feat",
      "subject": "feat(HC-SDK-090): add local synthetic reference API with OpenAPI, Postman collection, Newman runner and traceability"
     },
     {
-     "sha": "b086e4074d79",
+     "sha": "d8f9f9ef09a6",
      "type": "fix",
      "subject": "fix(HC-SDK-090, HC-SDK-076, HC-SDK-078, HC-SDK-079): gate reference API record display; delete stored data on revocation; cover derived stat"
+    },
+    {
+     "sha": "837186037de0",
+     "type": "ci",
+     "subject": "ci(HC-SDK-090, HC-SDK-095): pin actions to verified SHAs; prove Postman endpoint coverage and per-feature test mapping"
     }
    ],
    "implementation_paths": [
@@ -6695,7 +6711,7 @@
      "subject": "feat(HC-SDK-092): add reusable adapter contract test suite"
     },
     {
-     "sha": "0fce233ea892",
+     "sha": "e75f43d4fd1b",
      "type": "test",
      "subject": "test(HC-SDK-071, HC-SDK-075, HC-SDK-077, HC-SDK-079, HC-SDK-080, HC-SDK-081, HC-SDK-092): add regressions for the independent W1 review"
     }
@@ -6875,47 +6891,63 @@
    ],
    "commits": [
     {
-     "sha": "af2701989458",
+     "sha": "cbbbebbc6eb0",
      "type": "feat",
      "subject": "feat(HC-SDK-095): verify backward compatibility of public API and schemas"
     },
     {
-     "sha": "f7676a9270e2",
+     "sha": "b3b36eb5df4c",
      "type": "docs",
      "subject": "docs(HC-SDK-095): record review findings and dispositions for waves 1-4"
     },
     {
-     "sha": "c95eaa2f14ca",
+     "sha": "c8e28b812f06",
      "type": "chore",
      "subject": "chore(HC-SDK-095): add secret scan, release check (build, clean install, smoke, SBOM, checksums) and a self-contained sdist"
     },
     {
-     "sha": "869f9ed7f861",
+     "sha": "df8b4c7bcc37",
      "type": "fix",
      "subject": "fix(HC-SDK-095): harden the secret scan and scan the built artifacts"
     },
     {
-     "sha": "e4e2538d49e7",
+     "sha": "a53984fab879",
      "type": "chore",
      "subject": "chore(HC-SDK-095): add implementation conformance validator; regenerate registers from executed evidence; scan wide encodings"
     },
     {
-     "sha": "b455911a6533",
+     "sha": "17a67348851e",
      "type": "ci",
      "subject": "ci(HC-SDK-095): add read-only CI workflow (lint, test matrix, conformance, security, package, Newman)"
     },
     {
-     "sha": "e8895543c241",
+     "sha": "b5a8a8291ae0",
      "type": "docs",
      "subject": "docs(HC-SDK-095): record the end-to-end acceptance run and index review, Postman and acceptance records"
     },
     {
-     "sha": "590b5e9b3988",
+     "sha": "d26e0de24211",
      "type": "fix",
      "subject": "fix(HC-SDK-024, HC-SDK-059, HC-SDK-095): re-check revocation under the lock; report backfill windows outside history; harden tooling gates"
+    },
+    {
+     "sha": "cfd77bfc321c",
+     "type": "chore",
+     "subject": "chore(HC-SDK-095): regenerate registers and acceptance figures from the final evidence run (842 tests, 94.17% coverage)"
+    },
+    {
+     "sha": "44f16246f6b5",
+     "type": "docs",
+     "subject": "docs(HC-SDK-095): add final implementation report with proposed pull request"
+    },
+    {
+     "sha": "837186037de0",
+     "type": "ci",
+     "subject": "ci(HC-SDK-090, HC-SDK-095): pin actions to verified SHAs; prove Postman endpoint coverage and per-feature test mapping"
     }
    ],
    "implementation_paths": [
+    "samples/reference_api/TRACEABILITY.md",
     "schemas/v1/activity-record.schema.json",
     "schemas/v1/any-record.schema.json",
     "schemas/v1/body-measurement.schema.json",
@@ -6931,6 +6963,7 @@
     "src/koras_health_connect/synchronization/schedule.py",
     "tooling/api_snapshot.py",
     "tooling/export_schemas.py",
+    "tooling/postman/build_collection.py",
     "tooling/postman/run_newman.py",
     "tooling/release_check.py",
     "tooling/scan_secrets.py",

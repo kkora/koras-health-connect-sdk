@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 7 (7 passed) |
-| Commits | `8336afa5df4d` |
+| Commits | `a1bdd69468bd` |
 | Implementation paths | `src/koras_health_connect/synchronization/webhook.py` |
 

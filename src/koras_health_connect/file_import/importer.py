@@ -25,7 +25,8 @@ from koras_health_connect.models.base import QualityStatus
 from koras_health_connect.models.values import Instant
 from koras_health_connect.normalization.quality import apply_quality, sanitize_samples
 
-#: Source IDs per format (each has its own SDK-shipped APPROVED_OFFLINE policy).
+#: Source IDs per format. GPX, TCX, CSV and JSON ship APPROVED_OFFLINE policies;
+#: `file.fit` is DISABLED (licence pending).
 SOURCE_FOR_FORMAT = {fmt: f"file.{fmt.value}" for fmt in ImportFormat}
 
 

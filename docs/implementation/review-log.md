@@ -80,3 +80,18 @@ No HIGH findings.
 | L5 | Conformance validator passed when the baseline commit was missing | LOW | Fixed: fails unless `--allow-missing-baseline` is given; the evidence-ledger caveat is documented in the validator | this commit |
 | L6 | Backfill windows outside the history window disappeared silently | LOW | Fixed: reported as `windows_outside_history` | this commit |
 | L7 | Newman runner piped unread server stderr; report redaction could be skipped by an early exit | LOW | Fixed: stderr goes to DEVNULL; redaction runs in `finally` | this commit |
+
+
+## Pre-push review (d16e931..8371860)
+
+No HIGH findings.
+
+| ID | Finding | Severity | Disposition |
+| --- | --- | --- | --- |
+| M1 | The conformance gate accepted a stale evidence ledger that still listed deleted FIT tests | MEDIUM | Fixed: the validator requires every ledger test to exist; registers regenerated from a fresh run |
+| M2 | The final report, the acceptance record and TRACEABILITY.md still showed FIT import working | MEDIUM | Fixed: regenerated or rewritten |
+| L1 | Package keywords advertised `fit` | LOW | Fixed |
+| L2 | An importer comment said every file format had an approved policy | LOW | Fixed |
+| L3 | One historical commit message described FIT code that is not in its diff; FIT sport-label strings remained in history | LOW | Fixed by rewording the message and removing the labels from the unpushed history |
+| L4 | Validator regex missed `httpx2` and stdlib network clients | LOW | Fixed |
+| L5 | CI checkout persisted credentials | LOW | Fixed: `persist-credentials: false` |

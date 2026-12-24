@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 15 (15 passed) |
-| Commits | `5fc811428246`, `5ffc308daf98`, `41c512e0ceef`, `0de1801a16cf`, `760ac4e4b72b`, `91d467ad6bfb`, `37adbb7ac33d`, `590b5e9b3988` |
+| Commits | `2af462525797`, `a2650b1ae105`, `79ce81f210e3`, `d84bdede2b16`, `0a78a394d917`, `f746993025d6`, `87e2330d8515`, `d26e0de24211` |
 | Implementation paths | `mobile/README.md`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt`, `mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift`, `schemas/v1/native-handoff.schema.json`, `src/koras_health_connect/authentication/oauth.py`, `src/koras_health_connect/authentication/tokens.py`, `src/koras_health_connect/authentication/transport.py`, `src/koras_health_connect/connections/__init__.py`, `src/koras_health_connect/connections/manager.py`, `src/koras_health_connect/mobile/handoff.py` |
 

@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | NOT_READY |
 | Final status | BLOCKED_EXTERNAL_PERMISSION |
 | Mapped tests (executed) | 4 (4 passed) |
-| Commits | `7707164ec637` |
+| Commits | `29b81b042680` |
 | Implementation paths | `src/koras_health_connect/providers/catalog.py` |
 

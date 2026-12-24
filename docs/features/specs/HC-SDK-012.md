@@ -45,14 +45,14 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 
 | Dimension | Status |
 |---|---|
-| Technical implementation | IMPLEMENTED_LOCAL |
+| Technical implementation | BLOCKED_EXTERNAL_PERMISSION |
 | Test execution | TESTED_LOCAL |
-| External permission | NOT_REQUIRED |
-| External reason | FIT protocol licence review (SDK-D11) |
+| External permission | BLOCKED_EXTERNAL_PERMISSION |
+| External reason | FIT redistribution rights unresolved (FIT Protocol License Agreement, SDK-D11); decoder kept local only |
 | Formal acceptance | NOT_ACCEPTED |
-| Distribution readiness | BLOCKED |
-| Final status | COMPLETE_LOCAL |
-| Mapped tests (executed) | 24 (24 passed) |
-| Commits | `32025a067c7a`, `e846fbd73006`, `69ec49febfa2`, `bada38925ff3` |
-| Implementation paths | `src/koras_health_connect/file_import/__init__.py`, `src/koras_health_connect/file_import/base.py`, `src/koras_health_connect/file_import/fit/__init__.py`, `src/koras_health_connect/file_import/fit/decoder.py`, `src/koras_health_connect/file_import/fit/mapper.py`, `src/koras_health_connect/file_import/gpx/__init__.py`, `src/koras_health_connect/file_import/gpx/parser.py`, `src/koras_health_connect/file_import/importer.py`, `src/koras_health_connect/file_import/tabular/__init__.py`, `src/koras_health_connect/file_import/tabular/csv_import.py` |
+| Distribution readiness | NOT_READY |
+| Final status | BLOCKED_EXTERNAL_PERMISSION |
+| Mapped tests (executed) | 3 (3 passed) |
+| Commits | `dd32dfc58a83`, `169b7bb3025f`, `1d8c825c12d7`, `9af08031ee51`, `57faf73806be` |
+| Implementation paths | `samples/README.md`, `samples/offline/import_files.py`, `samples/reference_api/app.py`, `src/koras_health_connect/file_import/__init__.py`, `src/koras_health_connect/file_import/base.py`, `src/koras_health_connect/file_import/gpx/__init__.py`, `src/koras_health_connect/file_import/gpx/parser.py`, `src/koras_health_connect/file_import/importer.py`, `src/koras_health_connect/file_import/tabular/__init__.py`, `src/koras_health_connect/file_import/tabular/csv_import.py` |
 
