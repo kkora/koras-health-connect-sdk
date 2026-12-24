@@ -194,8 +194,16 @@ class SyncEngine:
         cancel: CancellationToken = NEVER_CANCELLED,
         resume: bool = True,
         checkpoint_extra: str = "",
+        max_pages: int | None = None,
     ) -> SyncResult:
-        """Manual (HC-SDK-055) or initial/historical (HC-SDK-051) synchronization of one query."""
+        """Manual (HC-SDK-055) or initial/historical (HC-SDK-051) synchronization of one query.
+
+        ``max_pages`` bounds this run below the engine limit (used for request quotas); a run that hits it
+        stops PARTIAL with its checkpoint at the last acknowledged page.
+        """
+        if max_pages is not None and max_pages < 1:
+            raise ValueError("max_pages must be at least 1")
+        page_limit = self.max_pages if max_pages is None else min(max_pages, self.max_pages)
         self._require_sync_context(ctx)
         mode = SyncMode(mode)  # accept the enum value or its string form
         result = SyncResult(run_id=uuid.uuid4().hex, mode=mode, status=SyncRunStatus.FAILED)
@@ -227,9 +235,13 @@ class SyncEngine:
         elif mode is SyncMode.INCREMENTAL and cp is not None and cp.high_watermark is not None and query.start is None:
             # Incremental: from the committed watermark minus the lookback (inclusive; replay is deduplicated).
             q = query.model_copy(update={"start": self._incremental_start(cp)})
+        if q.cursor is None:
+            cutoff = self.history_cutoff(ctx, query.categories)
+            if cutoff is not None and (q.start is None or q.start < cutoff):
+                q = q.model_copy(update={"start": cutoff})  # never request beyond the provider's history window
         base_query = q
         try:
-            while stats["pages"] < self.max_pages:
+            while stats["pages"] < page_limit:
                 combined.raise_if_cancelled()
                 outcome = self.retry.call(functools.partial(self.sdk.read_page, ctx, q, combined), combined)
                 page = outcome.value
@@ -500,6 +512,18 @@ class SyncEngine:
             pending_watermark=cp.pending_watermark if cp else None,
         )
         self.checkpoints.compare_and_set(key, cp.version if cp else None, new)
+
+    def history_cutoff(self, ctx: RequestContext, categories: frozenset[DataCategory]) -> datetime | None:
+        """Earliest instant the source declares readable for these categories (most restrictive capability)."""
+        entry = self.sdk.registry.entry(ctx.source_id)
+        if entry is None:
+            return None
+        days = [
+            c.history_days
+            for c in entry.descriptor.capabilities
+            if c.category in categories and c.history_days is not None
+        ]
+        return self.sdk.clock.now() - timedelta(days=min(days)) if days else None
 
     def _incremental_start(self, cp: Checkpoint | None) -> datetime | None:
         if cp is None or cp.high_watermark is None:

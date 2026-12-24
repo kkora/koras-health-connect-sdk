@@ -100,7 +100,7 @@ def test_interrupted_newest_first_run_then_reset_rereads_older_records():
     e["transport"].add("GET", URL, _recording([page([newest, older])], starts))
     again = e["engine"].run(e["ctx"], Q, mode="incremental")
     assert again.status.value == "completed" and again.records_persisted == 1  # the older record is not lost
-    assert starts == [None]  # no completed window yet, so the whole window is re-read
+    assert starts == ["2026-03-03T12:00:00Z"]  # no completed window: the whole history window (90 days) is re-read
 
 
 def test_reset_is_authorized_and_audited():

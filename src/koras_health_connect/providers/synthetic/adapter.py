@@ -127,7 +127,8 @@ class SyntheticProviderAdapter(ProviderAdapter):
             source_id=SOURCE_ID,
             source_kind=SourceKind.SYNTHETIC,
             adapter_version=__version__,
-            capabilities=tuple(Capability(category=c, history_days=days) for c in SUPPORTED),
+            # The simulator serves its whole fixed-date dataset: no "days back from now" history limit.
+            capabilities=tuple(Capability(category=c, history_days=None) for c in SUPPORTED),
         )
         self.calls = 0
 

@@ -44,3 +44,26 @@ def test_quota_partial_pages_cancellation_and_revocation_stop():
     assert run_backfill(eng, ctx(), Q, plan, cancel=t).stopped_reason == "cancelled"
     sdk.revocation.revoke("tenant-a", "subject-1", "g1")
     assert run_backfill(eng, ctx(), Q, plan).stopped_reason == "denied"
+
+
+# --- W3/W4 independent review M5: provider history and request quota are enforced inside windows too ---
+def test_request_quota_bounds_pages_within_a_window():
+    eng, sink, store, *_ = engine(days=20)
+    plan = BackfillPlanner(window_days=28).plan(START, END, now=NOW, history_days=None)  # one large window
+    r = run_backfill(eng, ctx(), Q, plan, max_requests=2)
+    assert r.stopped_reason == "quota_exhausted" and sum(x.pages for x in r.results) == 2
+    assert r.results[0].status.value == "partial"
+
+
+def test_windows_outside_declared_history_are_never_requested():
+    from tests.unit.connections.cloud import API, cloud_env, item, page
+
+    e = cloud_env()  # the synthetic cloud spec declares 90 days of history
+    now = e["clock"].now()
+    plan = BackfillPlanner(window_days=30).plan(now - timedelta(days=200), now, now=now, history_days=None)
+    e["transport"].add("GET", f"{API}/v1/activities", page([item(1)]))
+    q = ReadQuery(categories=frozenset({DataCategory.ACTIVITY}), page_size=10)
+    r = run_backfill(e["engine"], e["ctx"], q, plan)
+    cutoff = now - timedelta(days=90)
+    assert len(r.results) == sum(1 for w in plan if w.end > cutoff) < len(plan)
+    assert len(e["transport"].requests) == len(r.results)
