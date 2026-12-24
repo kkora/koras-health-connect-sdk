@@ -228,7 +228,7 @@ class OAuthClient:
         }
         if self.config.client_secret is not None:
             form["client_secret"] = self.config.client_secret.get_secret_value()
-        return self._exchange(form, requested=granted_scopes or self.config.scopes, previous_refresh=refresh_token)
+        return self._exchange(form, requested=granted_scopes, previous_refresh=refresh_token)
 
     def _exchange(
         self, form: dict[str, str], *, requested: frozenset[str], previous_refresh: SecretStr | None = None

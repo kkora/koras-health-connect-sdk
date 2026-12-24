@@ -88,3 +88,14 @@ def test_put_never_resets_version_so_stale_rotation_fails():
     assert store.get(K1).version == 3
     with pytest.raises(ConcurrencyConflictError):
         store.rotate(K1, 1, tokens("stale-refresh"))
+
+
+def test_stale_rotation_fails_across_delete_and_reauthorization():
+    store = TokenStore(AesGcmVault(AesGcmVault.generate_key()), production=True)
+    store.put(K1, tokens())
+    stale = store.get(K1)
+    store.delete(K1)
+    store.put(K1, tokens("reauthorized"))
+    assert store.get(K1).version == stale.version  # versions alone would collide after delete
+    with pytest.raises(ConcurrencyConflictError):
+        store.rotate(K1, stale.version, tokens("stale-refresh"), expected_generation=stale.generation)

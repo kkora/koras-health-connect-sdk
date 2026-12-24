@@ -46,6 +46,9 @@ class TokenSet(ContractModel):
     expires_at: datetime | None = None
     scopes: frozenset[str] = frozenset()
     version: int = Field(default=1, ge=1)
+    #: Random ID assigned on every put(); rotate() checks it so a rotation prepared against an earlier
+    #: authorization can never match (ABA protection across delete + re-authorization).
+    generation: str = Field(default_factory=lambda: secrets.token_hex(12))
 
     def expired(self, now: datetime, margin_seconds: float = 0.0) -> bool:
         return self.expires_at is not None and (self.expires_at - now).total_seconds() <= margin_seconds
@@ -82,9 +85,8 @@ class TokenStore:
         ``rotate`` cannot succeed after a re-authorization (no ABA)."""
         with self._lock:
             current = self.get(key)
-            if current is not None and tokens.version <= current.version:
-                tokens = tokens.validated_copy(version=current.version + 1)
-            self._write(key, tokens)
+            version = tokens.version if current is None else max(tokens.version, current.version + 1)
+            self._write(key, tokens.validated_copy(version=version, generation=secrets.token_hex(12)))
         self._audit_event(ctx, AuditAction.TOKEN_STORED)
 
     def _write(self, key: ConnectionKey, tokens: TokenSet) -> None:
@@ -96,6 +98,7 @@ class TokenStore:
                 "e": tokens.expires_at.isoformat() if tokens.expires_at else None,
                 "s": sorted(tokens.scopes),
                 "v": tokens.version,
+                "g": tokens.generation,
             }
         ).encode()
         self._vault.put(self._slot(key), blob)
@@ -115,6 +118,7 @@ class TokenStore:
                 expires_at=datetime.fromisoformat(d["e"]) if d["e"] else None,
                 scopes=frozenset(d["s"]),
                 version=int(d["v"]),
+                generation=str(d["g"]),
             )
         except (ValueError, KeyError, TypeError) as exc:
             raise IntegrityError("Stored token record is corrupt.") from exc
@@ -128,16 +132,24 @@ class TokenStore:
         )
 
     def rotate(
-        self, key: ConnectionKey, expected_version: int, new: TokenSet, *, ctx: RequestContext | None = None
+        self,
+        key: ConnectionKey,
+        expected_version: int,
+        new: TokenSet,
+        *,
+        ctx: RequestContext | None = None,
+        expected_generation: str | None = None,
     ) -> TokenSet:
-        """Replace the token set only if the stored version is ``expected_version``."""
+        """Replace the token set only if the stored version (and generation, when given) still match."""
         with self._lock:
             current = self.get(key)
             if current is None:
                 raise NotFoundError()
-            if current.version != expected_version:
+            if current.version != expected_version or (
+                expected_generation is not None and current.generation != expected_generation
+            ):
                 raise ConcurrencyConflictError("Token was rotated concurrently.")
-            rotated = new.validated_copy(version=expected_version + 1)
+            rotated = new.validated_copy(version=expected_version + 1, generation=current.generation)
             self._write(key, rotated)
         self._audit_event(ctx, AuditAction.TOKEN_ROTATED)
         return rotated
