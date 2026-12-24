@@ -50,9 +50,9 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | External permission | NOT_REQUIRED |
 | External reason | — |
 | Formal acceptance | NOT_ACCEPTED |
-| Distribution readiness | NOT_READY |
+| Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
-| Mapped tests (executed) | 6 (6 passed) |
-| Commits | `2f6d08d7f7bb`, `bbbb574fefdc`, `ce15e67dc28e` |
-| Implementation paths | `src/koras_health_connect/models/values.py`, `src/koras_health_connect/privacy/sensitive.py` |
+| Mapped tests (executed) | 7 (7 passed) |
+| Commits | `2f6d08d7f7bb`, `bbbb574fefdc`, `ce15e67dc28e`, `b086e4074d79` |
+| Implementation paths | `samples/reference_api/TRACEABILITY.md`, `samples/reference_api/app.py`, `samples/reference_api/openapi.json`, `samples/reference_api/postman/koras-reference-api.postman_collection.json`, `src/koras_health_connect/models/values.py`, `src/koras_health_connect/privacy/sensitive.py`, `src/koras_health_connect/synchronization/engine.py`, `tooling/check_coverage.py`, `tooling/postman/build_collection.py` |
 

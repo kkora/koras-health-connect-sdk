@@ -50,7 +50,7 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | External permission | NOT_REQUIRED |
 | External reason | — |
 | Formal acceptance | NOT_ACCEPTED |
-| Distribution readiness | NOT_READY |
+| Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 41 (41 passed) |
 | Commits | `3ee28705f70d`, `ccb30b83c0af`, `375236c8d7db`, `21c98081a897`, `4198e792b7c7` |

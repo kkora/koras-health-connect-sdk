@@ -50,9 +50,9 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | External permission | NOT_REQUIRED |
 | External reason | — |
 | Formal acceptance | NOT_ACCEPTED |
-| Distribution readiness | NOT_READY |
+| Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 8 (8 passed) |
-| Commits | `91eebd816e93` |
-| Implementation paths | `src/koras_health_connect/synchronization/__init__.py`, `src/koras_health_connect/synchronization/checkpoint.py` |
+| Commits | `91eebd816e93`, `35564a87fa1b`, `382d67a8010e` |
+| Implementation paths | `schemas/v1/checkpoint.schema.json`, `src/koras_health_connect/privacy/audit.py`, `src/koras_health_connect/synchronization/__init__.py`, `src/koras_health_connect/synchronization/checkpoint.py`, `src/koras_health_connect/synchronization/engine.py` |
 

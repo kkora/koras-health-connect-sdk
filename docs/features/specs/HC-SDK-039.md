@@ -45,14 +45,14 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 
 | Dimension | Status |
 |---|---|
-| Technical implementation | NOT_STARTED |
-| Test execution | NOT_RUN |
+| Technical implementation | IMPLEMENTED_LOCAL |
+| Test execution | TESTED_LOCAL |
 | External permission | NOT_REQUIRED |
 | External reason | — |
 | Formal acceptance | NOT_ACCEPTED |
-| Distribution readiness | NOT_READY |
-| Final status | NOT_STARTED |
-| Mapped tests (executed) | 0 (0 passed) |
-| Commits | none |
-| Implementation paths | — |
+| Distribution readiness | READY_LOCAL_CANDIDATE |
+| Final status | COMPLETE_LOCAL |
+| Mapped tests (executed) | 2 (2 passed) |
+| Commits | `3042e735a26c`, `65d4585a03a8` |
+| Implementation paths | `schemas/v1/any-record.schema.json`, `schemas/v1/performance-record.schema.json`, `src/koras_health_connect/__init__.py`, `src/koras_health_connect/file_import/tabular/csv_import.py`, `src/koras_health_connect/models/__init__.py`, `src/koras_health_connect/models/performance.py`, `src/koras_health_connect/normalization/metrics.py`, `src/koras_health_connect/testing/fit_writer.py`, `tooling/export_schemas.py` |
 

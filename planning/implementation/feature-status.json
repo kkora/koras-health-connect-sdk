@@ -2,15 +2,14 @@
  "environment": {
   "python": "3.13.7",
   "platform": "Windows-11-10.0.26200-SP0",
-  "generated_at": "2026-12-24T20:04:52+00:00",
-  "git_head": "8edc20ac365e",
+  "generated_at": "2026-12-24T21:35:16+00:00",
+  "git_head": "869f9ed7f861",
   "junit": {
-   "timestamp": "2026-12-24T15:04:44.678213-05:00",
+   "timestamp": "2026-12-24T16:35:00.010721-05:00",
    "totals": {
-    "passed": 519,
-    "failed": 1
+    "passed": 832
    },
-   "file": "junit.xml"
+   "file": "build\\test-results\\junit.xml"
   }
  },
  "features": [
@@ -20,7 +19,7 @@
    "wave": "W4",
    "domain": "Provider connectivity",
    "technical_implementation": "BLOCKED_EXTERNAL_PERMISSION",
-   "test_execution": "NOT_RUN",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_EXTERNAL_PERMISSION",
    "external_reason": "Garmin partner access, written authorization and field reference",
    "formal_acceptance": "NOT_ACCEPTED",
@@ -46,7 +45,7 @@
    "wave": "W5",
    "domain": "Provider connectivity",
    "technical_implementation": "BLOCKED_ENVIRONMENT",
-   "test_execution": "NOT_RUN",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_ENVIRONMENT",
    "external_reason": "No Swift toolchain/devices; HealthKit entitlement and app review",
    "formal_acceptance": "NOT_ACCEPTED",
@@ -59,7 +58,7 @@
    "wave": "W5",
    "domain": "Provider connectivity",
    "technical_implementation": "BLOCKED_ENVIRONMENT",
-   "test_execution": "NOT_RUN",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_ENVIRONMENT",
    "external_reason": "No Kotlin/Gradle toolchain/devices; Play health-apps declaration",
    "formal_acceptance": "NOT_ACCEPTED",
@@ -72,7 +71,7 @@
    "wave": "W4",
    "domain": "Provider connectivity",
    "technical_implementation": "BLOCKED_EXTERNAL_PERMISSION",
-   "test_execution": "NOT_RUN",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_EXTERNAL_PERMISSION",
    "external_reason": "Google Health API restricted-scope verification and CASA",
    "formal_acceptance": "NOT_ACCEPTED",
@@ -85,7 +84,7 @@
    "wave": "W4",
    "domain": "Provider connectivity",
    "technical_implementation": "BLOCKED_EXTERNAL_PERMISSION",
-   "test_execution": "NOT_RUN",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_EXTERNAL_PERMISSION",
    "external_reason": "Owner review of WHOOP API terms; credentials need membership",
    "formal_acceptance": "NOT_ACCEPTED",
@@ -111,7 +110,7 @@
    "wave": "W4",
    "domain": "Provider connectivity",
    "technical_implementation": "BLOCKED_EXTERNAL_PERMISSION",
-   "test_execution": "NOT_RUN",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_EXTERNAL_PERMISSION",
    "external_reason": "Owner review of Polar AccessLink licence terms",
    "formal_acceptance": "NOT_ACCEPTED",
@@ -124,7 +123,7 @@
    "wave": "W4",
    "domain": "Provider connectivity",
    "technical_implementation": "BLOCKED_EXTERNAL_PERMISSION",
-   "test_execution": "NOT_RUN",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_EXTERNAL_PERMISSION",
    "external_reason": "COROS partner programme access and non-public terms",
    "formal_acceptance": "NOT_ACCEPTED",
@@ -137,7 +136,7 @@
    "wave": "W5",
    "domain": "Provider connectivity",
    "technical_implementation": "BLOCKED_ENVIRONMENT",
-   "test_execution": "NOT_RUN",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_ENVIRONMENT",
    "external_reason": "No Android toolchain/devices; Samsung partnership and SDK licence",
    "formal_acceptance": "NOT_ACCEPTED",
@@ -150,7 +149,7 @@
    "wave": "W4",
    "domain": "Provider connectivity",
    "technical_implementation": "BLOCKED_EXTERNAL_PERMISSION",
-   "test_execution": "NOT_RUN",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_EXTERNAL_PERMISSION",
    "external_reason": "Suunto partner application and agreement",
    "formal_acceptance": "NOT_ACCEPTED",
@@ -180,7 +179,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -193,7 +192,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -206,7 +205,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -214,78 +213,78 @@
    "name": "OAuth 2.0 authentication",
    "wave": "W4",
    "domain": "Connection management",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-017",
    "name": "Automatic token refresh",
    "wave": "W4",
    "domain": "Connection management",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-018",
    "name": "Secure token storage",
    "wave": "W4",
    "domain": "Connection management",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-019",
    "name": "Multiple provider connections",
    "wave": "W4",
    "domain": "Connection management",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-020",
    "name": "Connection health monitoring",
    "wave": "W4",
    "domain": "Connection management",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-021",
    "name": "Reconnection management",
    "wave": "W4",
    "domain": "Connection management",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-022",
@@ -297,7 +296,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -305,39 +304,39 @@
    "name": "Provider capability discovery",
    "wave": "W4",
    "domain": "Connection management",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-024",
    "name": "Connection revocation",
    "wave": "W4",
    "domain": "Connection management",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-025",
    "name": "Provider account mapping",
    "wave": "W4",
    "domain": "Connection management",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-026",
@@ -349,7 +348,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -357,65 +356,65 @@
    "name": "Walking activities",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-028",
    "name": "Cycling activities",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-029",
    "name": "Swimming activities",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-030",
    "name": "Strength training",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-031",
    "name": "Multisport and triathlon",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-032",
@@ -427,7 +426,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -435,117 +434,117 @@
    "name": "Resting heart rate",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-034",
    "name": "Heart rate variability (HRV)",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-035",
    "name": "VO\u2082 max",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-036",
    "name": "Sleep duration and stages",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-037",
    "name": "Recovery and readiness",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-038",
    "name": "Stress levels",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-039",
    "name": "Blood oxygen",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-040",
    "name": "Respiratory rate",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-041",
    "name": "Body weight and composition",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-042",
@@ -557,7 +556,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -565,26 +564,26 @@
    "name": "Steps and daily activity",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-044",
    "name": "Nutrition and hydration",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-045",
@@ -596,7 +595,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -604,26 +603,26 @@
    "name": "Training load",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-047",
    "name": "Running dynamics",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-048",
@@ -635,7 +634,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -648,7 +647,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -656,13 +655,13 @@
    "name": "Personal records and race results",
    "wave": "W3",
    "domain": "Fitness and health data",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-051",
@@ -674,7 +673,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -682,39 +681,39 @@
    "name": "Incremental synchronization",
    "wave": "W4",
    "domain": "Synchronization",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-053",
    "name": "Webhook-based synchronization",
    "wave": "W4",
    "domain": "Synchronization",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-054",
    "name": "Scheduled synchronization",
    "wave": "W4",
    "domain": "Synchronization",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-055",
@@ -726,7 +725,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -739,7 +738,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -752,7 +751,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -765,7 +764,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -773,13 +772,13 @@
    "name": "Historical backfill",
    "wave": "W4",
    "domain": "Synchronization",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-060",
@@ -791,7 +790,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -804,7 +803,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -817,7 +816,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -830,7 +829,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -843,7 +842,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -856,7 +855,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -869,7 +868,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -882,7 +881,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -895,7 +894,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -908,7 +907,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -921,7 +920,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -934,7 +933,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -947,7 +946,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -960,7 +959,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -973,7 +972,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -986,7 +985,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -999,7 +998,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1012,7 +1011,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1025,7 +1024,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1038,7 +1037,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1051,7 +1050,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1064,7 +1063,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1077,7 +1076,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1090,7 +1089,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1103,7 +1102,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1116,7 +1115,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1129,7 +1128,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1142,7 +1141,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1155,7 +1154,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1163,26 +1162,26 @@
    "name": "Developer documentation",
    "wave": "W2",
    "domain": "Developer experience",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "FAILING",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-090",
    "name": "Sample applications",
    "wave": "W2",
    "domain": "Developer experience",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   },
   {
    "id": "HC-SDK-091",
@@ -1194,7 +1193,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1207,7 +1206,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1220,7 +1219,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1233,7 +1232,7 @@
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
    "final_status": "COMPLETE_LOCAL"
   },
   {
@@ -1241,13 +1240,13 @@
    "name": "Backward compatibility",
    "wave": "W2",
    "domain": "Developer experience",
-   "technical_implementation": "NOT_STARTED",
-   "test_execution": "NOT_RUN",
+   "technical_implementation": "IMPLEMENTED_LOCAL",
+   "test_execution": "TESTED_LOCAL",
    "external_permission": "NOT_REQUIRED",
    "external_reason": "",
    "formal_acceptance": "NOT_ACCEPTED",
-   "distribution_readiness": "NOT_READY",
-   "final_status": "NOT_STARTED"
+   "distribution_readiness": "READY_LOCAL_CANDIDATE",
+   "final_status": "COMPLETE_LOCAL"
   }
  ]
 }

@@ -93,14 +93,24 @@ def working_tree_files() -> list[Path]:
 def scan(paths: Iterable[Path], base: Path) -> list[str]:
     findings = []
     for path in paths:
+        rel = path.relative_to(base).as_posix()
         try:
-            text = decode(path.read_bytes())
+            data = path.read_bytes()
         except OSError:
-            findings.append(f"{path.relative_to(base).as_posix()}:0: unreadable")  # fail closed
+            findings.append(f"{rel}:0: unreadable")  # fail closed
             continue
-        for n, line in enumerate(text.splitlines(), 1):
+        hit: set[str] = set()
+        for n, line in enumerate(decode(data).splitlines(), 1):
+            for rule, pattern in RULES.items():
+                if pattern.search(line):
+                    hit.add(rule)
+                    findings.append(f"{rel}:{n}: {rule}")
+        if b"\0" in data:  # BOM-less UTF-16/32: rescan with NULs removed so ASCII patterns line up
+            stripped = data.replace(b"\0", b"").decode("latin-1")
             findings.extend(
-                f"{path.relative_to(base).as_posix()}:{n}: {rule}" for rule, p in RULES.items() if p.search(line)
+                f"{rel}:?: {rule} (wide-encoding view)"
+                for rule, pattern in RULES.items()
+                if rule not in hit and pattern.search(stripped)
             )
     return findings
 

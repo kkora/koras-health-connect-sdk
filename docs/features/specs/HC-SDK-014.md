@@ -50,9 +50,9 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | External permission | NOT_REQUIRED |
 | External reason | — |
 | Formal acceptance | NOT_ACCEPTED |
-| Distribution readiness | NOT_READY |
+| Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
-| Mapped tests (executed) | 8 (8 passed) |
-| Commits | `5e1938745c94` |
-| Implementation paths | `src/koras_health_connect/file_import/tcx/parser.py` |
+| Mapped tests (executed) | 13 (13 passed) |
+| Commits | `5e1938745c94`, `69ec49febfa2`, `cd5f82f87a29` |
+| Implementation paths | `src/koras_health_connect/authentication/oauth.py`, `src/koras_health_connect/file_import/fit/mapper.py`, `src/koras_health_connect/file_import/gpx/parser.py`, `src/koras_health_connect/file_import/importer.py`, `src/koras_health_connect/file_import/tabular/csv_import.py`, `src/koras_health_connect/file_import/tabular/json_import.py`, `src/koras_health_connect/file_import/tcx/parser.py`, `src/koras_health_connect/file_import/xml_common.py`, `src/koras_health_connect/testing/fit_writer.py` |
 

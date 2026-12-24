@@ -2,24 +2,48 @@
  "environment": {
   "python": "3.13.7",
   "platform": "Windows-11-10.0.26200-SP0",
-  "generated_at": "2026-12-24T20:04:52+00:00",
-  "git_head": "8edc20ac365e",
+  "generated_at": "2026-12-24T21:35:16+00:00",
+  "git_head": "869f9ed7f861",
   "junit": {
-   "timestamp": "2026-12-24T15:04:44.678213-05:00",
+   "timestamp": "2026-12-24T16:35:00.010721-05:00",
    "totals": {
-    "passed": 519,
-    "failed": 1
+    "passed": 832
    },
-   "file": "junit.xml"
+   "file": "build\\test-results\\junit.xml"
   }
  },
  "features": [
   {
    "id": "HC-SDK-001",
    "evidence_id": "E-HC-SDK-001",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-001]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_policy_denies_even_with_consent_and_ai_disclosure_denied[HC-SDK-001]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_registration_without_approval_stays_candidate_and_reads_fail_closed[HC-SDK-001]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_no_provider_specific_endpoint_mapping_ships_and_no_network[HC-SDK-001]",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "7707164ec637",
+     "type": "chore",
+     "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/providers/catalog.py"
+   ],
    "dependencies": [
     "HC-SDK-083",
     "HC-SDK-087",
@@ -41,6 +65,22 @@
    "evidence_id": "E-HC-SDK-002",
    "tests": [
     {
+     "test": "tests.reference_api.test_reference_api::test_held_and_blocked_providers_are_refused[strava]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_held_and_blocked_providers_are_refused[oura]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_held_and_blocked_providers_are_refused[garmin]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_held_and_blocked_providers_are_refused[fitbit]",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.security.test_independent_review_w1_regressions::test_held_source_families_refused[strava.api]",
      "outcome": "passed"
     },
@@ -55,10 +95,67 @@
     {
      "test": "tests.security.test_independent_review_w1_regressions::test_held_source_families_refused[Oura]",
      "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_held_family_variants_are_held[stravaapi]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_held_family_variants_are_held[strava2]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_held_family_variants_are_held[oura2]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_held_family_variants_are_held[ouraring]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_held_family_variants_are_held[Strava.API]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_held_family_variants_are_held[oura_v2]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_held_family_variants_are_held[o-ura]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-002]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_policy_denies_even_with_consent_and_ai_disclosure_denied[HC-SDK-002]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_held_providers_refused_on_every_path[HC-SDK-002]",
+     "outcome": "passed"
     }
    ],
-   "commits": [],
-   "implementation_paths": [],
+   "commits": [
+    {
+     "sha": "7707164ec637",
+     "type": "chore",
+     "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    },
+    {
+     "sha": "41c512e0ceef",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-021, HC-SDK-024, HC-SDK-002, HC-SDK-007): harden revocation, reconnection and held-family matching"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/authentication/transport.py",
+    "src/koras_health_connect/connections/manager.py",
+    "src/koras_health_connect/privacy/engine.py",
+    "src/koras_health_connect/privacy/source_policy.py",
+    "src/koras_health_connect/providers/catalog.py"
+   ],
    "dependencies": [
     "HC-SDK-083",
     "HC-SDK-087",
@@ -74,9 +171,79 @@
   {
    "id": "HC-SDK-003",
    "evidence_id": "E-HC-SDK-003",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_authorized_records_map_with_source_time_and_provenance[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_unsupported_device_missing_or_revoked_permission_means_no_export[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_handoff_scoped_signed_and_consent_bound[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_sdk_baseline_keeps_native_sources_disabled[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_deletions_change_token_expiry_and_paging_reported[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_unknown_types_and_wrong_units_rejected_per_record[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_policy_denies_even_with_consent_and_ai_disclosure_denied[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_registration_without_approval_stays_candidate_and_reads_fail_closed[HC-SDK-003]",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "7707164ec637",
+     "type": "chore",
+     "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    },
+    {
+     "sha": "e94292670a94",
+     "type": "chore",
+     "subject": "chore(HC-SDK-003, HC-SDK-004, HC-SDK-010): define native bridge handoff contract and Python receiver"
+    },
+    {
+     "sha": "0de1801a16cf",
+     "type": "fix",
+     "subject": "fix(HC-SDK-003, HC-SDK-004, HC-SDK-010, HC-SDK-024): bound handoff freshness and replay; gate all handoff output; two-phase consent revocati"
+    }
+   ],
+   "implementation_paths": [
+    "mobile/README.md",
+    "mobile/android/build.gradle.kts",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectBridge.kt",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/samsung/SamsungHealthBridge.kt",
+    "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HandoffSignerTest.kt",
+    "mobile/ios/Package.swift",
+    "mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift",
+    "mobile/ios/Sources/KorasHealthConnectBridge/HealthKitBridge.swift",
+    "mobile/ios/Tests/KorasHealthConnectBridgeTests/HandoffSignerTests.swift",
+    "schemas/v1/native-handoff.schema.json",
+    "src/koras_health_connect/connections/manager.py",
+    "src/koras_health_connect/mobile/__init__.py",
+    "src/koras_health_connect/mobile/handoff.py",
+    "src/koras_health_connect/providers/catalog.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-083",
     "HC-SDK-085",
@@ -95,9 +262,104 @@
   {
    "id": "HC-SDK-004",
    "evidence_id": "E-HC-SDK-004",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_authorized_records_map_with_source_time_and_provenance[HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_unsupported_device_missing_or_revoked_permission_means_no_export[HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_handoff_scoped_signed_and_consent_bound[HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_sdk_baseline_keeps_native_sources_disabled[HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_deletions_change_token_expiry_and_paging_reported[HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_unknown_types_and_wrong_units_rejected_per_record[HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_replayed_stale_future_and_naive_envelopes_rejected",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_deletion_only_envelopes_are_gated_by_policy_and_consent",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_envelope_grant_must_cover_every_category",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_deletions_alongside_records_are_authorized_against_all_granted_categories",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_full_replay_guard_refuses_instead_of_evicting",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_policy_denies_even_with_consent_and_ai_disclosure_denied[HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_registration_without_approval_stays_candidate_and_reads_fail_closed[HC-SDK-004]",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "7707164ec637",
+     "type": "chore",
+     "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    },
+    {
+     "sha": "e94292670a94",
+     "type": "chore",
+     "subject": "chore(HC-SDK-003, HC-SDK-004, HC-SDK-010): define native bridge handoff contract and Python receiver"
+    },
+    {
+     "sha": "0de1801a16cf",
+     "type": "fix",
+     "subject": "fix(HC-SDK-003, HC-SDK-004, HC-SDK-010, HC-SDK-024): bound handoff freshness and replay; gate all handoff output; two-phase consent revocati"
+    },
+    {
+     "sha": "91d467ad6bfb",
+     "type": "fix",
+     "subject": "fix(HC-SDK-004, HC-SDK-024): authorize handoff deletions against all granted categories; refuse when replay guard is full; queue upstream re"
+    }
+   ],
+   "implementation_paths": [
+    "mobile/README.md",
+    "mobile/android/build.gradle.kts",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectBridge.kt",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/samsung/SamsungHealthBridge.kt",
+    "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HandoffSignerTest.kt",
+    "mobile/ios/Package.swift",
+    "mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift",
+    "mobile/ios/Sources/KorasHealthConnectBridge/HealthKitBridge.swift",
+    "mobile/ios/Tests/KorasHealthConnectBridgeTests/HandoffSignerTests.swift",
+    "schemas/v1/native-handoff.schema.json",
+    "src/koras_health_connect/connections/manager.py",
+    "src/koras_health_connect/mobile/__init__.py",
+    "src/koras_health_connect/mobile/handoff.py",
+    "src/koras_health_connect/providers/catalog.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-083",
     "HC-SDK-085",
@@ -116,9 +378,34 @@
   {
    "id": "HC-SDK-005",
    "evidence_id": "E-HC-SDK-005",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-005]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_policy_denies_even_with_consent_and_ai_disclosure_denied[HC-SDK-005]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_registration_without_approval_stays_candidate_and_reads_fail_closed[HC-SDK-005]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_no_provider_specific_endpoint_mapping_ships_and_no_network[HC-SDK-005]",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "7707164ec637",
+     "type": "chore",
+     "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/providers/catalog.py"
+   ],
    "dependencies": [
     "HC-SDK-083",
     "HC-SDK-087",
@@ -138,9 +425,34 @@
   {
    "id": "HC-SDK-006",
    "evidence_id": "E-HC-SDK-006",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-006]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_policy_denies_even_with_consent_and_ai_disclosure_denied[HC-SDK-006]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_registration_without_approval_stays_candidate_and_reads_fail_closed[HC-SDK-006]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_no_provider_specific_endpoint_mapping_ships_and_no_network[HC-SDK-006]",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "7707164ec637",
+     "type": "chore",
+     "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/providers/catalog.py"
+   ],
    "dependencies": [
     "HC-SDK-083",
     "HC-SDK-087",
@@ -163,6 +475,22 @@
    "evidence_id": "E-HC-SDK-007",
    "tests": [
     {
+     "test": "tests.reference_api.test_reference_api::test_held_and_blocked_providers_are_refused[strava]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_held_and_blocked_providers_are_refused[oura]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_held_and_blocked_providers_are_refused[garmin]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_held_and_blocked_providers_are_refused[fitbit]",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.security.test_independent_review_w1_regressions::test_held_source_families_refused[strava.api]",
      "outcome": "passed"
     },
@@ -177,10 +505,67 @@
     {
      "test": "tests.security.test_independent_review_w1_regressions::test_held_source_families_refused[Oura]",
      "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_held_family_variants_are_held[stravaapi]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_held_family_variants_are_held[strava2]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_held_family_variants_are_held[oura2]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_held_family_variants_are_held[ouraring]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_held_family_variants_are_held[Strava.API]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_held_family_variants_are_held[oura_v2]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_held_family_variants_are_held[o-ura]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-007]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_policy_denies_even_with_consent_and_ai_disclosure_denied[HC-SDK-007]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_held_providers_refused_on_every_path[HC-SDK-007]",
+     "outcome": "passed"
     }
    ],
-   "commits": [],
-   "implementation_paths": [],
+   "commits": [
+    {
+     "sha": "7707164ec637",
+     "type": "chore",
+     "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    },
+    {
+     "sha": "41c512e0ceef",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-021, HC-SDK-024, HC-SDK-002, HC-SDK-007): harden revocation, reconnection and held-family matching"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/authentication/transport.py",
+    "src/koras_health_connect/connections/manager.py",
+    "src/koras_health_connect/privacy/engine.py",
+    "src/koras_health_connect/privacy/source_policy.py",
+    "src/koras_health_connect/providers/catalog.py"
+   ],
    "dependencies": [
     "HC-SDK-083",
     "HC-SDK-087",
@@ -196,9 +581,34 @@
   {
    "id": "HC-SDK-008",
    "evidence_id": "E-HC-SDK-008",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-008]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_policy_denies_even_with_consent_and_ai_disclosure_denied[HC-SDK-008]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_registration_without_approval_stays_candidate_and_reads_fail_closed[HC-SDK-008]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_no_provider_specific_endpoint_mapping_ships_and_no_network[HC-SDK-008]",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "7707164ec637",
+     "type": "chore",
+     "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/providers/catalog.py"
+   ],
    "dependencies": [
     "HC-SDK-083",
     "HC-SDK-087",
@@ -218,9 +628,34 @@
   {
    "id": "HC-SDK-009",
    "evidence_id": "E-HC-SDK-009",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-009]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_policy_denies_even_with_consent_and_ai_disclosure_denied[HC-SDK-009]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_registration_without_approval_stays_candidate_and_reads_fail_closed[HC-SDK-009]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_no_provider_specific_endpoint_mapping_ships_and_no_network[HC-SDK-009]",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "7707164ec637",
+     "type": "chore",
+     "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/providers/catalog.py"
+   ],
    "dependencies": [
     "HC-SDK-083",
     "HC-SDK-087",
@@ -240,9 +675,79 @@
   {
    "id": "HC-SDK-010",
    "evidence_id": "E-HC-SDK-010",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_authorized_records_map_with_source_time_and_provenance[HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_unsupported_device_missing_or_revoked_permission_means_no_export[HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_handoff_scoped_signed_and_consent_bound[HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_sdk_baseline_keeps_native_sources_disabled[HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_deletions_change_token_expiry_and_paging_reported[HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_unknown_types_and_wrong_units_rejected_per_record[HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_policy_denies_even_with_consent_and_ai_disclosure_denied[HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_registration_without_approval_stays_candidate_and_reads_fail_closed[HC-SDK-010]",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "7707164ec637",
+     "type": "chore",
+     "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    },
+    {
+     "sha": "e94292670a94",
+     "type": "chore",
+     "subject": "chore(HC-SDK-003, HC-SDK-004, HC-SDK-010): define native bridge handoff contract and Python receiver"
+    },
+    {
+     "sha": "0de1801a16cf",
+     "type": "fix",
+     "subject": "fix(HC-SDK-003, HC-SDK-004, HC-SDK-010, HC-SDK-024): bound handoff freshness and replay; gate all handoff output; two-phase consent revocati"
+    }
+   ],
+   "implementation_paths": [
+    "mobile/README.md",
+    "mobile/android/build.gradle.kts",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectBridge.kt",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/samsung/SamsungHealthBridge.kt",
+    "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HandoffSignerTest.kt",
+    "mobile/ios/Package.swift",
+    "mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift",
+    "mobile/ios/Sources/KorasHealthConnectBridge/HealthKitBridge.swift",
+    "mobile/ios/Tests/KorasHealthConnectBridgeTests/HandoffSignerTests.swift",
+    "schemas/v1/native-handoff.schema.json",
+    "src/koras_health_connect/connections/manager.py",
+    "src/koras_health_connect/mobile/__init__.py",
+    "src/koras_health_connect/mobile/handoff.py",
+    "src/koras_health_connect/providers/catalog.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-083",
     "HC-SDK-085",
@@ -261,9 +766,34 @@
   {
    "id": "HC-SDK-011",
    "evidence_id": "E-HC-SDK-011",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-011]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_policy_denies_even_with_consent_and_ai_disclosure_denied[HC-SDK-011]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_registration_without_approval_stays_candidate_and_reads_fail_closed[HC-SDK-011]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.providers.test_provider_catalog_and_denials::test_no_provider_specific_endpoint_mapping_ships_and_no_network[HC-SDK-011]",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "7707164ec637",
+     "type": "chore",
+     "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/providers/catalog.py"
+   ],
    "dependencies": [
     "HC-SDK-083",
     "HC-SDK-087",
@@ -284,6 +814,30 @@
    "id": "HC-SDK-012",
    "evidence_id": "E-HC-SDK-012",
    "tests": [
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_hostile_fit_values_never_escape_untyped[overrides0]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_hostile_fit_values_never_escape_untyped[overrides1]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_hostile_fit_values_never_escape_untyped[overrides2]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_session_without_start_time_is_not_given_the_end_time",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_one_implausible_sample_does_not_discard_the_workout",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_overlapping_sessions_cannot_amplify_samples",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.file_import.test_hc_sdk_012_fit::test_golden_synthetic_fit_yields_canonical_workout_with_provenance",
      "outcome": "passed"
@@ -367,6 +921,16 @@
      "sha": "e846fbd73006",
      "type": "fix",
      "subject": "fix(HC-SDK-012): wrap filesystem errors so import errors never echo paths"
+    },
+    {
+     "sha": "69ec49febfa2",
+     "type": "fix",
+     "subject": "fix(HC-SDK-012, HC-SDK-013, HC-SDK-014, HC-SDK-015): contain hostile file content and stop fabricating values"
+    },
+    {
+     "sha": "bada38925ff3",
+     "type": "fix",
+     "subject": "fix(HC-SDK-058, HC-SDK-015, HC-SDK-012): bind conflict acceptance to source and content; bound logical CSV rows"
     }
    ],
    "implementation_paths": [
@@ -376,12 +940,20 @@
     "src/koras_health_connect/file_import/fit/decoder.py",
     "src/koras_health_connect/file_import/fit/mapper.py",
     "src/koras_health_connect/file_import/gpx/__init__.py",
+    "src/koras_health_connect/file_import/gpx/parser.py",
     "src/koras_health_connect/file_import/importer.py",
     "src/koras_health_connect/file_import/tabular/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/file_import/tabular/json_import.py",
     "src/koras_health_connect/file_import/tcx/__init__.py",
+    "src/koras_health_connect/file_import/tcx/parser.py",
+    "src/koras_health_connect/file_import/xml_common.py",
     "src/koras_health_connect/models/activity.py",
     "src/koras_health_connect/normalization/sports.py",
     "src/koras_health_connect/normalization/units.py",
+    "src/koras_health_connect/synchronization/checkpoint.py",
+    "src/koras_health_connect/synchronization/conflict.py",
+    "src/koras_health_connect/synchronization/engine.py",
     "src/koras_health_connect/testing/fit_writer.py"
    ],
    "dependencies": [
@@ -403,6 +975,14 @@
    "id": "HC-SDK-013",
    "evidence_id": "E-HC-SDK-013",
    "tests": [
+    {
+     "test": "tests.reference_api.test_reference_api::test_file_import_and_limits",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_xml_element_flood_rejected_while_parsing",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.file_import.test_hc_sdk_013_gpx::test_valid_multisegment_gpx_maps_track_time_elevation_without_fabrication",
      "outcome": "passed"
@@ -445,12 +1025,22 @@
      "sha": "6d0b74d75ad3",
      "type": "feat",
      "subject": "feat(HC-SDK-013): add hardened GPX import"
+    },
+    {
+     "sha": "69ec49febfa2",
+     "type": "fix",
+     "subject": "fix(HC-SDK-012, HC-SDK-013, HC-SDK-014, HC-SDK-015): contain hostile file content and stop fabricating values"
     }
    ],
    "implementation_paths": [
+    "src/koras_health_connect/file_import/fit/mapper.py",
     "src/koras_health_connect/file_import/gpx/parser.py",
     "src/koras_health_connect/file_import/importer.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/file_import/tabular/json_import.py",
+    "src/koras_health_connect/file_import/tcx/parser.py",
     "src/koras_health_connect/file_import/xml_common.py",
+    "src/koras_health_connect/testing/fit_writer.py",
     "src/koras_health_connect/testing/fixtures.py"
    ],
    "dependencies": [
@@ -472,6 +1062,26 @@
    "id": "HC-SDK-014",
    "evidence_id": "E-HC-SDK-014",
    "tests": [
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_xml_element_flood_rejected_while_parsing",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_tcx_lap_end_not_derived_and_skipped_lap_voids_totals",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_extreme_tcx_values_are_contained[<TotalTimeSeconds>1e12</TotalTimeSeconds>]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_extreme_tcx_values_are_contained[<Speed>inf</Speed>]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_csv_scale_and_context_only_for_single_metric_wellness_mappings",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.file_import.test_hc_sdk_014_tcx::test_multilap_tcx_maps_sport_laps_time_and_measurements_with_provenance",
      "outcome": "passed"
@@ -510,10 +1120,28 @@
      "sha": "5e1938745c94",
      "type": "feat",
      "subject": "feat(HC-SDK-014): add hardened TCX import"
+    },
+    {
+     "sha": "69ec49febfa2",
+     "type": "fix",
+     "subject": "fix(HC-SDK-012, HC-SDK-013, HC-SDK-014, HC-SDK-015): contain hostile file content and stop fabricating values"
+    },
+    {
+     "sha": "cd5f82f87a29",
+     "type": "fix",
+     "subject": "fix(HC-SDK-014, HC-SDK-016): key the pending-flow quota on the principal; restrict CSV scale/context to single-metric wellness mappings"
     }
    ],
    "implementation_paths": [
-    "src/koras_health_connect/file_import/tcx/parser.py"
+    "src/koras_health_connect/authentication/oauth.py",
+    "src/koras_health_connect/file_import/fit/mapper.py",
+    "src/koras_health_connect/file_import/gpx/parser.py",
+    "src/koras_health_connect/file_import/importer.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/file_import/tabular/json_import.py",
+    "src/koras_health_connect/file_import/tcx/parser.py",
+    "src/koras_health_connect/file_import/xml_common.py",
+    "src/koras_health_connect/testing/fit_writer.py"
    ],
    "dependencies": [
     "HC-SDK-061",
@@ -534,6 +1162,22 @@
    "id": "HC-SDK-015",
    "evidence_id": "E-HC-SDK-015",
    "tests": [
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_csv_row_field_flood_rejected_before_materialization",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_corrections_retained_and_record_types_never_collide",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_csv_bound_applies_to_logical_rows_spanning_quoted_lines",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_csv_bound_not_fooled_by_literal_quotes_in_unquoted_fields",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.file_import.test_hc_sdk_015_tabular::test_explicit_mapping_units_and_nulls",
      "outcome": "passed"
@@ -624,14 +1268,37 @@
      "sha": "982f4a68a6ca",
      "type": "feat",
      "subject": "feat(HC-SDK-015): add CSV (explicit mapping) and versioned JSON import"
+    },
+    {
+     "sha": "69ec49febfa2",
+     "type": "fix",
+     "subject": "fix(HC-SDK-012, HC-SDK-013, HC-SDK-014, HC-SDK-015): contain hostile file content and stop fabricating values"
+    },
+    {
+     "sha": "bada38925ff3",
+     "type": "fix",
+     "subject": "fix(HC-SDK-058, HC-SDK-015, HC-SDK-012): bind conflict acceptance to source and content; bound logical CSV rows"
+    },
+    {
+     "sha": "87fb23ad98d3",
+     "type": "fix",
+     "subject": "fix(HC-SDK-015): bound CSV rows using the reader's own row boundaries"
     }
    ],
    "implementation_paths": [
     "src/koras_health_connect/file_import/base.py",
+    "src/koras_health_connect/file_import/fit/mapper.py",
+    "src/koras_health_connect/file_import/gpx/parser.py",
     "src/koras_health_connect/file_import/importer.py",
     "src/koras_health_connect/file_import/tabular/__init__.py",
     "src/koras_health_connect/file_import/tabular/csv_import.py",
-    "src/koras_health_connect/file_import/tabular/json_import.py"
+    "src/koras_health_connect/file_import/tabular/json_import.py",
+    "src/koras_health_connect/file_import/tcx/parser.py",
+    "src/koras_health_connect/file_import/xml_common.py",
+    "src/koras_health_connect/synchronization/checkpoint.py",
+    "src/koras_health_connect/synchronization/conflict.py",
+    "src/koras_health_connect/synchronization/engine.py",
+    "src/koras_health_connect/testing/fit_writer.py"
    ],
    "dependencies": [
     "HC-SDK-061",
@@ -654,9 +1321,162 @@
   {
    "id": "HC-SDK-016",
    "evidence_id": "E-HC-SDK-016",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_recorded_requests_mask_every_non_public_field",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_string_expires_in_and_comma_delimited_scope_are_understood",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_invalid_expires_in_is_rejected_not_treated_as_never_expiring[soon]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_invalid_expires_in_is_rejected_not_treated_as_never_expiring[-5]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_invalid_expires_in_is_rejected_not_treated_as_never_expiring[0]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_invalid_expires_in_is_rejected_not_treated_as_never_expiring[True]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_invalid_expires_in_is_rejected_not_treated_as_never_expiring[1e9]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_invalid_expires_in_is_rejected_not_treated_as_never_expiring[bad5]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_abandoned_authorization_states_are_purged",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_one_context_cannot_exhaust_pending_flows_for_others",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_pending_flow_quota_cannot_be_bypassed_by_varying_connection_ids",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_successful_flow_with_state_and_pkce_and_no_token_leakage",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_state_redirect_and_provider_errors_fail_closed[state]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_state_redirect_and_provider_errors_fail_closed[redirect]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_state_redirect_and_provider_errors_fail_closed[expired]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_state_redirect_and_provider_errors_fail_closed[error]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_state_redirect_and_provider_errors_fail_closed[missing_code]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_state_redirect_and_provider_errors_fail_closed[other_user]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_token_endpoint_errors_and_scope_escalation[resp0-AuthorizationError]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_token_endpoint_errors_and_scope_escalation[resp1-ReauthorizationRequiredError]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_token_endpoint_errors_and_scope_escalation[resp2-RateLimitedError]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_token_endpoint_errors_and_scope_escalation[resp3-ContractValidationError]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_token_endpoint_errors_and_scope_escalation[resp4-ContractValidationError]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_token_endpoint_errors_and_scope_escalation[resp5-AuthorizationError]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_unapproved_provider_disabled_live_or_missing_consent_fail_closed",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_default_transport_never_contacts_network",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_016_oauth::test_flow_bound_to_one_connection",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "233b9d8a0d44",
+     "type": "feat",
+     "subject": "feat(HC-SDK-016): add OAuth 2.0 authorization-code flow with PKCE"
+    },
+    {
+     "sha": "0aa2fda7feae",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-018): bind OAuth flows to one connection, authorize refreshes, prevent token version reset"
+    },
+    {
+     "sha": "a3ffbdcddfda",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-018): pass granted scopes unchanged on refresh; generation-checked token rotation"
+    },
+    {
+     "sha": "41c512e0ceef",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-021, HC-SDK-024, HC-SDK-002, HC-SDK-007): harden revocation, reconnection and held-family matching"
+    },
+    {
+     "sha": "aa2747c08e7f",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-017): parse string expiries and comma scopes; reject invalid expiries; force one refresh after a 401; purge abandoned"
+    },
+    {
+     "sha": "bb4304a7ee5b",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-017): remember only keyed digests of issued tokens and drop them on revocation; per-context quota for pending OAuth f"
+    },
+    {
+     "sha": "cd5f82f87a29",
+     "type": "fix",
+     "subject": "fix(HC-SDK-014, HC-SDK-016): key the pending-flow quota on the principal; restrict CSV scale/context to single-metric wellness mappings"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/authentication/oauth.py",
+    "src/koras_health_connect/authentication/tokens.py",
+    "src/koras_health_connect/authentication/transport.py",
+    "src/koras_health_connect/connections/manager.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/privacy/engine.py",
+    "src/koras_health_connect/privacy/source_policy.py"
+   ],
    "dependencies": [
     "HC-SDK-018",
     "HC-SDK-022",
@@ -670,9 +1490,70 @@
   {
    "id": "HC-SDK-017",
    "evidence_id": "E-HC-SDK-017",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_provider_401_forces_exactly_one_refresh_of_an_unexpired_token",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_rejected_token_already_replaced_is_not_refreshed_again",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_token_provider_remembers_digests_only_and_forgets_them_on_revocation",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_017_token_refresh::test_rotation_and_redaction",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_017_token_refresh::test_concurrent_refresh_happens_once_and_never_overwrites_rotated_token",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_017_token_refresh::test_invalid_grant_yields_reconnect_state",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_017_token_refresh::test_transient_errors_bounded_retry_then_typed_failure",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_017_token_refresh::test_cancellation_and_valid_token_short_circuit",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "5fc811428246",
+     "type": "feat",
+     "subject": "feat(HC-SDK-017, HC-SDK-019, HC-SDK-020, HC-SDK-021, HC-SDK-023, HC-SDK-024, HC-SDK-025): add connection lifecycle management"
+    },
+    {
+     "sha": "5ffc308daf98",
+     "type": "fix",
+     "subject": "fix(HC-SDK-021, HC-SDK-024, HC-SDK-017): drop tokens on rejected reconnects; keep account tombstones; serialize revocation"
+    },
+    {
+     "sha": "aa2747c08e7f",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-017): parse string expiries and comma scopes; reject invalid expiries; force one refresh after a 401; purge abandoned"
+    },
+    {
+     "sha": "bb4304a7ee5b",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-017): remember only keyed digests of issued tokens and drop them on revocation; per-context quota for pending OAuth f"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/authentication/oauth.py",
+    "src/koras_health_connect/authentication/transport.py",
+    "src/koras_health_connect/connections/__init__.py",
+    "src/koras_health_connect/connections/manager.py",
+    "src/koras_health_connect/providers/approved_providers/__init__.py",
+    "src/koras_health_connect/providers/approved_providers/cloud.py"
+   ],
    "dependencies": [
     "HC-SDK-016",
     "HC-SDK-018",
@@ -685,9 +1566,60 @@
   {
    "id": "HC-SDK-018",
    "evidence_id": "E-HC-SDK-018",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.connections.test_hc_sdk_018_token_storage::test_plaintext_or_missing_secure_vault_rejected_outside_synthetic",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_018_token_storage::test_two_scope_isolation_and_opaque_slots",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_018_token_storage::test_concurrent_replacement_only_one_rotation_wins",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_018_token_storage::test_redaction_deletion_and_audit_without_values",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_018_token_storage::test_vault_error_and_corrupt_record_typed",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_018_token_storage::test_put_never_resets_version_so_stale_rotation_fails",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_018_token_storage::test_stale_rotation_fails_across_delete_and_reauthorization",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "caa6daed2377",
+     "type": "feat",
+     "subject": "feat(HC-SDK-018): add vault-backed, scope-bound secure token storage"
+    },
+    {
+     "sha": "0aa2fda7feae",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-018): bind OAuth flows to one connection, authorize refreshes, prevent token version reset"
+    },
+    {
+     "sha": "a3ffbdcddfda",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-018): pass granted scopes unchanged on refresh; generation-checked token rotation"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/authentication/__init__.py",
+    "src/koras_health_connect/authentication/oauth.py",
+    "src/koras_health_connect/authentication/tokens.py",
+    "src/koras_health_connect/authentication/transport.py",
+    "src/koras_health_connect/core/client.py"
+   ],
    "dependencies": [
     "HC-SDK-071",
     "HC-SDK-072",
@@ -700,9 +1632,38 @@
   {
    "id": "HC-SDK-019",
    "evidence_id": "E-HC-SDK-019",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.connections.test_hc_sdk_019_multiple_connections::test_connections_keep_separate_tokens_and_state",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_019_multiple_connections::test_revoking_one_never_touches_the_other",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_019_multiple_connections::test_duplicate_connection_rejected_and_other_subjects_invisible",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_019_multiple_connections::test_parallel_failure_isolated",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "5fc811428246",
+     "type": "feat",
+     "subject": "feat(HC-SDK-017, HC-SDK-019, HC-SDK-020, HC-SDK-021, HC-SDK-023, HC-SDK-024, HC-SDK-025): add connection lifecycle management"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/authentication/transport.py",
+    "src/koras_health_connect/connections/__init__.py",
+    "src/koras_health_connect/connections/manager.py",
+    "src/koras_health_connect/providers/approved_providers/__init__.py",
+    "src/koras_health_connect/providers/approved_providers/cloud.py"
+   ],
    "dependencies": [
     "HC-SDK-018",
     "HC-SDK-022",
@@ -715,9 +1676,34 @@
   {
    "id": "HC-SDK-020",
    "evidence_id": "E-HC-SDK-020",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.connections.test_hc_sdk_020_connection_health::test_state_transitions_from_token_metadata",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_020_connection_health::test_unknown_when_no_evidence_and_revoked_state",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_020_connection_health::test_no_network_and_no_secrets_in_diagnostics",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "5fc811428246",
+     "type": "feat",
+     "subject": "feat(HC-SDK-017, HC-SDK-019, HC-SDK-020, HC-SDK-021, HC-SDK-023, HC-SDK-024, HC-SDK-025): add connection lifecycle management"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/authentication/transport.py",
+    "src/koras_health_connect/connections/__init__.py",
+    "src/koras_health_connect/connections/manager.py",
+    "src/koras_health_connect/providers/approved_providers/__init__.py",
+    "src/koras_health_connect/providers/approved_providers/cloud.py"
+   ],
    "dependencies": [
     "HC-SDK-018",
     "HC-SDK-022",
@@ -729,9 +1715,62 @@
   {
    "id": "HC-SDK-021",
    "evidence_id": "E-HC-SDK-021",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_revoked_connection_cannot_be_reregistered_only_reconnected",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_021_reconnection::test_reconnect_with_new_consent_replaces_state_atomically",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_021_reconnection::test_stale_grant_cannot_reactivate",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_021_reconnection::test_mismatched_account_keeps_connection_denied_and_drops_token",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_021_reconnection::test_cannot_change_another_users_connection",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_021_reconnection::test_stale_grant_rejection_drops_new_token",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_021_reconnection::test_account_tombstone_survives_revocation",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "5fc811428246",
+     "type": "feat",
+     "subject": "feat(HC-SDK-017, HC-SDK-019, HC-SDK-020, HC-SDK-021, HC-SDK-023, HC-SDK-024, HC-SDK-025): add connection lifecycle management"
+    },
+    {
+     "sha": "5ffc308daf98",
+     "type": "fix",
+     "subject": "fix(HC-SDK-021, HC-SDK-024, HC-SDK-017): drop tokens on rejected reconnects; keep account tombstones; serialize revocation"
+    },
+    {
+     "sha": "41c512e0ceef",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-021, HC-SDK-024, HC-SDK-002, HC-SDK-007): harden revocation, reconnection and held-family matching"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/authentication/transport.py",
+    "src/koras_health_connect/connections/__init__.py",
+    "src/koras_health_connect/connections/manager.py",
+    "src/koras_health_connect/privacy/engine.py",
+    "src/koras_health_connect/privacy/source_policy.py",
+    "src/koras_health_connect/providers/approved_providers/__init__.py",
+    "src/koras_health_connect/providers/approved_providers/cloud.py"
+   ],
    "dependencies": [
     "HC-SDK-016",
     "HC-SDK-018",
@@ -746,6 +1785,10 @@
    "id": "HC-SDK-022",
    "evidence_id": "E-HC-SDK-022",
    "tests": [
+    {
+     "test": "tests.reference_api.test_reference_api::test_consent_then_sync_then_records",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.test_hc_sdk_022_consent::test_allowed_when_grant_matches",
      "outcome": "passed"
@@ -849,9 +1892,34 @@
   {
    "id": "HC-SDK-023",
    "evidence_id": "E-HC-SDK-023",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.connections.test_hc_sdk_023_capability_discovery::test_capabilities_from_explicit_configuration_only",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_023_capability_discovery::test_unknown_or_disabled_sources_unavailable_and_revoked_grants_denied",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_023_capability_discovery::test_capabilities_scoped_per_connection_scopes",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "5fc811428246",
+     "type": "feat",
+     "subject": "feat(HC-SDK-017, HC-SDK-019, HC-SDK-020, HC-SDK-021, HC-SDK-023, HC-SDK-024, HC-SDK-025): add connection lifecycle management"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/authentication/transport.py",
+    "src/koras_health_connect/connections/__init__.py",
+    "src/koras_health_connect/connections/manager.py",
+    "src/koras_health_connect/providers/approved_providers/__init__.py",
+    "src/koras_health_connect/providers/approved_providers/cloud.py"
+   ],
    "dependencies": [
     "HC-SDK-022",
     "HC-SDK-074",
@@ -862,9 +1930,106 @@
   {
    "id": "HC-SDK-024",
    "evidence_id": "E-HC-SDK-024",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_local_revocation_is_persisted_before_the_upstream_call",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_every_credential_gets_a_revocation_attempt_even_after_a_failure",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_oauth_client_for_another_source_is_never_used_for_revocation",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_consent_revocation_attempts_upstream_revocation_and_is_audited",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_upstream_revocation_denied_when_live_access_is_not_permitted",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_consent_revocation_revokes_all_connections_locally_before_any_upstream_call",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_failing_audit_sink_never_stops_sibling_revocation",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_failed_local_token_delete_still_revokes_upstream_and_marks_revoked",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_024_revocation::test_local_access_disabled_immediately",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_024_revocation::test_upstream_revocation_needs_live_policy_and_failure_is_not_success",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_024_revocation::test_repeat_revoke_and_racing_sync",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_024_revocation::test_consent_revocation_revokes_connections_for_that_source_only",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_024_revocation::test_upstream_revocation_revokes_refresh_then_access_and_consent_revocation_unbinds",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "5fc811428246",
+     "type": "feat",
+     "subject": "feat(HC-SDK-017, HC-SDK-019, HC-SDK-020, HC-SDK-021, HC-SDK-023, HC-SDK-024, HC-SDK-025): add connection lifecycle management"
+    },
+    {
+     "sha": "5ffc308daf98",
+     "type": "fix",
+     "subject": "fix(HC-SDK-021, HC-SDK-024, HC-SDK-017): drop tokens on rejected reconnects; keep account tombstones; serialize revocation"
+    },
+    {
+     "sha": "41c512e0ceef",
+     "type": "fix",
+     "subject": "fix(HC-SDK-016, HC-SDK-021, HC-SDK-024, HC-SDK-002, HC-SDK-007): harden revocation, reconnection and held-family matching"
+    },
+    {
+     "sha": "0de1801a16cf",
+     "type": "fix",
+     "subject": "fix(HC-SDK-003, HC-SDK-004, HC-SDK-010, HC-SDK-024): bound handoff freshness and replay; gate all handoff output; two-phase consent revocati"
+    },
+    {
+     "sha": "760ac4e4b72b",
+     "type": "test",
+     "subject": "test(HC-SDK-024): expect the fail-closed audit error (HC-POL-005) in the sibling-revocation regression"
+    },
+    {
+     "sha": "91d467ad6bfb",
+     "type": "fix",
+     "subject": "fix(HC-SDK-004, HC-SDK-024): authorize handoff deletions against all granted categories; refuse when replay guard is full; queue upstream re"
+    }
+   ],
+   "implementation_paths": [
+    "mobile/README.md",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt",
+    "mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift",
+    "schemas/v1/native-handoff.schema.json",
+    "src/koras_health_connect/authentication/transport.py",
+    "src/koras_health_connect/connections/__init__.py",
+    "src/koras_health_connect/connections/manager.py",
+    "src/koras_health_connect/mobile/handoff.py",
+    "src/koras_health_connect/privacy/engine.py",
+    "src/koras_health_connect/privacy/source_policy.py",
+    "src/koras_health_connect/providers/approved_providers/__init__.py",
+    "src/koras_health_connect/providers/approved_providers/cloud.py"
+   ],
    "dependencies": [
     "HC-SDK-018",
     "HC-SDK-022",
@@ -876,9 +2041,34 @@
   {
    "id": "HC-SDK-025",
    "evidence_id": "E-HC-SDK-025",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.connections.test_hc_sdk_025_account_mapping::test_subject_binding_stable_and_raw_ids_never_stored",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_025_account_mapping::test_collision_and_account_switching_rejected",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.connections.test_hc_sdk_025_account_mapping::test_cross_tenant_mapping_isolated_and_no_email_matching",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "5fc811428246",
+     "type": "feat",
+     "subject": "feat(HC-SDK-017, HC-SDK-019, HC-SDK-020, HC-SDK-021, HC-SDK-023, HC-SDK-024, HC-SDK-025): add connection lifecycle management"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/authentication/transport.py",
+    "src/koras_health_connect/connections/__init__.py",
+    "src/koras_health_connect/connections/manager.py",
+    "src/koras_health_connect/providers/approved_providers/__init__.py",
+    "src/koras_health_connect/providers/approved_providers/cloud.py"
+   ],
    "dependencies": [
     "HC-SDK-071",
     "HC-SDK-068",
@@ -891,6 +2081,10 @@
    "id": "HC-SDK-026",
    "evidence_id": "E-HC-SDK-026",
    "tests": [
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_generic_training_label_not_guessed_as_strength",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.metrics.test_hc_sdk_026_running::test_running_maps_consistently_across_formats_with_provenance",
      "outcome": "passed"
@@ -947,9 +2141,51 @@
   {
    "id": "HC-SDK-027",
    "evidence_id": "E-HC-SDK-027",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_027_walking::test_walking_never_misclassified_as_running[walking]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_027_walking::test_walking_never_misclassified_as_running[Walk]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_027_walking::test_walking_never_misclassified_as_running[walk]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_027_walking::test_walking_from_files_with_missing_duration_and_units",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_027_walking::test_unsupported_subtype_retained_and_speed_flagged",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "9a03b67dc819",
+     "type": "test",
+     "subject": "test(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-047): verify activity types and running dynamics acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-061",
     "HC-SDK-064",
@@ -962,9 +2198,43 @@
   {
    "id": "HC-SDK-028",
    "evidence_id": "E-HC-SDK-028",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_028_cycling::test_road_cycling_with_power_and_typed_units",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_028_cycling::test_indoor_cycling_without_gps_is_valid",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_028_cycling::test_missing_power_stays_absent_and_provenance_typed",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "9a03b67dc819",
+     "type": "test",
+     "subject": "test(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-047): verify activity types and running dynamics acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-061",
     "HC-SDK-064",
@@ -977,9 +2247,43 @@
   {
    "id": "HC-SDK-029",
    "evidence_id": "E-HC-SDK-029",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_029_swimming::test_pool_length_distinct_from_total_distance_in_yards_and_metres",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_029_swimming::test_open_water_without_route_and_pool_length_rejected_there",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_029_swimming::test_laps_lengths_and_missing_fields",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "9a03b67dc819",
+     "type": "test",
+     "subject": "test(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-047): verify activity types and running dynamics acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-061",
     "HC-SDK-064",
@@ -992,9 +2296,43 @@
   {
    "id": "HC-SDK-030",
    "evidence_id": "E-HC-SDK-030",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_030_strength::test_sets_reps_and_load_retained_with_units",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_030_strength::test_unknown_exercises_preserved_and_sparse_entries_allowed",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_030_strength::test_non_mass_load_flagged_and_no_recommendations",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "9a03b67dc819",
+     "type": "test",
+     "subject": "test(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-047): verify activity types and running dynamics acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-061",
     "HC-SDK-064",
@@ -1007,9 +2345,43 @@
   {
    "id": "HC-SDK-031",
    "evidence_id": "E-HC-SDK-031",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_031_multisport::test_valid_triathlon_with_transitions_and_parent_total_unchanged",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_031_multisport::test_missing_leg_overlap_and_outside_session_flagged",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_031_multisport::test_nested_ids_must_reference_parent",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "9a03b67dc819",
+     "type": "test",
+     "subject": "test(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-047): verify activity types and running dynamics acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-061",
     "HC-SDK-064",
@@ -1023,6 +2395,10 @@
    "id": "HC-SDK-032",
    "evidence_id": "E-HC-SDK-032",
    "tests": [
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_one_implausible_sample_does_not_discard_the_workout",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.metrics.test_hc_sdk_032_heart_rate::test_samples_in_bpm_with_time_and_provenance",
      "outcome": "passed"
@@ -1045,10 +2421,16 @@
      "sha": "697030e9790c",
      "type": "feat",
      "subject": "feat(HC-SDK-032): represent heart-rate samples and source summaries"
+    },
+    {
+     "sha": "b1fe548d6084",
+     "type": "fix",
+     "subject": "fix(HC-SDK-032, HC-SDK-069): remove implausible sample values instead of discarding records"
     }
    ],
    "implementation_paths": [
-    "src/koras_health_connect/normalization/metrics.py"
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/normalization/quality.py"
    ],
    "dependencies": [
     "HC-SDK-062",
@@ -1062,9 +2444,43 @@
   {
    "id": "HC-SDK-033",
    "evidence_id": "E-HC-SDK-033",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_033_resting_hr::test_resting_and_workout_heart_rate_distinct_with_window_and_method",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_033_resting_hr::test_unknown_method_explicit_and_sample_kind_rejected",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_033_resting_hr::test_source_differences_not_merged",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "80d93016543b",
+     "type": "test",
+     "subject": "test(HC-SDK-033, HC-SDK-034, HC-SDK-035): verify heart and cardiorespiratory fitness metrics acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-062",
     "HC-SDK-066",
@@ -1076,9 +2492,53 @@
   {
    "id": "HC-SDK-034",
    "evidence_id": "E-HC-SDK-034",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_034_hrv::test_methods_preserved_and_not_interchangeable",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_034_hrv::test_unknown_method_marked_and_units_enforced",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_034_hrv::test_window_required",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_034_hrv::test_methodless_hrv_is_comparable_with_nothing_and_impossible_values_invalid",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "80d93016543b",
+     "type": "test",
+     "subject": "test(HC-SDK-033, HC-SDK-034, HC-SDK-035): verify heart and cardiorespiratory fitness metrics acceptance criteria"
+    },
+    {
+     "sha": "f12465dcc7d6",
+     "type": "fix",
+     "subject": "fix(HC-SDK-034, HC-SDK-043, HC-SDK-069): reject impossible wellness values; never equate method-less measurements; report non-daily totals"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/normalization/quality.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-062",
     "HC-SDK-066",
@@ -1091,9 +2551,39 @@
   {
    "id": "HC-SDK-035",
    "evidence_id": "E-HC-SDK-035",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_035_vo2max::test_units_method_context_retained",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_035_vo2max::test_incompatible_estimates_not_merged_and_missing_not_fabricated",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "80d93016543b",
+     "type": "test",
+     "subject": "test(HC-SDK-033, HC-SDK-034, HC-SDK-035): verify heart and cardiorespiratory fitness metrics acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-062",
     "HC-SDK-066",
@@ -1106,9 +2596,43 @@
   {
    "id": "HC-SDK-036",
    "evidence_id": "E-HC-SDK-036",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_036_sleep::test_stage_mapping_traceable_and_unknown_retained",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_036_sleep::test_overlap_gap_and_total_mismatch_flagged_no_inference",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_036_sleep::test_overnight_dst_session_and_label_mismatch",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "0bfc88a9db9a",
+     "type": "test",
+     "subject": "test(HC-SDK-036): verify sleep stages acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-063",
     "HC-SDK-066",
@@ -1121,9 +2645,43 @@
   {
    "id": "HC-SDK-037",
    "evidence_id": "E-HC-SDK-037",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_037_recovery::test_scores_keep_scale_and_are_never_equated",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_037_recovery::test_missing_value_metadata_and_out_of_scale",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_037_recovery::test_policy_filtered_output",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "0077c46a730b",
+     "type": "test",
+     "subject": "test(HC-SDK-037, HC-SDK-038, HC-SDK-046): verify source-specific scores acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-062",
     "HC-SDK-066",
@@ -1136,9 +2694,39 @@
   {
    "id": "HC-SDK-038",
    "evidence_id": "E-HC-SDK-038",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_038_stress::test_raw_scale_and_timestamp_preserved_no_equivalence",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_038_stress::test_missing_window_allowed_but_unsupported_units_rejected",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "0077c46a730b",
+     "type": "test",
+     "subject": "test(HC-SDK-037, HC-SDK-038, HC-SDK-046): verify source-specific scores acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-062",
     "HC-SDK-066",
@@ -1151,9 +2739,39 @@
   {
    "id": "HC-SDK-039",
    "evidence_id": "E-HC-SDK-039",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_039_spo2::test_percent_unit_and_range",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_039_spo2::test_missing_samples_and_quality_flags_without_alerts",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "65d4585a03a8",
+     "type": "test",
+     "subject": "test(HC-SDK-039, HC-SDK-040): verify SpO2 and respiratory rate acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-062",
     "HC-SDK-066",
@@ -1166,9 +2784,39 @@
   {
    "id": "HC-SDK-040",
    "evidence_id": "E-HC-SDK-040",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_040_respiratory::test_breaths_per_minute_with_source_and_window",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_040_respiratory::test_invalid_and_missing_never_inferred",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "65d4585a03a8",
+     "type": "test",
+     "subject": "test(HC-SDK-039, HC-SDK-040): verify SpO2 and respiratory rate acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-062",
     "HC-SDK-066",
@@ -1180,9 +2828,43 @@
   {
    "id": "HC-SDK-041",
    "evidence_id": "E-HC-SDK-041",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_041_body_composition::test_kg_lb_and_composition_types_distinct",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_041_body_composition::test_non_comparable_methods_and_unknown_method",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_041_body_composition::test_protected_classification_applies",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "7eec45487c5c",
+     "type": "test",
+     "subject": "test(HC-SDK-041): verify body composition acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-065",
     "HC-SDK-066",
@@ -1235,9 +2917,53 @@
   {
    "id": "HC-SDK-043",
    "evidence_id": "E-HC-SDK-043",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_043_steps::test_daily_totals_keep_local_day_and_integer_counts",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_043_steps::test_overlapping_source_totals_never_summed",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_043_steps::test_missing_time_zone_flagged",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_043_steps::test_only_single_day_sum_windows_count_as_daily_totals",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "31656a67aa0f",
+     "type": "test",
+     "subject": "test(HC-SDK-043, HC-SDK-044): verify daily steps and nutrition acceptance criteria"
+    },
+    {
+     "sha": "f12465dcc7d6",
+     "type": "fix",
+     "subject": "fix(HC-SDK-034, HC-SDK-043, HC-SDK-069): reject impossible wellness values; never equate method-less measurements; report non-daily totals"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/normalization/quality.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-062",
     "HC-SDK-066",
@@ -1249,9 +2975,43 @@
   {
    "id": "HC-SDK-044",
    "evidence_id": "E-HC-SDK-044",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_044_nutrition::test_supplied_entries_with_units_and_meal_context",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_044_nutrition::test_missing_label_and_invalid_quantity",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_044_nutrition::test_consent_refusal_denies_nutrition",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "31656a67aa0f",
+     "type": "test",
+     "subject": "test(HC-SDK-043, HC-SDK-044): verify daily steps and nutrition acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-062",
     "HC-SDK-066",
@@ -1306,9 +3066,43 @@
   {
    "id": "HC-SDK-046",
    "evidence_id": "E-HC-SDK-046",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_046_training_load::test_source_specific_load_types_not_equivalent",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_046_training_load::test_missing_method_and_window_flagged_no_model_fill",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_046_training_load::test_overlapping_windows_kept_separate",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "0077c46a730b",
+     "type": "test",
+     "subject": "test(HC-SDK-037, HC-SDK-038, HC-SDK-046): verify source-specific scores acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-062",
     "HC-SDK-064",
@@ -1322,9 +3116,43 @@
   {
    "id": "HC-SDK-047",
    "evidence_id": "E-HC-SDK-047",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_047_running_dynamics::test_dynamics_samples_with_documented_units_from_fit",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_047_running_dynamics::test_missing_dynamics_not_fabricated_and_types_distinct",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_047_running_dynamics::test_out_of_range_dynamics_flagged",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "9a03b67dc819",
+     "type": "test",
+     "subject": "test(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-047): verify activity types and running dynamics acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-064",
     "HC-SDK-066",
@@ -1415,9 +3243,47 @@
   {
    "id": "HC-SDK-050",
    "evidence_id": "E-HC-SDK-050",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_050_performance::test_race_result_preserved_with_category_time_and_provenance",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_050_performance::test_disputed_missing_timing_explicit_and_invalid_duration_rejected",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_050_performance::test_unsupported_distance_and_category_mismatch",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.metrics.test_hc_sdk_050_performance::test_records_imported_not_inferred_from_activities",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3042e735a26c",
+     "type": "feat",
+     "subject": "feat(HC-SDK-027, HC-SDK-028, HC-SDK-029, HC-SDK-030, HC-SDK-031, HC-SDK-033, HC-SDK-034, HC-SDK-035, HC-SDK-036, HC-SDK-037, HC-SDK-038, HC-"
+    },
+    {
+     "sha": "95facf5db7ad",
+     "type": "test",
+     "subject": "test(HC-SDK-050): verify personal records and race results acceptance criteria"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/performance-record.schema.json",
+    "src/koras_health_connect/__init__.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/models/__init__.py",
+    "src/koras_health_connect/models/performance.py",
+    "src/koras_health_connect/normalization/metrics.py",
+    "src/koras_health_connect/testing/fit_writer.py",
+    "tooling/export_schemas.py"
+   ],
    "dependencies": [
     "HC-SDK-061",
     "HC-SDK-064",
@@ -1432,6 +3298,14 @@
    "id": "HC-SDK-051",
    "evidence_id": "E-HC-SDK-051",
    "tests": [
+    {
+     "test": "tests.reference_api.test_reference_api::test_file_import_and_limits",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_one_untyped_failure_does_not_abort_the_file_batch",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.sync.test_hc_sdk_051_initial_import::test_initial_multi_page_import_of_requested_window",
      "outcome": "passed"
@@ -1478,9 +3352,82 @@
   {
    "id": "HC-SDK-052",
    "evidence_id": "E-HC-SDK-052",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_provider_ignoring_limit_fails_the_page_without_advancing",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_mapper_expansion_beyond_page_size_fails_instead_of_truncating",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_052_incremental::test_continuation_then_watermark_based_increment",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_052_incremental::test_failed_acknowledgment_is_replay_safe",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_052_incremental::test_out_of_order_events_and_rate_limit",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_052_incremental::test_stale_cursor_requires_explicit_reset_plan",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_052_incremental::test_late_arriving_record_within_lookback_is_fetched",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_052_incremental::test_interrupted_newest_first_run_then_reset_rereads_older_records",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_052_incremental::test_reset_is_authorized_and_audited",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_052_incremental::test_negative_lookback_rejected",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_052_incremental::test_unavailable_audit_sink_blocks_the_reset",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "18664cdbc086",
+     "type": "feat",
+     "subject": "feat(HC-SDK-052): add incremental sync with watermarks and explicit cursor reset"
+    },
+    {
+     "sha": "35564a87fa1b",
+     "type": "fix",
+     "subject": "fix(HC-SDK-052, HC-SDK-060): never let the watermark skip unread or late records; authorize and audit resets"
+    },
+    {
+     "sha": "e5b1f982c859",
+     "type": "fix",
+     "subject": "fix(HC-SDK-052): fail cloud pages that exceed the requested size instead of truncating while advancing the cursor"
+    },
+    {
+     "sha": "382d67a8010e",
+     "type": "fix",
+     "subject": "fix(HC-SDK-052, HC-SDK-060): authorize reset_plan and write the reset audit event before mutating the checkpoint"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/checkpoint.schema.json",
+    "src/koras_health_connect/core/errors.py",
+    "src/koras_health_connect/privacy/audit.py",
+    "src/koras_health_connect/providers/approved_providers/cloud.py",
+    "src/koras_health_connect/synchronization/checkpoint.py",
+    "src/koras_health_connect/synchronization/engine.py"
+   ],
    "dependencies": [
     "HC-SDK-051",
     "HC-SDK-056",
@@ -1493,9 +3440,46 @@
   {
    "id": "HC-SDK-053",
    "evidence_id": "E-HC-SDK-053",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.sync.test_hc_sdk_053_webhook::test_valid_event_yields_scoped_trigger_not_mutation",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_053_webhook::test_invalid_signature_skew_and_missing_rejected[bad_sig]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_053_webhook::test_invalid_signature_skew_and_missing_rejected[skew]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_053_webhook::test_invalid_signature_skew_and_missing_rejected[missing]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_053_webhook::test_invalid_signature_skew_and_missing_rejected[wrong_secret]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_053_webhook::test_replay_and_delivery_retry_with_new_signature",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_053_webhook::test_invalid_tenant_and_base64_scheme_and_oversize",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "8336afa5df4d",
+     "type": "feat",
+     "subject": "feat(HC-SDK-053): add verified webhook primitives that yield scoped sync triggers"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/synchronization/webhook.py"
+   ],
    "dependencies": [
     "HC-SDK-052",
     "HC-SDK-056",
@@ -1509,9 +3493,49 @@
   {
    "id": "HC-SDK-054",
    "evidence_id": "E-HC-SDK-054",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.sync.test_hc_sdk_054_scheduled::test_overlapping_invocations_serialized_not_doubled",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_054_scheduled::test_lock_failure_skips_safely_and_no_scheduler_started",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_054_scheduled::test_revoked_grant_interrupts_next_work_unit_and_cancellation",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_054_scheduled::test_expired_holder_cannot_release_a_newer_lease",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_054_scheduled::test_long_run_renews_its_lease_so_a_second_invocation_is_still_skipped",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_054_scheduled::test_lost_lease_stops_the_run",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "31591192ba7e",
+     "type": "feat",
+     "subject": "feat(HC-SDK-054, HC-SDK-059): add schedule-safe invocation and windowed historical backfill"
+    },
+    {
+     "sha": "3088ac44cf6e",
+     "type": "fix",
+     "subject": "fix(HC-SDK-054, HC-SDK-059): owner-checked renewable schedule leases; enforce provider history and request quota inside backfill windows"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/providers/synthetic/adapter.py",
+    "src/koras_health_connect/synchronization/engine.py",
+    "src/koras_health_connect/synchronization/schedule.py"
+   ],
    "dependencies": [
     "HC-SDK-052",
     "HC-SDK-055",
@@ -1525,6 +3549,10 @@
    "id": "HC-SDK-055",
    "evidence_id": "E-HC-SDK-055",
    "tests": [
+    {
+     "test": "tests.reference_api.test_reference_api::test_consent_then_sync_then_records",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.sync.test_hc_sdk_055_manual_sync::test_manual_run_persists_and_advances_checkpoint_after_ack",
      "outcome": "passed"
@@ -1597,12 +3625,19 @@
      "sha": "51fa9a06bf12",
      "type": "fix",
      "subject": "fix(HC-SDK-055, HC-SDK-079): serialize derived-state publication with revocation purge"
+    },
+    {
+     "sha": "8ca61446345c",
+     "type": "fix",
+     "subject": "fix(HC-SDK-055, HC-SDK-056, HC-SDK-057, HC-SDK-058): retain conflicting versions and tighten sync semantics"
     }
    ],
    "implementation_paths": [
+    "src/koras_health_connect/normalization/sports.py",
     "src/koras_health_connect/synchronization/conflict.py",
     "src/koras_health_connect/synchronization/dedup.py",
-    "src/koras_health_connect/synchronization/engine.py"
+    "src/koras_health_connect/synchronization/engine.py",
+    "src/koras_health_connect/synchronization/retry.py"
    ],
    "dependencies": [
     "HC-SDK-083",
@@ -1617,6 +3652,10 @@
    "id": "HC-SDK-056",
    "evidence_id": "E-HC-SDK-056",
    "tests": [
+    {
+     "test": "tests.reference_api.test_reference_api::test_rate_limit_simulation_returns_retry_after",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.sync.test_hc_sdk_056_retry::test_transient_failures_retry_within_budget[err0]",
      "outcome": "passed"
@@ -1650,7 +3689,7 @@
      "outcome": "passed"
     },
     {
-     "test": "tests.unit.sync.test_hc_sdk_056_retry::test_retry_after_honoured_and_capped",
+     "test": "tests.unit.sync.test_hc_sdk_056_retry::test_retry_after_honoured_and_never_shortened",
      "outcome": "passed"
     },
     {
@@ -1667,9 +3706,18 @@
      "sha": "f66956d360f2",
      "type": "feat",
      "subject": "feat(HC-SDK-056): add bounded, cancellable retry with jitter and Retry-After"
+    },
+    {
+     "sha": "8ca61446345c",
+     "type": "fix",
+     "subject": "fix(HC-SDK-055, HC-SDK-056, HC-SDK-057, HC-SDK-058): retain conflicting versions and tighten sync semantics"
     }
    ],
    "implementation_paths": [
+    "src/koras_health_connect/normalization/sports.py",
+    "src/koras_health_connect/synchronization/conflict.py",
+    "src/koras_health_connect/synchronization/dedup.py",
+    "src/koras_health_connect/synchronization/engine.py",
     "src/koras_health_connect/synchronization/retry.py"
    ],
    "dependencies": [
@@ -1682,6 +3730,10 @@
    "id": "HC-SDK-057",
    "evidence_id": "E-HC-SDK-057",
    "tests": [
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_same_activity_in_two_files_flagged_as_candidate",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.sync.test_hc_sdk_057_dedup::test_exact_retries_do_not_duplicate",
      "outcome": "passed"
@@ -1713,12 +3765,24 @@
      "sha": "79bd5570e19a",
      "type": "fix",
      "subject": "fix(HC-SDK-055, HC-SDK-057, HC-SDK-079): re-check authorization before writes and purge derived state on revocation"
+    },
+    {
+     "sha": "9dbe2c8549fe",
+     "type": "fix",
+     "subject": "fix(HC-SDK-057, HC-SDK-079): read and publish duplicate candidates under the purge lock"
+    },
+    {
+     "sha": "8ca61446345c",
+     "type": "fix",
+     "subject": "fix(HC-SDK-055, HC-SDK-056, HC-SDK-057, HC-SDK-058): retain conflicting versions and tighten sync semantics"
     }
    ],
    "implementation_paths": [
+    "src/koras_health_connect/normalization/sports.py",
     "src/koras_health_connect/synchronization/conflict.py",
     "src/koras_health_connect/synchronization/dedup.py",
-    "src/koras_health_connect/synchronization/engine.py"
+    "src/koras_health_connect/synchronization/engine.py",
+    "src/koras_health_connect/synchronization/retry.py"
    ],
    "dependencies": [
     "HC-SDK-060",
@@ -1733,6 +3797,18 @@
    "id": "HC-SDK-058",
    "evidence_id": "E-HC-SDK-058",
    "tests": [
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_corrections_retained_and_record_types_never_collide",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_in_batch_differing_duplicates_reported_as_conflicts",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w2_regressions::test_conflict_acceptance_bound_to_source_and_content",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.sync.test_hc_sdk_058_conflict::test_same_identity_different_content_kept_visible_not_overwritten",
      "outcome": "passed"
@@ -1759,10 +3835,28 @@
      "sha": "5a7a3fdc3a45",
      "type": "feat",
      "subject": "feat(HC-SDK-058): represent and resolve data conflicts explicitly"
+    },
+    {
+     "sha": "8ca61446345c",
+     "type": "fix",
+     "subject": "fix(HC-SDK-055, HC-SDK-056, HC-SDK-057, HC-SDK-058): retain conflicting versions and tighten sync semantics"
+    },
+    {
+     "sha": "bada38925ff3",
+     "type": "fix",
+     "subject": "fix(HC-SDK-058, HC-SDK-015, HC-SDK-012): bind conflict acceptance to source and content; bound logical CSV rows"
     }
    ],
    "implementation_paths": [
-    "src/koras_health_connect/synchronization/conflict.py"
+    "src/koras_health_connect/file_import/fit/mapper.py",
+    "src/koras_health_connect/file_import/importer.py",
+    "src/koras_health_connect/file_import/tabular/csv_import.py",
+    "src/koras_health_connect/normalization/sports.py",
+    "src/koras_health_connect/synchronization/checkpoint.py",
+    "src/koras_health_connect/synchronization/conflict.py",
+    "src/koras_health_connect/synchronization/dedup.py",
+    "src/koras_health_connect/synchronization/engine.py",
+    "src/koras_health_connect/synchronization/retry.py"
    ],
    "dependencies": [
     "HC-SDK-057",
@@ -1776,9 +3870,45 @@
   {
    "id": "HC-SDK-059",
    "evidence_id": "E-HC-SDK-059",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.unit.sync.test_hc_sdk_059_backfill::test_windows_tracked_independently_and_replay_deduplicated",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_059_backfill::test_history_rights_and_window_limits_enforced",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_059_backfill::test_quota_partial_pages_cancellation_and_revocation_stop",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_059_backfill::test_request_quota_bounds_pages_within_a_window",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.sync.test_hc_sdk_059_backfill::test_windows_outside_declared_history_are_never_requested",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "31591192ba7e",
+     "type": "feat",
+     "subject": "feat(HC-SDK-054, HC-SDK-059): add schedule-safe invocation and windowed historical backfill"
+    },
+    {
+     "sha": "3088ac44cf6e",
+     "type": "fix",
+     "subject": "fix(HC-SDK-054, HC-SDK-059): owner-checked renewable schedule leases; enforce provider history and request quota inside backfill windows"
+    }
+   ],
+   "implementation_paths": [
+    "src/koras_health_connect/providers/synthetic/adapter.py",
+    "src/koras_health_connect/synchronization/engine.py",
+    "src/koras_health_connect/synchronization/schedule.py"
+   ],
    "dependencies": [
     "HC-SDK-051",
     "HC-SDK-052",
@@ -1831,11 +3961,24 @@
      "sha": "91eebd816e93",
      "type": "feat",
      "subject": "feat(HC-SDK-060): add scoped checkpoints, durable acks and atomic CAS"
+    },
+    {
+     "sha": "35564a87fa1b",
+     "type": "fix",
+     "subject": "fix(HC-SDK-052, HC-SDK-060): never let the watermark skip unread or late records; authorize and audit resets"
+    },
+    {
+     "sha": "382d67a8010e",
+     "type": "fix",
+     "subject": "fix(HC-SDK-052, HC-SDK-060): authorize reset_plan and write the reset audit event before mutating the checkpoint"
     }
    ],
    "implementation_paths": [
+    "schemas/v1/checkpoint.schema.json",
+    "src/koras_health_connect/privacy/audit.py",
     "src/koras_health_connect/synchronization/__init__.py",
-    "src/koras_health_connect/synchronization/checkpoint.py"
+    "src/koras_health_connect/synchronization/checkpoint.py",
+    "src/koras_health_connect/synchronization/engine.py"
    ],
    "dependencies": [
     "HC-SDK-068",
@@ -2395,6 +4538,30 @@
    "evidence_id": "E-HC-SDK-069",
    "tests": [
     {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_impossible_wellness_values_are_invalid[vo2_max--3-mL/kg/min-lab]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_impossible_wellness_values_are_invalid[vo2_max-400-mL/kg/min-lab]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_impossible_wellness_values_are_invalid[active_energy--500-kcal-None]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_impossible_wellness_values_are_invalid[daily_distance--10-m-None]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_impossible_wellness_values_are_invalid[active_minutes-2000-min-None]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.security.test_independent_review_w3w4_regressions::test_impossible_wellness_values_are_invalid[floors--1-count-None]",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.unit.test_hc_sdk_069_quality::test_valid_record_and_unchecked_record_not_trusted",
      "outcome": "passed"
     },
@@ -2471,11 +4638,22 @@
      "sha": "2e7460cff1f1",
      "type": "fix",
      "subject": "fix(HC-SDK-069): always emit the truncation marker when issues are capped"
+    },
+    {
+     "sha": "b1fe548d6084",
+     "type": "fix",
+     "subject": "fix(HC-SDK-032, HC-SDK-069): remove implausible sample values instead of discarding records"
+    },
+    {
+     "sha": "f12465dcc7d6",
+     "type": "fix",
+     "subject": "fix(HC-SDK-034, HC-SDK-043, HC-SDK-069): reject impossible wellness values; never equate method-less measurements; report non-daily totals"
     }
    ],
    "implementation_paths": [
     "src/koras_health_connect/core/errors.py",
     "src/koras_health_connect/models/values.py",
+    "src/koras_health_connect/normalization/metrics.py",
     "src/koras_health_connect/normalization/quality.py"
    ],
    "dependencies": [
@@ -2840,6 +5018,10 @@
    "evidence_id": "E-HC-SDK-075",
    "tests": [
     {
+     "test": "tests.reference_api.test_reference_api::test_ai_disclosure_withholds_location_and_never_sends",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.security.test_independent_review_w1_regressions::test_expired_records_not_disclosed_to_ai_or_exported",
      "outcome": "passed"
     },
@@ -2927,6 +5109,10 @@
    "evidence_id": "E-HC-SDK-076",
    "tests": [
     {
+     "test": "tests.reference_api.test_reference_api::test_records_display_requires_display_consent_and_hides_identifiers",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.unit.test_hc_sdk_076_sensitive::test_route_excluded_by_default_and_identity_never_projected",
      "outcome": "passed"
     },
@@ -2966,11 +5152,23 @@
      "sha": "ce15e67dc28e",
      "type": "fix",
      "subject": "fix(HC-SDK-076): select extensions only on an explicit whole-extension path"
+    },
+    {
+     "sha": "b086e4074d79",
+     "type": "fix",
+     "subject": "fix(HC-SDK-090, HC-SDK-076, HC-SDK-078, HC-SDK-079): gate reference API record display; delete stored data on revocation; cover derived stat"
     }
    ],
    "implementation_paths": [
+    "samples/reference_api/TRACEABILITY.md",
+    "samples/reference_api/app.py",
+    "samples/reference_api/openapi.json",
+    "samples/reference_api/postman/koras-reference-api.postman_collection.json",
     "src/koras_health_connect/models/values.py",
-    "src/koras_health_connect/privacy/sensitive.py"
+    "src/koras_health_connect/privacy/sensitive.py",
+    "src/koras_health_connect/synchronization/engine.py",
+    "tooling/check_coverage.py",
+    "tooling/postman/build_collection.py"
    ],
    "dependencies": [
     "HC-SDK-073",
@@ -3038,6 +5236,10 @@
    "evidence_id": "E-HC-SDK-078",
    "tests": [
     {
+     "test": "tests.reference_api.test_reference_api::test_deletion_receipt_and_audit_trail",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.unit.test_hc_sdk_078_deletion::test_full_delete_complete_and_repeat_is_idempotent",
      "outcome": "passed"
     },
@@ -3076,10 +5278,22 @@
      "sha": "330cfb56ce4b",
      "type": "fix",
      "subject": "fix(HC-SDK-078): scope deletion state per subject and serialize execution"
+    },
+    {
+     "sha": "b086e4074d79",
+     "type": "fix",
+     "subject": "fix(HC-SDK-090, HC-SDK-076, HC-SDK-078, HC-SDK-079): gate reference API record display; delete stored data on revocation; cover derived stat"
     }
    ],
    "implementation_paths": [
-    "src/koras_health_connect/privacy/deletion.py"
+    "samples/reference_api/TRACEABILITY.md",
+    "samples/reference_api/app.py",
+    "samples/reference_api/openapi.json",
+    "samples/reference_api/postman/koras-reference-api.postman_collection.json",
+    "src/koras_health_connect/privacy/deletion.py",
+    "src/koras_health_connect/synchronization/engine.py",
+    "tooling/check_coverage.py",
+    "tooling/postman/build_collection.py"
    ],
    "dependencies": [
     "HC-SDK-071",
@@ -3094,6 +5308,10 @@
    "id": "HC-SDK-079",
    "evidence_id": "E-HC-SDK-079",
    "tests": [
+    {
+     "test": "tests.reference_api.test_reference_api::test_revocation_deletes_stored_data_closes_cleanup_and_stops_later_syncs",
+     "outcome": "passed"
+    },
     {
      "test": "tests.security.test_independent_review_w1_regressions::test_revocation_works_with_protocol_only_store",
      "outcome": "passed"
@@ -3170,15 +5388,31 @@
      "sha": "51fa9a06bf12",
      "type": "fix",
      "subject": "fix(HC-SDK-055, HC-SDK-079): serialize derived-state publication with revocation purge"
+    },
+    {
+     "sha": "9dbe2c8549fe",
+     "type": "fix",
+     "subject": "fix(HC-SDK-057, HC-SDK-079): read and publish duplicate candidates under the purge lock"
+    },
+    {
+     "sha": "b086e4074d79",
+     "type": "fix",
+     "subject": "fix(HC-SDK-090, HC-SDK-076, HC-SDK-078, HC-SDK-079): gate reference API record display; delete stored data on revocation; cover derived stat"
     }
    ],
    "implementation_paths": [
+    "samples/reference_api/TRACEABILITY.md",
+    "samples/reference_api/app.py",
+    "samples/reference_api/openapi.json",
+    "samples/reference_api/postman/koras-reference-api.postman_collection.json",
     "src/koras_health_connect/core/cancellation.py",
     "src/koras_health_connect/privacy/consent.py",
     "src/koras_health_connect/privacy/revocation.py",
     "src/koras_health_connect/synchronization/conflict.py",
     "src/koras_health_connect/synchronization/dedup.py",
-    "src/koras_health_connect/synchronization/engine.py"
+    "src/koras_health_connect/synchronization/engine.py",
+    "tooling/check_coverage.py",
+    "tooling/postman/build_collection.py"
    ],
    "dependencies": [
     "HC-SDK-022",
@@ -3191,6 +5425,10 @@
    "id": "HC-SDK-080",
    "evidence_id": "E-HC-SDK-080",
    "tests": [
+    {
+     "test": "tests.reference_api.test_reference_api::test_deletion_receipt_and_audit_trail",
+     "outcome": "passed"
+    },
     {
      "test": "tests.security.test_independent_review_w1_regressions::test_ai_disclosure_and_export_are_audited_and_blocked_without_sink",
      "outcome": "passed"
@@ -3246,6 +5484,10 @@
    "id": "HC-SDK-081",
    "evidence_id": "E-HC-SDK-081",
    "tests": [
+    {
+     "test": "tests.reference_api.test_reference_api::test_export_csv_is_formula_safe_and_scoped",
+     "outcome": "passed"
+    },
     {
      "test": "tests.security.test_independent_review_w1_regressions::test_expired_records_not_disclosed_to_ai_or_exported",
      "outcome": "passed"
@@ -3325,6 +5567,10 @@
    "id": "HC-SDK-082",
    "evidence_id": "E-HC-SDK-082",
    "tests": [
+    {
+     "test": "tests.reference_api.test_reference_api::test_sync_without_consent_is_denied_with_a_typed_error",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.test_hc_sdk_082_fail_closed::test_allow_is_scoped_sealed_and_verifiable",
      "outcome": "passed"
@@ -4036,7 +6282,7 @@
    "tests": [
     {
      "test": "tests.docs.test_hc_sdk_089_docs::test_all_local_links_resolve",
-     "outcome": "failed"
+     "outcome": "passed"
     },
     {
      "test": "tests.docs.test_hc_sdk_089_docs::test_every_public_name_documented_in_api_reference",
@@ -4059,8 +6305,16 @@
      "outcome": "passed"
     }
    ],
-   "commits": [],
-   "implementation_paths": [],
+   "commits": [
+    {
+     "sha": "2fcffb622a7e",
+     "type": "feat",
+     "subject": "feat(HC-SDK-089): publish developer documentation with executable examples"
+    }
+   ],
+   "implementation_paths": [
+    "tooling/gen_api_reference.py"
+   ],
    "dependencies": [
     "HC-SDK-083",
     "HC-SDK-084",
@@ -4072,9 +6326,158 @@
   {
    "id": "HC-SDK-090",
    "evidence_id": "E-HC-SDK-090",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.integration.test_hc_sdk_090_samples::test_sample_runs_offline_with_redacted_output[consumer_ai_disclosure]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.integration.test_hc_sdk_090_samples::test_sample_runs_offline_with_redacted_output[offline]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.integration.test_hc_sdk_090_samples::test_sample_runs_offline_with_redacted_output[synthetic_provider]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.integration.test_hc_sdk_090_samples::test_expected_outcomes_reported",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.integration.test_hc_sdk_090_samples::test_samples_contain_no_credentials_or_personal_data",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.integration.test_hc_sdk_090_samples::test_dependency_versions_declared",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_postman_artifacts::test_generated_artifacts_are_current",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_postman_artifacts::test_collection_is_postman_v21_and_every_request_is_tested_and_traced",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_postman_artifacts::test_environment_ships_placeholders_only_and_targets_loopback",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_health_is_public_and_states_the_safety_posture",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_authentication_and_subject_are_required[headers0]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_authentication_and_subject_are_required[headers1]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_authentication_and_subject_are_required[headers2]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_consent_then_sync_then_records",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_sync_without_consent_is_denied_with_a_typed_error",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_held_and_blocked_providers_are_refused[strava]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_held_and_blocked_providers_are_refused[oura]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_held_and_blocked_providers_are_refused[garmin]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_held_and_blocked_providers_are_refused[fitbit]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_revocation_deletes_stored_data_closes_cleanup_and_stops_later_syncs",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_records_display_requires_display_consent_and_hides_identifiers",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_file_import_and_limits",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_ai_disclosure_withholds_location_and_never_sends",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_export_csv_is_formula_safe_and_scoped",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_deletion_receipt_and_audit_trail",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_rate_limit_simulation_returns_retry_after",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_loopback_only_and_validation_errors_are_value_free",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_reference_api::test_openapi_lists_every_route_with_a_tag",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "38ad37ed1fb0",
+     "type": "feat",
+     "subject": "feat(HC-SDK-090): add offline sample applications"
+    },
+    {
+     "sha": "ab34c275cc83",
+     "type": "feat",
+     "subject": "feat(HC-SDK-090): add local synthetic reference API with OpenAPI, Postman collection, Newman runner and traceability"
+    },
+    {
+     "sha": "b086e4074d79",
+     "type": "fix",
+     "subject": "fix(HC-SDK-090, HC-SDK-076, HC-SDK-078, HC-SDK-079): gate reference API record display; delete stored data on revocation; cover derived stat"
+    }
+   ],
+   "implementation_paths": [
+    "samples/README.md",
+    "samples/consumer_ai_disclosure/ai_disclosure_demo.py",
+    "samples/offline/import_files.py",
+    "samples/reference_api/README.md",
+    "samples/reference_api/TRACEABILITY.md",
+    "samples/reference_api/__init__.py",
+    "samples/reference_api/__main__.py",
+    "samples/reference_api/app.py",
+    "samples/reference_api/openapi.json",
+    "samples/reference_api/postman/fixtures/synthetic-run.gpx",
+    "samples/reference_api/postman/koras-reference-api.postman_collection.json",
+    "samples/reference_api/postman/koras-reference-api.postman_environment.json",
+    "samples/reference_api/requirements.txt",
+    "samples/requirements.txt",
+    "samples/synthetic_provider/sync_and_revoke.py",
+    "src/koras_health_connect/synchronization/engine.py",
+    "tooling/check_coverage.py",
+    "tooling/postman/build_collection.py",
+    "tooling/postman/run_newman.py"
+   ],
    "dependencies": [
     "HC-SDK-055",
     "HC-SDK-088",
@@ -4347,9 +6750,91 @@
   {
    "id": "HC-SDK-095",
    "evidence_id": "E-HC-SDK-095",
-   "tests": [],
-   "commits": [],
-   "implementation_paths": [],
+   "tests": [
+    {
+     "test": "tests.compatibility.test_hc_sdk_095_backward_compatibility::test_schema_snapshots_current",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.compatibility.test_hc_sdk_095_backward_compatibility::test_public_api_snapshot_has_no_removals",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.compatibility.test_hc_sdk_095_backward_compatibility::test_snapshot_detects_breaking_removal",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.compatibility.test_hc_sdk_095_backward_compatibility::test_previous_version_records_still_parse_and_validate[v1.0.0/activity]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.compatibility.test_hc_sdk_095_backward_compatibility::test_previous_version_records_still_parse_and_validate[v1.0.0/body]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.compatibility.test_hc_sdk_095_backward_compatibility::test_previous_version_records_still_parse_and_validate[v1.0.0/sleep]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.compatibility.test_hc_sdk_095_backward_compatibility::test_previous_version_records_still_parse_and_validate[v1.0.0/wellness]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.compatibility.test_hc_sdk_095_backward_compatibility::test_previous_version_records_still_parse_and_validate[v1.0.0/workout]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.compatibility.test_hc_sdk_095_backward_compatibility::test_fixture_set_covers_every_record_type",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.compatibility.test_hc_sdk_095_backward_compatibility::test_future_minor_or_major_schema_versions_refused",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.compatibility.test_hc_sdk_095_backward_compatibility::test_unknown_fields_rejected_for_forward_safety",
+     "outcome": "passed"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "af2701989458",
+     "type": "feat",
+     "subject": "feat(HC-SDK-095): verify backward compatibility of public API and schemas"
+    },
+    {
+     "sha": "f7676a9270e2",
+     "type": "docs",
+     "subject": "docs(HC-SDK-095): record review findings and dispositions for waves 1-4"
+    },
+    {
+     "sha": "c95eaa2f14ca",
+     "type": "chore",
+     "subject": "chore(HC-SDK-095): add secret scan, release check (build, clean install, smoke, SBOM, checksums) and a self-contained sdist"
+    },
+    {
+     "sha": "869f9ed7f861",
+     "type": "fix",
+     "subject": "fix(HC-SDK-095): harden the secret scan and scan the built artifacts"
+    }
+   ],
+   "implementation_paths": [
+    "schemas/v1/activity-record.schema.json",
+    "schemas/v1/any-record.schema.json",
+    "schemas/v1/body-measurement.schema.json",
+    "schemas/v1/checkpoint.schema.json",
+    "schemas/v1/consent-grant.schema.json",
+    "schemas/v1/durable-ack.schema.json",
+    "schemas/v1/request-context.schema.json",
+    "schemas/v1/sleep-session.schema.json",
+    "schemas/v1/source-policy.schema.json",
+    "schemas/v1/wellness-observation.schema.json",
+    "schemas/v1/workout-record.schema.json",
+    "tooling/api_snapshot.py",
+    "tooling/export_schemas.py",
+    "tooling/release_check.py",
+    "tooling/scan_secrets.py"
+   ],
    "dependencies": [
     "HC-SDK-085",
     "HC-SDK-089",

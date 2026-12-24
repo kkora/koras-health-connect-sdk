@@ -43,7 +43,8 @@ def test_out_of_range_invalidates_without_exposing_value():
     assert a.quality.status is QualityStatus.INVALID and "OUT_OF_RANGE" in codes(a.quality)
     with pytest.raises(ContractValidationError) as ei:
         ensure_trusted(a)
-    assert "999" not in str(ei.value.to_dict()) and "999" not in a.quality.model_dump_json()
+    exposed = {k: v for k, v in ei.value.to_dict().items() if k != "correlation_id"}  # random hex may contain "999"
+    assert "999" not in str(exposed) and "999" not in a.quality.model_dump_json()
 
 
 def test_warnings_are_deterministic():

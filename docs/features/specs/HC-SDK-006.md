@@ -46,13 +46,13 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Dimension | Status |
 |---|---|
 | Technical implementation | BLOCKED_EXTERNAL_PERMISSION |
-| Test execution | NOT_RUN |
+| Test execution | TESTED_LOCAL |
 | External permission | BLOCKED_EXTERNAL_PERMISSION |
 | External reason | Owner review of WHOOP API terms; credentials need membership |
 | Formal acceptance | NOT_ACCEPTED |
 | Distribution readiness | NOT_READY |
 | Final status | BLOCKED_EXTERNAL_PERMISSION |
-| Mapped tests (executed) | 0 (0 passed) |
-| Commits | none |
-| Implementation paths | — |
+| Mapped tests (executed) | 4 (4 passed) |
+| Commits | `7707164ec637` |
+| Implementation paths | `src/koras_health_connect/providers/catalog.py` |
 

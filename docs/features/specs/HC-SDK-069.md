@@ -50,9 +50,9 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | External permission | NOT_REQUIRED |
 | External reason | — |
 | Formal acceptance | NOT_ACCEPTED |
-| Distribution readiness | NOT_READY |
+| Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
-| Mapped tests (executed) | 14 (14 passed) |
-| Commits | `58c5c937d0af`, `a359b16c5649`, `2674682037f0`, `2e7460cff1f1` |
-| Implementation paths | `src/koras_health_connect/core/errors.py`, `src/koras_health_connect/models/values.py`, `src/koras_health_connect/normalization/quality.py` |
+| Mapped tests (executed) | 20 (20 passed) |
+| Commits | `58c5c937d0af`, `a359b16c5649`, `2674682037f0`, `2e7460cff1f1`, `b1fe548d6084`, `f12465dcc7d6` |
+| Implementation paths | `src/koras_health_connect/core/errors.py`, `src/koras_health_connect/models/values.py`, `src/koras_health_connect/normalization/metrics.py`, `src/koras_health_connect/normalization/quality.py` |
 

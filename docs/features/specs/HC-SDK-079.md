@@ -50,9 +50,9 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | External permission | NOT_REQUIRED |
 | External reason | — |
 | Formal acceptance | NOT_ACCEPTED |
-| Distribution readiness | NOT_READY |
+| Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
-| Mapped tests (executed) | 10 (10 passed) |
-| Commits | `283cf8a2e8ed`, `b437321a3232`, `fb359bfa01b5`, `6007f120199e`, `0fce233ea892`, `79bd5570e19a`, `51fa9a06bf12` |
-| Implementation paths | `src/koras_health_connect/core/cancellation.py`, `src/koras_health_connect/privacy/consent.py`, `src/koras_health_connect/privacy/revocation.py`, `src/koras_health_connect/synchronization/conflict.py`, `src/koras_health_connect/synchronization/dedup.py`, `src/koras_health_connect/synchronization/engine.py` |
+| Mapped tests (executed) | 11 (11 passed) |
+| Commits | `283cf8a2e8ed`, `b437321a3232`, `fb359bfa01b5`, `6007f120199e`, `0fce233ea892`, `79bd5570e19a`, `51fa9a06bf12`, `9dbe2c8549fe`, `b086e4074d79` |
+| Implementation paths | `samples/reference_api/TRACEABILITY.md`, `samples/reference_api/app.py`, `samples/reference_api/openapi.json`, `samples/reference_api/postman/koras-reference-api.postman_collection.json`, `src/koras_health_connect/core/cancellation.py`, `src/koras_health_connect/privacy/consent.py`, `src/koras_health_connect/privacy/revocation.py`, `src/koras_health_connect/synchronization/conflict.py`, `src/koras_health_connect/synchronization/dedup.py`, `src/koras_health_connect/synchronization/engine.py` |
 

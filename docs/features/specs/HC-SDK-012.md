@@ -52,7 +52,7 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Formal acceptance | NOT_ACCEPTED |
 | Distribution readiness | BLOCKED |
 | Final status | COMPLETE_LOCAL |
-| Mapped tests (executed) | 18 (18 passed) |
-| Commits | `32025a067c7a`, `e846fbd73006` |
-| Implementation paths | `src/koras_health_connect/file_import/__init__.py`, `src/koras_health_connect/file_import/base.py`, `src/koras_health_connect/file_import/fit/__init__.py`, `src/koras_health_connect/file_import/fit/decoder.py`, `src/koras_health_connect/file_import/fit/mapper.py`, `src/koras_health_connect/file_import/gpx/__init__.py`, `src/koras_health_connect/file_import/importer.py`, `src/koras_health_connect/file_import/tabular/__init__.py`, `src/koras_health_connect/file_import/tcx/__init__.py`, `src/koras_health_connect/models/activity.py` |
+| Mapped tests (executed) | 24 (24 passed) |
+| Commits | `32025a067c7a`, `e846fbd73006`, `69ec49febfa2`, `bada38925ff3` |
+| Implementation paths | `src/koras_health_connect/file_import/__init__.py`, `src/koras_health_connect/file_import/base.py`, `src/koras_health_connect/file_import/fit/__init__.py`, `src/koras_health_connect/file_import/fit/decoder.py`, `src/koras_health_connect/file_import/fit/mapper.py`, `src/koras_health_connect/file_import/gpx/__init__.py`, `src/koras_health_connect/file_import/gpx/parser.py`, `src/koras_health_connect/file_import/importer.py`, `src/koras_health_connect/file_import/tabular/__init__.py`, `src/koras_health_connect/file_import/tabular/csv_import.py` |
 

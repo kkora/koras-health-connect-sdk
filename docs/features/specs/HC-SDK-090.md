@@ -45,14 +45,14 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 
 | Dimension | Status |
 |---|---|
-| Technical implementation | NOT_STARTED |
-| Test execution | NOT_RUN |
+| Technical implementation | IMPLEMENTED_LOCAL |
+| Test execution | TESTED_LOCAL |
 | External permission | NOT_REQUIRED |
 | External reason | — |
 | Formal acceptance | NOT_ACCEPTED |
-| Distribution readiness | NOT_READY |
-| Final status | NOT_STARTED |
-| Mapped tests (executed) | 0 (0 passed) |
-| Commits | none |
-| Implementation paths | — |
+| Distribution readiness | READY_LOCAL_CANDIDATE |
+| Final status | COMPLETE_LOCAL |
+| Mapped tests (executed) | 28 (28 passed) |
+| Commits | `38ad37ed1fb0`, `ab34c275cc83`, `b086e4074d79` |
+| Implementation paths | `samples/README.md`, `samples/consumer_ai_disclosure/ai_disclosure_demo.py`, `samples/offline/import_files.py`, `samples/reference_api/README.md`, `samples/reference_api/TRACEABILITY.md`, `samples/reference_api/__init__.py`, `samples/reference_api/__main__.py`, `samples/reference_api/app.py`, `samples/reference_api/openapi.json`, `samples/reference_api/postman/fixtures/synthetic-run.gpx` |
 

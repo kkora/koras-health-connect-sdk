@@ -51,3 +51,9 @@ def test_fake_fixture_tokens_do_not_match():
 
 def test_repository_contains_no_credential_shaped_strings():
     assert scan.main([]) == 0
+
+
+@pytest.mark.parametrize("encoding", ["utf-16-le", "utf-16-be", "utf-32-le"])
+def test_bomless_wide_encodings_are_scanned(tmp_path, encoding):
+    (tmp_path / "wide.txt").write_bytes(("x AKIA" + "ABCDEFGHIJKLMNOP").encode(encoding))
+    assert scan.scan([tmp_path / "wide.txt"], tmp_path)

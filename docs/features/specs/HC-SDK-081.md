@@ -50,9 +50,9 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | External permission | NOT_REQUIRED |
 | External reason | — |
 | Formal acceptance | NOT_ACCEPTED |
-| Distribution readiness | NOT_READY |
+| Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
-| Mapped tests (executed) | 11 (11 passed) |
+| Mapped tests (executed) | 12 (12 passed) |
 | Commits | `3b027753779a`, `e9561782b78e`, `0fce233ea892` |
 | Implementation paths | `src/koras_health_connect/privacy/portability.py` |
 

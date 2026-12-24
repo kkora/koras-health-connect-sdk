@@ -45,14 +45,14 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 
 | Dimension | Status |
 |---|---|
-| Technical implementation | NOT_STARTED |
-| Test execution | NOT_RUN |
+| Technical implementation | IMPLEMENTED_LOCAL |
+| Test execution | TESTED_LOCAL |
 | External permission | NOT_REQUIRED |
 | External reason | — |
 | Formal acceptance | NOT_ACCEPTED |
-| Distribution readiness | NOT_READY |
-| Final status | NOT_STARTED |
-| Mapped tests (executed) | 0 (0 passed) |
-| Commits | none |
-| Implementation paths | — |
+| Distribution readiness | READY_LOCAL_CANDIDATE |
+| Final status | COMPLETE_LOCAL |
+| Mapped tests (executed) | 13 (13 passed) |
+| Commits | `5fc811428246`, `5ffc308daf98`, `41c512e0ceef`, `0de1801a16cf`, `760ac4e4b72b`, `91d467ad6bfb` |
+| Implementation paths | `mobile/README.md`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt`, `mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift`, `schemas/v1/native-handoff.schema.json`, `src/koras_health_connect/authentication/transport.py`, `src/koras_health_connect/connections/__init__.py`, `src/koras_health_connect/connections/manager.py`, `src/koras_health_connect/mobile/handoff.py`, `src/koras_health_connect/privacy/engine.py`, `src/koras_health_connect/privacy/source_policy.py` |
 
