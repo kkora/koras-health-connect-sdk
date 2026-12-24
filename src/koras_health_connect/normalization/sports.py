@@ -30,7 +30,7 @@ _COMMON: dict[str, SportType] = {
     "strength": SportType.STRENGTH,
     "strength_training": SportType.STRENGTH,
     "weight_training": SportType.STRENGTH,
-    "training": SportType.STRENGTH,
+    "training": SportType.OTHER,  # too generic to map to a specific sport
     "multisport": SportType.MULTISPORT,
     "triathlon": SportType.MULTISPORT,
     "transition": SportType.TRANSITION,

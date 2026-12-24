@@ -40,7 +40,7 @@ from koras_health_connect.core.errors import (
 )
 from koras_health_connect.models import CanonicalRecord
 from koras_health_connect.models.base import QualityStatus
-from koras_health_connect.normalization.quality import apply_quality
+from koras_health_connect.normalization.quality import apply_quality, sanitize_samples
 from koras_health_connect.privacy.audit import AuditAction
 from koras_health_connect.privacy.engine import AccessDecision, denial_code
 from koras_health_connect.synchronization.checkpoint import (
@@ -53,7 +53,7 @@ from koras_health_connect.synchronization.checkpoint import (
     validate_ack,
 )
 from koras_health_connect.synchronization.conflict import ConflictKind, ConflictRegistry, differing_fields
-from koras_health_connect.synchronization.dedup import DedupIndex, DuplicateCandidate, leaf_digests
+from koras_health_connect.synchronization.dedup import DedupIndex, DuplicateCandidate, leaf_digests, record_digest
 from koras_health_connect.synchronization.retry import RetryPolicy
 
 
@@ -69,6 +69,7 @@ class SyncMode(StrEnum):
 
 class SyncRunStatus(StrEnum):
     COMPLETED = "completed"
+    COMPLETED_WITH_CONFLICTS = "completed_with_conflicts"  # window done; conflicting versions retained for review
     PARTIAL = "partial"  # some batches committed, then a failure; resume from checkpoint
     FAILED = "failed"
     CANCELLED = "cancelled"
@@ -182,11 +183,9 @@ class SyncEngine:
         """Manual (HC-SDK-055) or initial/historical (HC-SDK-051) synchronization of one query."""
         self._require_sync_context(ctx)
         result = SyncResult(run_id=uuid.uuid4().hex, mode=mode, status=SyncRunStatus.FAILED)
-        decision = self._authorize(ctx, query.categories)
+        decision, denial = self._authorize(ctx, query.categories)
         if decision is None:
-            return self._finish(
-                ctx, result.model_copy(update={"status": SyncRunStatus.DENIED, "error_code": self._last_denial})
-            )
+            return self._finish(ctx, result.model_copy(update={"status": SyncRunStatus.DENIED, "error_code": denial}))
         token = self.sdk.revocation.register_operation(
             ctx.tenant_id, ctx.subject_id, ctx.source_id, decision_issued_at=decision.issued_at
         )
@@ -205,20 +204,22 @@ class SyncEngine:
                 stats["retries"] += outcome.retries
                 stats["pages"] += 1
                 stats["received"] += len(page.records)
-                accepted = self._prepare(ctx, list(page.records), stats)
+                accepted, cands = self._prepare(ctx, list(page.records), stats)
                 self._ensure_still_authorized(ctx, decision, combined)  # never write after revocation
-                self._persist(ctx, accepted, stats)
+                self._persist(ctx, accepted, stats, cands)
                 self._ensure_still_authorized(ctx, decision, combined)
                 cp = self._advance(key, cp, page.next_cursor, page.complete, accepted, stats)
                 if page.complete:
                     break
                 q = query.model_copy(update={"cursor": page.next_cursor})
-            status = (
-                SyncRunStatus.COMPLETED
-                if cp is not None and cp.status is CheckpointStatus.COMPLETE
-                else SyncRunStatus.PARTIAL
-            )
-            code = None if status is SyncRunStatus.COMPLETED else "HC-VAL-002"
+            done = cp is not None and cp.status is CheckpointStatus.COMPLETE
+            if not done:
+                status = SyncRunStatus.PARTIAL
+            elif stats["conflicts"]:
+                status = SyncRunStatus.COMPLETED_WITH_CONFLICTS
+            else:
+                status = SyncRunStatus.COMPLETED
+            code = None if done else "HC-VAL-002"
         except OperationCancelledError as err:
             status, code = SyncRunStatus.CANCELLED, err.code
         except HealthConnectError as err:
@@ -280,12 +281,12 @@ class SyncEngine:
                 cats = frozenset(c for r in imported.records for c in r.required_categories) or frozenset(
                     {DataCategory.ACTIVITY}
                 )
-                decision = self._authorize(ctx, cats)
+                decision, denial = self._authorize(ctx, cats)
                 if decision is None:
                     results.append(
                         self._finish(
                             ctx,
-                            result.model_copy(update={"status": SyncRunStatus.DENIED, "error_code": self._last_denial}),
+                            result.model_copy(update={"status": SyncRunStatus.DENIED, "error_code": denial}),
                         )
                     )
                     continue
@@ -296,9 +297,9 @@ class SyncEngine:
                 )
                 combined = _Combined(cancel, token)
                 try:
-                    accepted = self._prepare(ctx, list(imported.records), stats, quality_checked=True)
+                    accepted, cands = self._prepare(ctx, list(imported.records), stats, quality_checked=True)
                     self._ensure_still_authorized(ctx, decision, combined)  # never write after revocation
-                    self._persist(ctx, accepted, stats)
+                    self._persist(ctx, accepted, stats, cands)
                     self._ensure_still_authorized(ctx, decision, combined)
                     key = CheckpointKey(
                         tenant_id=ctx.tenant_id,
@@ -315,7 +316,9 @@ class SyncEngine:
                         ctx,
                         result.model_copy(
                             update={
-                                "status": SyncRunStatus.COMPLETED,
+                                "status": SyncRunStatus.COMPLETED_WITH_CONFLICTS
+                                if stats["conflicts"]
+                                else SyncRunStatus.COMPLETED,
                                 "records_received": stats["received"],
                                 "records_persisted": stats["persisted"],
                                 "records_rejected": stats["rejected"],
@@ -355,11 +358,24 @@ class SyncEngine:
                         ),
                     )
                 )
+            except Exception as exc:  # noqa: BLE001 - one bad file never aborts the batch
+                code = translate_exception(exc, correlation_id=ctx.correlation_id).code
+                results.append(
+                    self._finish(
+                        ctx,
+                        result.model_copy(
+                            update={
+                                "status": SyncRunStatus.FAILED,
+                                "error_code": code,
+                                "records_received": stats["received"],
+                                "records_persisted": stats["persisted"],
+                            }
+                        ),
+                    )
+                )
         return results
 
     # -- steps ----------------------------------------------------------------------------------
-    _last_denial: str | None = None
-
     @staticmethod
     def _require_sync_context(ctx: RequestContext) -> None:
         if not isinstance(ctx, RequestContext):
@@ -367,7 +383,9 @@ class SyncEngine:
         if ctx.purpose is not Purpose.SYNC or ctx.destination is not Destination.CONSUMER_STORAGE:
             raise AuthorizationError("Synchronization requires a sync-purpose, consumer-storage context.")
 
-    def _authorize(self, ctx: RequestContext, categories: frozenset[DataCategory]) -> AccessDecision | None:
+    def _authorize(
+        self, ctx: RequestContext, categories: frozenset[DataCategory]
+    ) -> tuple[AccessDecision | None, str | None]:
         decision = self.sdk.engine.decide(ctx, Operation.STORE, categories)
         self.sdk.audit.record(
             ctx,
@@ -376,9 +394,8 @@ class SyncEngine:
             decision=decision,
         )
         if not decision.allowed:
-            self._last_denial = denial_code(decision)
-            return None
-        return decision
+            return None, denial_code(decision)
+        return decision, None
 
     def _prepare(
         self,
@@ -387,38 +404,80 @@ class SyncEngine:
         stats: dict[str, int],
         *,
         quality_checked: bool = False,
-    ) -> list[CanonicalRecord]:
+    ) -> tuple[list[CanonicalRecord], list[DuplicateCandidate]]:
+        """Return records to persist and duplicate candidates to publish *after* a successful ack."""
         accepted: list[CanonicalRecord] = []
-        seen: set[str] = set()
+        pending: list[DuplicateCandidate] = []
+        seen: dict[str, CanonicalRecord] = {}
         for record in records:
-            checked = record if quality_checked else apply_quality(record)
+            checked = record if quality_checked else apply_quality(sanitize_samples(record)[0])
             if checked.quality.status is QualityStatus.INVALID:
                 stats["rejected"] += 1
                 continue
-            if checked.record_id in seen or self.dedup.is_exact_duplicate(ctx, checked):
+            prior = seen.get(checked.record_id)
+            if prior is not None:
+                if record_digest(prior) == record_digest(checked):
+                    stats["dups"] += 1
+                else:  # same identity twice in one batch with different content: never silently dropped
+                    self.conflicts.record(
+                        ctx,
+                        ConflictKind.SAME_IDENTITY_DIFFERENT_CONTENT,
+                        (checked.record_id,),
+                        (checked.provenance.source_id,),
+                        differing_fields(leaf_digests(prior), leaf_digests(checked)),
+                        incoming=checked,
+                    )
+                    stats["conflicts"] += 1
+                continue
+            if self.dedup.is_exact_duplicate(ctx, checked):
                 stats["dups"] += 1
                 continue
             existing = self.dedup.lookup(ctx, checked)
-            if existing is not None:  # same identity and version, different content
+            if existing is not None:  # same identity and version, different content: retained, not overwritten
                 self.conflicts.record(
                     ctx,
                     ConflictKind.SAME_IDENTITY_DIFFERENT_CONTENT,
                     (checked.record_id,),
                     (checked.provenance.source_id,),
                     differing_fields(existing[1], leaf_digests(checked)),
+                    incoming=checked,
                 )
                 stats["conflicts"] += 1
                 continue
-            with self._state_lock:  # read and publish atomically with respect to a revocation purge
+            with self._state_lock:
                 cands = self.dedup.candidates(ctx, checked)
-                if cands:
-                    self._candidates.setdefault((ctx.tenant_id, ctx.subject_id), []).extend(cands)
-                stats["cands"] += len(cands)
-            seen.add(checked.record_id)
+            pending.extend(cands)
+            stats["cands"] += len(cands)
+            seen[checked.record_id] = checked
             accepted.append(checked)
-        return accepted
+        return accepted, pending
 
-    def _persist(self, ctx: RequestContext, accepted: list[CanonicalRecord], stats: dict[str, int]) -> None:
+    def accept_conflict(self, ctx: RequestContext, conflict_id: str) -> SyncResult:
+        """Explicitly persist the retained incoming version of a conflict (consumer decision)."""
+        self._require_sync_context(ctx)
+        record = self.conflicts.incoming(ctx, conflict_id)
+        result = SyncResult(run_id=uuid.uuid4().hex, mode=SyncMode.MANUAL, status=SyncRunStatus.FAILED)
+        if not isinstance(record, CanonicalRecord):
+            from koras_health_connect.core.errors import NotFoundError
+
+            raise NotFoundError()
+        decision, code = self._authorize(ctx, record.required_categories)
+        if decision is None:
+            return self._finish(ctx, result.model_copy(update={"status": SyncRunStatus.DENIED, "error_code": code}))
+        stats = _new_stats(pages=0)
+        self._persist(ctx, [record], stats, [])
+        self.conflicts.mark_resolved(ctx, conflict_id, preferred_record_id=record.record_id, reason="accepted_incoming")
+        return self._finish(
+            ctx, result.model_copy(update={"status": SyncRunStatus.COMPLETED, "records_persisted": stats["persisted"]})
+        )
+
+    def _persist(
+        self,
+        ctx: RequestContext,
+        accepted: list[CanonicalRecord],
+        stats: dict[str, int],
+        candidates: list[DuplicateCandidate],
+    ) -> None:
         if not accepted:
             return
         batch = RecordBatch(scope=ctx.scope, source_id=ctx.source_id, records=tuple(accepted))
@@ -431,6 +490,8 @@ class SyncEngine:
         validate_ack(batch, ack)
         with self._state_lock:
             self.dedup.commit(ctx, accepted)
+            if candidates:  # published only after the batch is durably acknowledged
+                self._candidates.setdefault((ctx.tenant_id, ctx.subject_id), []).extend(candidates)
         stats["persisted"] += len(accepted)
         self.sdk.audit.record(ctx, AuditAction.RECORDS_PERSISTED, OperationOutcome.SUCCESS, record_count=len(accepted))
 

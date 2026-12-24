@@ -106,7 +106,10 @@ class DedupIndex:
         with self._lock:
             pool = list(self._activities.get((record.scope.tenant_id, record.scope.subject_id), []))
         for other in pool:
-            if other.source_id == me.source_id or other.record_id == me.record_id:
+            # Same-source pairs are compared for offline files (the same activity exported twice has a new
+            # file fingerprint); provider sources have stable record IDs, handled by exact dedup.
+            same_source = other.source_id == me.source_id and not me.source_id.startswith("file.")
+            if same_source or other.record_id == me.record_id:
                 continue
             reasons, score = self._compare(me, other)
             if reasons is not None:

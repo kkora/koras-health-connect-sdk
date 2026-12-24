@@ -66,6 +66,7 @@ class ConflictRegistry:
     def __init__(self, policy: ConflictPolicy | None = None) -> None:
         self.policy = policy or ConflictPolicy()
         self._conflicts: dict[str, Conflict] = {}
+        self._incoming: dict[str, object] = {}  # conflict ID -> incoming record retained for resolution
         self._lock = threading.Lock()
 
     def record(
@@ -75,6 +76,8 @@ class ConflictRegistry:
         record_ids: tuple[str, ...],
         source_ids: tuple[str, ...],
         fields: tuple[str, ...],
+        *,
+        incoming: object | None = None,
     ) -> Conflict:
         ordered = tuple(sorted(set(record_ids)))
         cid = hashlib.sha256("|".join((ctx.tenant_id, ctx.subject_id, kind, *ordered, *fields)).encode()).hexdigest()[
@@ -90,7 +93,31 @@ class ConflictRegistry:
             differing_fields=fields,
         )
         with self._lock:
+            if incoming is not None:
+                self._incoming[cid] = incoming
             return self._conflicts.setdefault(cid, conflict)
+
+    def incoming(self, ctx: RequestContext, conflict_id: str) -> object | None:
+        """The retained incoming record for a conflict, for the conflict's own tenant/subject only."""
+        with self._lock:
+            c = self._conflicts.get(conflict_id)
+            if c is None or (c.tenant_id, c.subject_id) != (ctx.tenant_id, ctx.subject_id):
+                return None
+            return self._incoming.get(conflict_id)
+
+    def mark_resolved(
+        self, ctx: RequestContext, conflict_id: str, *, preferred_record_id: str, reason: str
+    ) -> Conflict:
+        with self._lock:
+            c = self._conflicts.get(conflict_id)
+            if c is None or (c.tenant_id, c.subject_id) != (ctx.tenant_id, ctx.subject_id):
+                raise NotFoundError()
+            resolved = c.validated_copy(
+                status=ConflictStatus.RESOLVED, preferred_record_id=preferred_record_id, resolution_reason=reason[:64]
+            )
+            self._conflicts[conflict_id] = resolved
+            self._incoming.pop(conflict_id, None)
+            return resolved
 
     def purge(self, tenant_id: str, subject_id: str, source_id: str | None = None) -> int:
         with self._lock:
@@ -102,6 +129,7 @@ class ConflictRegistry:
             ]
             for cid in ids:
                 del self._conflicts[cid]
+                self._incoming.pop(cid, None)
             return len(ids)
 
     def list(self, ctx: RequestContext, *, unresolved_only: bool = False) -> list[Conflict]:

@@ -52,7 +52,7 @@ class RetryPolicy:
     def delay(self, attempt: int, error: HealthConnectError) -> float:
         s = self.settings
         if error.retry_after is not None:
-            return max(0.0, min(float(error.retry_after), s.max_retry_after_seconds))
+            return max(0.0, float(error.retry_after))
         ceiling = min(s.max_delay_seconds, s.base_delay_seconds * (2 ** (attempt - 1)))
         return self._rng.uniform(0, ceiling) if s.jitter else ceiling
 
@@ -68,6 +68,8 @@ class RetryPolicy:
                 if not err.retryable or attempt >= self.settings.max_attempts:
                     raise
                 wait = self.delay(attempt, err)
+                if err.retry_after is not None and wait > self.settings.max_retry_after_seconds:
+                    raise  # honour Retry-After: never retry earlier than the source asked; give up instead
                 delays.append(wait)
                 if self._sleep(wait, cancel):
                     raise OperationCancelledError(details={"reason": cancel.reason or "cancelled"}) from err
