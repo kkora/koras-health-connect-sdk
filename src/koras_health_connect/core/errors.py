@@ -247,3 +247,7 @@ def translate_exception(exc: BaseException, *, correlation_id: str | None = None
         err = HealthConnectError(correlation_id=correlation_id)
     err.__cause__ = exc
     return err
+
+
+#: Public name for safe validation-error location rendering.
+safe_error_location = _safe_loc

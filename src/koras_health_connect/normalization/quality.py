@@ -1,0 +1,246 @@
+"""Data quality validation (HC-SDK-069).
+
+Structural validation is done by the schemas; this module adds semantic checks (temporal bounds,
+plausibility ranges, hierarchy consistency) and returns a ``QualityReport`` of structured
+issues. Issues carry codes and field paths only, never values. A record whose report is
+INVALID must not be treated as a trusted canonical record (``ensure_trusted``).
+
+Plausibility ranges are data-quality guards for sensor/transcription errors, not medical
+judgements.
+"""
+
+from __future__ import annotations
+
+import itertools
+from collections.abc import Iterable
+from datetime import datetime, timedelta
+from typing import Any
+
+from pydantic import ValidationError
+
+from koras_health_connect.core.errors import ContractValidationError
+from koras_health_connect.core.errors import safe_error_location as safe_loc
+from koras_health_connect.models.activity import ActivityRecord
+from koras_health_connect.models.base import (
+    CanonicalRecord,
+    QualityIssue,
+    QualityReport,
+    QualitySeverity,
+    QualityStatus,
+)
+from koras_health_connect.models.body import BodyMeasurement, BodyMetric
+from koras_health_connect.models.sleep import SleepSession
+from koras_health_connect.models.values import MeasuredValue
+from koras_health_connect.models.wellness import WellnessMetric, WellnessObservation
+from koras_health_connect.models.workout import WorkoutRecord
+
+#: (min, max) in canonical units. Outside → ERROR.
+PLAUSIBLE: dict[str, tuple[float, float]] = {
+    "heart_rate": (20.0, 260.0),
+    "speed": (0.0, 120.0),
+    "power": (0.0, 3000.0),
+    "cadence": (0.0, 300.0),
+    "altitude": (-500.0, 9000.0),
+    "temperature": (-60.0, 70.0),
+    "blood_oxygen": (50.0, 100.0),
+    "respiratory_rate": (2.0, 80.0),
+    "percent": (0.0, 100.0),
+    "weight": (1.0, 700.0),
+    "height": (0.3, 2.8),
+    "energy_session": (0.0, 50_000.0),
+    "steps_day": (0.0, 500_000.0),
+}
+MAX_ACTIVITY_DURATION = timedelta(days=10)
+FUTURE_TOLERANCE = timedelta(days=1)
+
+
+class _Collector:
+    def __init__(self) -> None:
+        self.issues: list[QualityIssue] = []
+
+    def add(self, code: str, path: str, severity: QualitySeverity = QualitySeverity.ERROR) -> None:
+        if len(self.issues) < 256:
+            self.issues.append(QualityIssue(code=code, path=path[:128], severity=severity))
+
+    def range(self, mv: MeasuredValue | float | None, key: str, path: str) -> None:
+        value = mv.value if isinstance(mv, MeasuredValue) else mv
+        if value is None:
+            return
+        lo, hi = PLAUSIBLE[key]
+        if not lo <= value <= hi:
+            self.add("OUT_OF_RANGE", path)
+
+
+def _temporal(record: CanonicalRecord, c: _Collector, now: datetime | None) -> None:
+    start = record.interval.start
+    if start.utc_is_assumed or (record.interval.end is not None and record.interval.end.utc_is_assumed):
+        c.add("ZONE_UNKNOWN", "interval", QualitySeverity.WARNING)
+    if now is not None and start.utc > now + FUTURE_TOLERANCE:
+        c.add("FUTURE_TIMESTAMP", "interval.start")
+
+
+def _activity(a: ActivityRecord, c: _Collector) -> None:
+    for name in ("avg_heart_rate", "max_heart_rate"):
+        c.range(getattr(a, name), "heart_rate", name)
+    for name in ("avg_speed", "max_speed"):
+        c.range(getattr(a, name), "speed", name)
+    for name in ("avg_power", "max_power"):
+        c.range(getattr(a, name), "power", name)
+    c.range(a.avg_cadence, "cadence", "avg_cadence")
+    for name in ("active_energy", "total_energy"):
+        c.range(getattr(a, name), "energy_session", name)
+    if a.elapsed_time.is_present and a.moving_time.is_present:
+        assert a.elapsed_time.value is not None and a.moving_time.value is not None
+        if a.moving_time.value > a.elapsed_time.value + 1:
+            c.add("MOVING_EXCEEDS_ELAPSED", "moving_time", QualitySeverity.WARNING)
+    if a.active_energy.is_present and a.total_energy.is_present:
+        assert a.active_energy.value is not None and a.total_energy.value is not None
+        if a.active_energy.value > a.total_energy.value + 1:
+            c.add("ACTIVE_EXCEEDS_TOTAL_ENERGY", "active_energy", QualitySeverity.WARNING)
+    if a.avg_heart_rate.is_present and a.max_heart_rate.is_present:
+        assert a.avg_heart_rate.value is not None and a.max_heart_rate.value is not None
+        if a.avg_heart_rate.value > a.max_heart_rate.value:
+            c.add("AVERAGE_EXCEEDS_MAXIMUM", "avg_heart_rate")
+    dur = a.interval.duration_seconds
+    if dur is not None and dur > MAX_ACTIVITY_DURATION.total_seconds():
+        c.add("DURATION_IMPLAUSIBLE", "interval", QualitySeverity.WARNING)
+    if a.elapsed_time.value is not None and dur is not None and a.elapsed_time.value > dur + 60:
+        c.add("ELAPSED_EXCEEDS_INTERVAL", "elapsed_time", QualitySeverity.WARNING)
+
+
+def _workout(w: WorkoutRecord, c: _Collector) -> None:
+    start = w.interval.start.utc
+    end = w.interval.end.utc if w.interval.end else None
+    last = None
+    for i, s in enumerate(w.samples):
+        p = f"samples[{i}]"
+        if last is not None and s.time.utc < last:
+            c.add("SAMPLES_UNORDERED", "samples", QualitySeverity.WARNING)
+        last = s.time.utc
+        if s.time.utc < start - timedelta(seconds=1) or (end and s.time.utc > end + timedelta(seconds=1)):
+            c.add("SAMPLE_OUTSIDE_INTERVAL", p, QualitySeverity.WARNING)
+        c.range(s.heart_rate, "heart_rate", f"{p}.heart_rate")
+        c.range(s.speed, "speed", f"{p}.speed")
+        c.range(s.power, "power", f"{p}.power")
+        c.range(s.cadence, "cadence", f"{p}.cadence")
+        c.range(s.altitude, "altitude", f"{p}.altitude")
+        c.range(s.temperature, "temperature", f"{p}.temperature")
+        if s.distance is not None and s.distance < 0:
+            c.add("OUT_OF_RANGE", f"{p}.distance")
+        if len(c.issues) >= 200:
+            break
+    prev_end = None
+    for i, lap in enumerate(w.laps):
+        if prev_end is not None and lap.interval.start.utc < prev_end:
+            c.add("LAP_OVERLAP", f"laps[{i}]", QualitySeverity.WARNING)
+        prev_end = lap.interval.end.utc if lap.interval.end else prev_end
+    for i, pt in enumerate(w.route):
+        if pt.latitude == 0.0 and pt.longitude == 0.0:
+            c.add("NULL_ISLAND_COORDINATE", f"route[{i}]", QualitySeverity.WARNING)
+            break
+
+
+def _wellness(o: WellnessObservation, c: _Collector) -> None:
+    key = {
+        WellnessMetric.HEART_RATE: "heart_rate",
+        WellnessMetric.RESTING_HEART_RATE: "heart_rate",
+        WellnessMetric.BLOOD_OXYGEN: "blood_oxygen",
+        WellnessMetric.RESPIRATORY_RATE: "respiratory_rate",
+    }.get(o.metric)
+    if key:
+        c.range(o.value, key, "value")
+    if o.metric is WellnessMetric.STEPS and o.value.is_present:
+        assert o.value.value is not None
+        if o.value.value < 0 or o.value.value != int(o.value.value):
+            c.add("STEPS_NOT_NON_NEGATIVE_INTEGER", "value")
+        c.range(o.value, "steps_day", "value")
+    if o.scale is not None and o.value.is_present and o.value.value is not None:
+        lo, hi = o.scale.minimum, o.scale.maximum
+        if (lo is not None and o.value.value < lo) or (hi is not None and o.value.value > hi):
+            c.add("OUTSIDE_SOURCE_SCALE", "value")
+    if o.metric in (WellnessMetric.HRV, WellnessMetric.VO2_MAX) and not o.method:
+        c.add("METHOD_UNKNOWN", "method", QualitySeverity.WARNING)
+
+
+def _sleep(s: SleepSession, c: _Collector) -> None:
+    stages = sorted(s.stages, key=lambda st: st.interval.start.utc)
+    for a, b in itertools.pairwise(stages):
+        assert a.interval.end is not None
+        if b.interval.start.utc < a.interval.end.utc:
+            c.add("STAGE_OVERLAP", "stages", QualitySeverity.WARNING)
+            break
+    if any(
+        b.interval.start.utc > a.interval.end.utc  # type: ignore[union-attr]
+        for a, b in itertools.pairwise(stages)
+    ):
+        c.add("STAGE_GAP", "stages", QualitySeverity.WARNING)
+
+
+def _body(b: BodyMeasurement, c: _Collector) -> None:
+    if b.metric is BodyMetric.WEIGHT:
+        c.range(b.value, "weight", "value")
+    elif b.metric is BodyMetric.HEIGHT:
+        c.range(b.value, "height", "value")
+    elif b.metric in (BodyMetric.BODY_FAT_PERCENT, BodyMetric.BODY_WATER_PERCENT):
+        c.range(b.value, "percent", "value")
+    if b.method is None and b.metric not in (BodyMetric.WEIGHT, BodyMetric.HEIGHT):
+        c.add("METHOD_UNKNOWN", "method", QualitySeverity.WARNING)
+
+
+def validate_record(record: CanonicalRecord, *, now: datetime | None = None) -> QualityReport:
+    """Run semantic checks and return a deterministic report (issues sorted by path, code)."""
+    c = _Collector()
+    _temporal(record, c, now)
+    if isinstance(record, ActivityRecord):
+        _activity(record, c)
+    elif isinstance(record, WorkoutRecord):
+        _workout(record, c)
+    elif isinstance(record, WellnessObservation):
+        _wellness(record, c)
+    elif isinstance(record, SleepSession):
+        _sleep(record, c)
+    elif isinstance(record, BodyMeasurement):
+        _body(record, c)
+    issues = tuple(sorted(set(c.issues), key=lambda i: (i.path, i.code, i.severity.value)))
+    if any(i.severity is QualitySeverity.ERROR for i in issues):
+        status = QualityStatus.INVALID
+    elif issues:
+        status = QualityStatus.WARNING
+    else:
+        status = QualityStatus.VALID
+    return QualityReport(status=status, issues=issues)
+
+
+def apply_quality[R: CanonicalRecord](record: R, *, now: datetime | None = None) -> R:
+    """Return a copy of ``record`` with its quality report populated."""
+    return record.validated_copy(quality=validate_record(record, now=now))
+
+
+def ensure_trusted(record: CanonicalRecord) -> None:
+    """Raise HC-VAL-001 unless the record has been checked and is VALID or WARNING."""
+    if record.quality.status not in (QualityStatus.VALID, QualityStatus.WARNING):
+        codes = ",".join(sorted({i.code for i in record.quality.issues}))[:256] or record.quality.status.value
+        raise ContractValidationError("Record failed quality validation.", details={"codes": codes})
+
+
+def validate_payload[R: CanonicalRecord](model: type[R], data: Any) -> tuple[R | None, tuple[QualityIssue, ...]]:
+    """Validate untrusted input against a schema without exposing values in the result."""
+    try:
+        return model.model_validate(data), ()
+    except ValidationError as exc:
+        issues = tuple(
+            QualityIssue(
+                code="SCHEMA_" + str(e.get("type", "invalid")).upper()[:50].replace(".", "_"),
+                path=safe_loc(e)[:128] or "<root>",
+                severity=QualitySeverity.ERROR,
+            )
+            for e in exc.errors()[:64]
+        )
+        return None, issues
+
+
+def summarize(reports: Iterable[QualityReport]) -> dict[str, int]:
+    out = {s.value: 0 for s in QualityStatus}
+    for r in reports:
+        out[r.status.value] += 1
+    return out
