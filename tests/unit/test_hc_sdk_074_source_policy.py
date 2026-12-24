@@ -2,7 +2,6 @@ from datetime import timedelta
 
 import pytest
 from pydantic import ValidationError
-from tests.support.factories import T0, ctx, grant, make_engine
 
 from koras_health_connect.abstractions.contracts import DataCategory, Destination, Operation, Purpose
 from koras_health_connect.core.errors import ConfigurationError, PolicyDeniedError
@@ -16,6 +15,7 @@ from koras_health_connect.privacy.source_policy import (
     builtin_policies,
     narrow,
 )
+from tests.support.factories import T0, ctx, grant, make_engine
 
 pytestmark = pytest.mark.feature("HC-SDK-074")
 

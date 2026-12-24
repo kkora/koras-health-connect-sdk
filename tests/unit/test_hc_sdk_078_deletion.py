@@ -1,5 +1,4 @@
 import pytest
-from tests.support.factories import ctx, grant, make_engine
 
 from koras_health_connect.abstractions.contracts import DataCategory, Purpose
 from koras_health_connect.core.errors import AuthorizationError, ConcurrencyConflictError
@@ -11,6 +10,7 @@ from koras_health_connect.privacy.deletion import (
     ReceiptStatus,
 )
 from koras_health_connect.privacy.source_policy import PolicyRegistry
+from tests.support.factories import ctx, grant, make_engine
 
 pytestmark = pytest.mark.feature("HC-SDK-078")
 DEL = {"purpose": Purpose.DELETION}

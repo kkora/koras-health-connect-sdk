@@ -1,8 +1,6 @@
 import json
 
 import pytest
-from tests.support.factories import ctx, grant, make_engine
-from tests.support.records import SCOPE, envelope, instant
 
 from koras_health_connect.abstractions.contracts import DataCategory, Destination, Purpose
 from koras_health_connect.core.errors import ScopeViolationError
@@ -12,6 +10,8 @@ from koras_health_connect.models.values import measure
 from koras_health_connect.models.workout import Sample, TrackPoint, WorkoutRecord
 from koras_health_connect.privacy.ai_disclosure import AIDisclosureGate
 from koras_health_connect.privacy.source_policy import PolicyRegistry
+from tests.support.factories import ctx, grant, make_engine
+from tests.support.records import SCOPE, envelope, instant
 
 pytestmark = pytest.mark.feature("HC-SDK-075")
 
@@ -115,10 +115,9 @@ def test_explicit_location_authorization_allows_route():
 
 
 def test_link_ids_quality_issues_and_unlisted_extensions_never_disclosed():
-    from tests.support.records import interval
-
     from koras_health_connect.models.base import QualityIssue, QualityReport, QualitySeverity
     from koras_health_connect.models.workout import Lap
+    from tests.support.records import interval
 
     reg = PolicyRegistry()
     base = reg.get("synthetic")

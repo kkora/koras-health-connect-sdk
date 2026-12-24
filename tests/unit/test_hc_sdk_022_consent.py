@@ -2,7 +2,6 @@ from datetime import timedelta
 
 import pytest
 from pydantic import ValidationError
-from tests.support.factories import T0, VERIFIER, ctx, grant
 
 from koras_health_connect.abstractions.contracts import DataCategory, Destination, Purpose
 from koras_health_connect.core.clock import FixedClock
@@ -12,6 +11,7 @@ from koras_health_connect.privacy.consent import (
     HmacGrantVerifier,
     InMemoryConsentStore,
 )
+from tests.support.factories import T0, VERIFIER, ctx, grant
 
 pytestmark = pytest.mark.feature("HC-SDK-022")
 

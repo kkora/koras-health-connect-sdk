@@ -1,7 +1,5 @@
 import pytest
 from pydantic import ValidationError
-from tests.support.factories import ctx, synthetic_sdk
-from tests.support.records import envelope
 
 from koras_health_connect.abstractions.adapter import (
     AdapterDescriptor,
@@ -24,6 +22,8 @@ from koras_health_connect.core.errors import (
     SourceUnavailableError,
 )
 from koras_health_connect.models import ActivityRecord
+from tests.support.factories import ctx, synthetic_sdk
+from tests.support.records import envelope
 
 pytestmark = pytest.mark.feature("HC-SDK-083")
 Q = ReadQuery(categories=frozenset({DataCategory.ACTIVITY}), page_size=3)

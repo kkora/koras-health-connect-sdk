@@ -1,11 +1,11 @@
 import json
 
 import pytest
-from tests.support.factories import ctx, grant, make_engine
 
 from koras_health_connect.abstractions.contracts import DataCategory, OperationOutcome
 from koras_health_connect.core.errors import PolicyDeniedError
 from koras_health_connect.privacy.audit import AuditAction, AuditLogger, InMemoryAuditSink
+from tests.support.factories import ctx, grant, make_engine
 
 pytestmark = pytest.mark.feature("HC-SDK-080")
 

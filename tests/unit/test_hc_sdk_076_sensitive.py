@@ -1,7 +1,6 @@
 import json
 
 import pytest
-from tests.support.records import envelope, instant
 
 from koras_health_connect.abstractions.contracts import DataCategory
 from koras_health_connect.core.redaction import contains_sensitive_pattern
@@ -11,6 +10,7 @@ from koras_health_connect.models.values import MeasuredValue, ValueStatus, measu
 from koras_health_connect.models.workout import Sample, TrackPoint, WorkoutRecord
 from koras_health_connect.privacy.classification import Sensitivity
 from koras_health_connect.privacy.sensitive import project, safe_summary, strip_route, withhold
+from tests.support.records import envelope, instant
 
 pytestmark = pytest.mark.feature("HC-SDK-076")
 

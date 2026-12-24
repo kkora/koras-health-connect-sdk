@@ -1,12 +1,12 @@
 import threading
 
 import pytest
-from tests.support.factories import ctx, grant, make_engine
 
 from koras_health_connect.abstractions.contracts import DataCategory, Operation
 from koras_health_connect.core.cancellation import CancellationToken
 from koras_health_connect.core.errors import NotFoundError, OperationCancelledError
 from koras_health_connect.privacy.revocation import CleanupStatus, RevocationCoordinator
+from tests.support.factories import ctx, grant, make_engine
 
 pytestmark = pytest.mark.feature("HC-SDK-079")
 

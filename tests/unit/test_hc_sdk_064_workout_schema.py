@@ -2,13 +2,13 @@ import math
 
 import pytest
 from pydantic import ValidationError
-from tests.support.records import envelope, instant, interval
 
 from koras_health_connect.models.activity import ActivityRecord
 from koras_health_connect.models.base import classifier_for
 from koras_health_connect.models.values import measure
 from koras_health_connect.models.workout import Lap, Sample, StrengthSet, SwimLength, TrackPoint, WorkoutRecord
 from koras_health_connect.privacy.classification import Sensitivity, field_paths
+from tests.support.records import envelope, instant, interval
 
 pytestmark = pytest.mark.feature("HC-SDK-064")
 

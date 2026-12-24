@@ -3,7 +3,6 @@ from datetime import timedelta
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
-from tests.support.records import T0, envelope, instant, interval
 
 from koras_health_connect.core.errors import ContractValidationError
 from koras_health_connect.models.activity import ActivityRecord
@@ -21,6 +20,7 @@ from koras_health_connect.normalization.quality import (
     validate_record,
 )
 from koras_health_connect.normalization.timezones import from_naive_unknown
+from tests.support.records import T0, envelope, instant, interval
 
 pytestmark = pytest.mark.feature("HC-SDK-069")
 

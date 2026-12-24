@@ -2,7 +2,6 @@ import json
 
 import pytest
 from pydantic import ValidationError
-from tests.support.factories import ctx
 
 from koras_health_connect.core.config import FileLimits
 from koras_health_connect.core.errors import ContractValidationError, LimitExceededError, UnitError
@@ -10,6 +9,7 @@ from koras_health_connect.file_import import import_file
 from koras_health_connect.file_import.tabular import ColumnMapping, ColumnSpec
 from koras_health_connect.file_import.tabular.json_import import max_depth
 from koras_health_connect.models import ActivityRecord, SportType, ValueStatus, WellnessObservation
+from tests.support.factories import ctx
 
 pytestmark = pytest.mark.feature("HC-SDK-015")
 CSV = ctx(source="file.csv")

@@ -1,7 +1,6 @@
 import json
 
 import pytest
-from tests.support.factories import ctx
 
 from koras_health_connect.core.config import FileLimits
 from koras_health_connect.core.errors import ContractValidationError, LimitExceededError
@@ -9,6 +8,7 @@ from koras_health_connect.file_import import import_file
 from koras_health_connect.models import ActivityRecord, SportType, WorkoutRecord
 from koras_health_connect.privacy.sensitive import project, safe_summary
 from koras_health_connect.testing.fixtures import XXE_GPX, synthetic_gpx
+from tests.support.factories import ctx
 
 pytestmark = pytest.mark.feature("HC-SDK-013")
 GPX = ctx(source="file.gpx")

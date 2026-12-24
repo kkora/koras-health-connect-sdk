@@ -1,8 +1,6 @@
 from datetime import timedelta
 
 import pytest
-from tests.support.factories import ctx
-from tests.support.records import T0, envelope
 
 from koras_health_connect.abstractions.contracts import DataCategory
 from koras_health_connect.core.clock import FixedClock
@@ -11,6 +9,8 @@ from koras_health_connect.models.activity import ActivityRecord
 from koras_health_connect.models.values import measure
 from koras_health_connect.privacy.retention import RetentionEvaluator, RetentionObligation
 from koras_health_connect.privacy.source_policy import PolicyRegistry
+from tests.support.factories import ctx
+from tests.support.records import T0, envelope
 
 pytestmark = pytest.mark.feature("HC-SDK-077")
 

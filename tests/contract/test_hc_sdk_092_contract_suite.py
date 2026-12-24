@@ -1,5 +1,4 @@
 import pytest
-from tests.support.records import envelope
 
 from koras_health_connect.abstractions.adapter import (
     AdapterDescriptor,
@@ -12,6 +11,7 @@ from koras_health_connect.abstractions.contracts import DataCategory
 from koras_health_connect.models import ActivityRecord
 from koras_health_connect.providers.synthetic import SyntheticProviderAdapter
 from koras_health_connect.testing.contract import AdapterContractError, assert_conforms, run_contract_suite
+from tests.support.records import envelope
 
 pytestmark = pytest.mark.feature("HC-SDK-092")
 

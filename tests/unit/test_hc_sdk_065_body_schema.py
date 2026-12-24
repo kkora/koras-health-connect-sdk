@@ -1,11 +1,11 @@
 import pytest
 from pydantic import ValidationError
-from tests.support.records import envelope
 
 from koras_health_connect.models.base import classifier_for
 from koras_health_connect.models.body import BodyMeasurement, BodyMetric
 from koras_health_connect.models.values import ValueStatus, measure
 from koras_health_connect.privacy.classification import field_paths
+from tests.support.records import envelope
 
 pytestmark = pytest.mark.feature("HC-SDK-065")
 

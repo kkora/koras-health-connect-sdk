@@ -1,7 +1,6 @@
 import threading
 
 import pytest
-from tests.support.factories import ctx
 
 from koras_health_connect.abstractions.contracts import RecordScope
 from koras_health_connect.core.errors import AuthorizationError, ScopeViolationError
@@ -12,6 +11,7 @@ from koras_health_connect.privacy.isolation import (
     require_context,
     scoped_record_id,
 )
+from tests.support.factories import ctx
 
 pytestmark = pytest.mark.feature("HC-SDK-071")
 

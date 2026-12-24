@@ -2,13 +2,13 @@ from datetime import datetime
 
 import pytest
 from pydantic import ValidationError
-from tests.support.records import envelope, interval
 
 from koras_health_connect.models.base import classifier_for
 from koras_health_connect.models.sleep import SleepSession, SleepStage, SleepStageType
 from koras_health_connect.models.values import TimeInterval
 from koras_health_connect.normalization.timezones import DstResolution, from_local
 from koras_health_connect.privacy.classification import field_paths
+from tests.support.records import envelope, interval
 
 pytestmark = pytest.mark.feature("HC-SDK-063")
 
