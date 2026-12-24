@@ -13,7 +13,7 @@ Extends [SDK-GOV-003](../governance/risk-register.md). Baseline risks R01–R18 
 | R07 | Cursor loss / skipped pages | Ack-then-CAS, replay tests, stale-cursor reset plan | — |
 | R08 | Unit/zone errors | Unit registry, DST tests, property tests | — |
 | R09 | Terms change | Policy versions with expiry; fail closed on expiry | Requires periodic owner re-review |
-| R10 | Licence incompatibility | ADR-002 dependency set; pip-licenses report; FIT D11 open | FIT distribution blocked |
+| R10 | Licence incompatibility | ADR-002 dependency set; pip-licenses report; FIT review in fit-licensing.md | FIT decoding excluded from the public branch until SDK-D11 is resolved |
 | R11 | Clinical claims | No derived scores; docs and code review | — |
 | R12 | Supply chain | Pinned lock for dev, pip-audit, SBOM, checksums | No signing/trusted publishing configured (D16) |
 | R15 | Identity | `kkora` verified locally; no trailers | Hosted identity verification at push time |

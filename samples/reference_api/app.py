@@ -71,7 +71,7 @@ from koras_health_connect.synchronization.retry import RetryPolicy
 
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
 ISSUER = "synthetic-issuer"  # the synthetic SDK's development issuer; trusted by nothing else
-FILE_SOURCES = {"fit": "file.fit", "gpx": "file.gpx", "tcx": "file.tcx", "csv": "file.csv", "json": "file.json"}
+FILE_SOURCES = {"gpx": "file.gpx", "tcx": "file.tcx", "csv": "file.csv", "json": "file.json"}  # FIT: licence pending
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _STATUS = {
     ErrorCategory.VALIDATION: 422,

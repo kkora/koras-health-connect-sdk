@@ -27,7 +27,7 @@ First local implementation of the SDK (version `0.1.0`, schema version `1.0.0`) 
   - AI disclosure and export gates with identifier-free projections;
   - retention, revocation with cleanup tasks, deletion receipts, a pseudonymous audit trail and portability.
 - **Offline import:**
-  - FIT (decoder written from the public protocol), GPX, TCX, CSV with column mappings, and JSON;
+  - GPX, TCX, CSV with column mappings, and JSON; FIT files are recognised and refused pending the FIT licence review;
   - resource limits and sample sanitization.
 - **Normalization:** sport mapping, metric rules, plausible ranges and comparability checks for the Wave 3 metrics.
 - **Synchronization:**

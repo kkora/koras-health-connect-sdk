@@ -21,6 +21,8 @@ A local review is not a security audit, a penetration test or a provider's revie
 
 ## Wave 2 (file import and normalization): independent review
 
+The FIT findings below concern the decoder that now lives only on the local branch `local/fit-implementation` (see [fit-licensing.md](fit-licensing.md)).
+
 | Finding | Severity | Disposition |
 |---|---|---|
 | Parsers raised untyped exceptions | HIGH | Fixed: every parser failure maps to a typed SDK error |

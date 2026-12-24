@@ -50,9 +50,13 @@ EXTERNAL: dict[str, tuple[str, str]] = {
     "HC-SDK-009": ("BLOCKED_EXTERNAL_PERMISSION", "COROS partner programme access and non-public terms"),
     "HC-SDK-010": ("BLOCKED_ENVIRONMENT", "No Android toolchain/devices; Samsung partnership and SDK licence"),
     "HC-SDK-011": ("BLOCKED_EXTERNAL_PERMISSION", "Suunto partner application and agreement"),
+    "HC-SDK-012": (
+        "BLOCKED_EXTERNAL_PERMISSION",
+        "FIT redistribution rights unresolved (FIT Protocol License Agreement, SDK-D11); decoder kept local only",
+    ),
 }
 #: Implemented and tested, but distribution needs an external review.
-DISTRIBUTION_BLOCKERS = {"HC-SDK-012": "FIT protocol licence review (SDK-D11)"}
+DISTRIBUTION_BLOCKERS: dict[str, str] = {}
 HELD = {k for k, v in EXTERNAL.items() if v[0] == "POLICY_HOLD"}
 IDS = re.compile(r"HC-SDK-\d{3}")
 

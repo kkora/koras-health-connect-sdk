@@ -6,8 +6,7 @@ from koras_health_connect.file_import import import_file
 from koras_health_connect.models import ActivityRecord, Lap, LapTrigger, ValueStatus, WorkoutRecord, measure
 from koras_health_connect.normalization.metrics import lap_totals_consistency
 from koras_health_connect.normalization.quality import validate_record
-from koras_health_connect.testing.fit_writer import synthetic_run
-from koras_health_connect.testing.fixtures import synthetic_tcx
+from koras_health_connect.testing.fixtures import synthetic_tcx, synthetic_workout_json
 from tests.support.factories import ctx
 from tests.support.records import envelope, interval
 
@@ -23,10 +22,10 @@ def records(fmt, data):
 
 
 def test_lap_identity_order_and_triggers_deterministic():
-    a, w = records("fit", synthetic_run(datetime(2026, 3, 1, tzinfo=UTC), laps=3))
+    a, w = records("json", synthetic_workout_json(datetime(2026, 3, 1, tzinfo=UTC), laps=3))
     assert [lap.index for lap in w.laps] == [0, 1, 2]
     assert [lap.trigger for lap in w.laps] == [LapTrigger.DISTANCE, LapTrigger.DISTANCE, LapTrigger.SESSION_END]
-    a2, w2 = records("fit", synthetic_run(datetime(2026, 3, 1, tzinfo=UTC), laps=3))
+    a2, w2 = records("json", synthetic_workout_json(datetime(2026, 3, 1, tzinfo=UTC), laps=3))
     assert w2.laps == w.laps
     assert lap_totals_consistency(w, a) == []
 

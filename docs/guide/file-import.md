@@ -1,11 +1,11 @@
 # Offline file import (HC-SDK-012..015)
 
 `import_file(ctx, data=... | path=..., root=..., mapping=...)` parses a user-authorized file into canonical records. The
-context source must match the detected format: `file.fit`, `file.gpx`, `file.tcx`, `file.csv` or `file.json`.
+context source must match the detected format: `file.gpx`, `file.tcx`, `file.csv` or `file.json`.
 
 | Format | Notes |
 |---|---|
-| FIT | Bounded decoder of the documented binary container (CRC, endianness, compressed timestamps, developer fields skipped). No vendor SDK is bundled. **Distribution of the FIT importer awaits the owner's FIT licence review (SDK-D11).** |
+| FIT | **Not available.** FIT files are recognised and refused with `HC-VAL-003` (`fit_licence_pending`): redistribution rights for a FIT implementation are unresolved ([licensing review](../implementation/fit-licensing.md)). |
 | GPX | Hardened XML (no DTDs, entities or external references). Tracks → activity + workout with route. |
 | TCX | Hardened XML. Laps, trackpoints and ActivityExtension speed/power/cadence. |
 | CSV | Requires an explicit `ColumnMapping` (record type, delimiter, column → field + unit, time zone). |

@@ -5,7 +5,7 @@ No live provider is enabled in this SDK. Status labels:
 | Label | Meaning |
 |---|---|
 | **Synthetic** | Fabricated test data only (`synthetic`) |
-| **Offline file** | User-supplied files (`file.fit`, `file.gpx`, `file.tcx`, `file.csv`, `file.json`) |
+| **Offline file** | User-supplied files (`file.gpx`, `file.tcx`, `file.csv`, `file.json`; `file.fit` is disabled pending the FIT licence review) |
 | **Blocked — external permission** | Agreement, entitlement, field matrix or sandbox not established |
 | **Blocked — environment** | Native toolchain or device not available |
 | **Policy hold** | Not implemented or activated pending legal and owner reconsideration |

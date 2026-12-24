@@ -1,4 +1,6 @@
-"""Offline import of synthetic files through the sync engine (HC-SDK-090)."""
+"""Offline import of synthetic files through the sync engine (HC-SDK-090).
+
+FIT files are recognised but refused in this distribution (licence review pending, HC-SDK-012)."""
 
 from datetime import UTC, datetime, timedelta
 
@@ -15,14 +17,13 @@ from koras_health_connect import (
     RequestContext,
     SyncEngine,
 )
-from koras_health_connect.testing.fit_writer import synthetic_run
-from koras_health_connect.testing.fixtures import synthetic_gpx, synthetic_tcx
+from koras_health_connect.testing.fixtures import synthetic_gpx, synthetic_tcx, synthetic_workout_json
 
 
 def main() -> None:
     sdk, verifier = HealthConnect.synthetic()
     now = datetime.now(UTC)
-    for source in ("file.fit", "file.gpx", "file.tcx", "file.csv"):
+    for source in ("file.json", "file.gpx", "file.tcx", "file.csv"):
         sdk.consent_store.put(
             verifier.sign(
                 ConsentGrant(
@@ -52,9 +53,11 @@ def main() -> None:
             destination=Destination.CONSUMER_STORAGE,
         )
 
-    fit = synthetic_run(datetime(2026, 3, 1, 7, tzinfo=UTC))
+    workout = synthetic_workout_json(
+        datetime(2026, 3, 1, 7, tzinfo=UTC), tenant_id="sample-tenant", subject_id="sample-user"
+    )
     for source, files in (
-        ("file.fit", [fit, fit]),
+        ("file.json", [workout, workout]),
         ("file.gpx", [synthetic_gpx()]),
         ("file.tcx", [synthetic_tcx(), b"<broken"]),
     ):

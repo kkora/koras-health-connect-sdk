@@ -7,8 +7,7 @@ from koras_health_connect.file_import.tabular import ColumnMapping, ColumnSpec
 from koras_health_connect.models import ActivityRecord, SportType, ValueStatus, measure
 from koras_health_connect.normalization.quality import validate_record
 from koras_health_connect.normalization.sports import map_sport
-from koras_health_connect.testing.fit_writer import synthetic_run
-from koras_health_connect.testing.fixtures import synthetic_gpx, synthetic_tcx
+from koras_health_connect.testing.fixtures import synthetic_gpx, synthetic_tcx, synthetic_workout_json
 from tests.support.factories import ctx
 from tests.support.records import envelope
 
@@ -20,15 +19,19 @@ def first_activity(result):
 
 
 def test_running_maps_consistently_across_formats_with_provenance():
-    fit = first_activity(import_file(ctx(source="file.fit"), data=synthetic_run(datetime(2026, 3, 1, tzinfo=UTC))))
+    fit = first_activity(
+        import_file(ctx(source="file.json"), data=synthetic_workout_json(datetime(2026, 3, 1, tzinfo=UTC)))
+    )
     gpx = first_activity(import_file(ctx(source="file.gpx"), data=synthetic_gpx()))
     tcx = first_activity(import_file(ctx(source="file.tcx"), data=synthetic_tcx()))
-    for a, src in ((fit, "file.fit"), (gpx, "file.gpx"), (tcx, "file.tcx")):
+    for a, src in ((fit, "file.json"), (gpx, "file.gpx"), (tcx, "file.tcx")):
         assert a.sport is SportType.RUNNING and a.provenance.source_id == src and a.provenance.source_record_id
 
 
 def test_pause_elapsed_vs_moving_preserved():
-    fit = first_activity(import_file(ctx(source="file.fit"), data=synthetic_run(datetime(2026, 3, 1, tzinfo=UTC))))
+    fit = first_activity(
+        import_file(ctx(source="file.json"), data=synthetic_workout_json(datetime(2026, 3, 1, tzinfo=UTC)))
+    )
     assert fit.elapsed_time.value == 600 and fit.moving_time.value == 580
 
 

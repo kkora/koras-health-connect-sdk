@@ -194,9 +194,11 @@ PROVIDER_SOURCES: dict[str, SourceStatus] = {
     "coros": SourceStatus.DISABLED,
     "samsung_health": SourceStatus.DISABLED,
     "suunto": SourceStatus.DISABLED,
+    # Offline FIT import: disabled until FIT redistribution rights are resolved (HC-SDK-012, L-04).
+    "file.fit": SourceStatus.DISABLED,
 }
 
-FILE_SOURCES = ("file.fit", "file.gpx", "file.tcx", "file.csv", "file.json")
+FILE_SOURCES = ("file.gpx", "file.tcx", "file.csv", "file.json")
 
 
 def builtin_policies() -> list[SourcePolicy]:

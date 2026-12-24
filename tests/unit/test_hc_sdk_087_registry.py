@@ -64,7 +64,7 @@ def test_collisions_disabled_held_and_incompatible_rejected():
     with pytest.raises(PolicyDeniedError):
         sdk.register_adapter(Simple(source="oura", adapter_id="oura.adapter"))
     with pytest.raises(ConfigurationError):
-        sdk.register_adapter(Simple(source="file.fit", adapter_id="fit.adapter", contract="2.0"))
+        sdk.register_adapter(Simple(source="file.csv", adapter_id="csv.adapter", contract="2.0"))
     with pytest.raises(ConfigurationError):
         sdk.register_adapter(object())  # type: ignore[arg-type]
 

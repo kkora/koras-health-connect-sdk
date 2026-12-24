@@ -50,10 +50,12 @@ def import_file(
     records: list[CanonicalRecord]
     try:
         if fmt is ImportFormat.FIT:
-            from koras_health_connect.file_import.fit.mapper import parse_fit
-
-            records = parse_fit(ic, blob)
-        elif fmt is ImportFormat.GPX:
+            # FIT files are recognised but not decoded: redistribution rights for a FIT implementation are
+            # unresolved (FIT Protocol License Agreement; see docs/implementation/fit-licensing.md, L-04).
+            raise UnsupportedFormatError(
+                "FIT import is not available in this distribution.", details={"reason": "fit_licence_pending"}
+            )
+        if fmt is ImportFormat.GPX:
             from koras_health_connect.file_import.gpx.parser import parse_gpx
 
             records = parse_gpx(ic, blob)

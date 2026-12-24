@@ -14,7 +14,7 @@ from koras_health_connect.models import (
     measure,
 )
 from koras_health_connect.normalization.quality import validate_record
-from koras_health_connect.testing.fit_writer import synthetic_run
+from koras_health_connect.testing.fixtures import synthetic_workout_json
 from tests.support.factories import ctx
 from tests.support.records import envelope, instant
 
@@ -22,13 +22,13 @@ pytestmark = pytest.mark.feature("HC-SDK-048")
 
 
 def fit(**kw):
-    r = import_file(ctx(source="file.fit"), data=synthetic_run(datetime(2026, 3, 1, tzinfo=UTC), **kw))
+    r = import_file(ctx(source="file.json"), data=synthetic_workout_json(datetime(2026, 3, 1, tzinfo=UTC), **kw))
     return [x for x in r.records if isinstance(x, (ActivityRecord, WorkoutRecord))]
 
 
 def test_units_separated_and_sport_specific_cadence_labels():
     run_a, run_w = fit()
-    bike_a, bike_w = fit(sport=2)
+    bike_a, bike_w = fit(sport="cycling")
     assert run_a.cadence_semantic is CadenceSemantic.STRIDES_PER_MINUTE and run_a.avg_cadence.unit == "strides/min"
     assert bike_a.cadence_semantic is CadenceSemantic.RPM and bike_a.avg_cadence.unit == "rpm"
     assert bike_a.avg_power.unit == "W" and run_a.avg_speed.unit == "m/s"

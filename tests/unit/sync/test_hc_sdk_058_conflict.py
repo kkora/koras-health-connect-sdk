@@ -53,14 +53,14 @@ def test_default_policy_keeps_all_and_merge_requires_opt_in():
 def test_deterministic_priority_resolution_preserves_originals():
     pol = ConflictPolicy(
         mode=ResolutionMode.PREFER_SOURCE_PRIORITY,
-        source_priority=("file.fit", "synthetic"),
-        mergeable_sources=frozenset({"file.fit", "synthetic"}),
+        source_priority=("file.csv", "synthetic"),
+        mergeable_sources=frozenset({"file.csv", "synthetic"}),
     )
     for _ in range(3):
         reg = ConflictRegistry(pol)
-        c = reg.record(ctx(), ConflictKind.CROSS_SOURCE_DISAGREEMENT, ("b", "a"), ("synthetic", "file.fit"), ("d",))
-        r = reg.resolve(ctx(), c.conflict_id, {"a": "synthetic", "b": "file.fit"})
-        assert r.preferred_record_id == "b" and r.record_ids == ("a", "b") and r.resolution_reason.endswith("file.fit")
+        c = reg.record(ctx(), ConflictKind.CROSS_SOURCE_DISAGREEMENT, ("b", "a"), ("synthetic", "file.csv"), ("d",))
+        r = reg.resolve(ctx(), c.conflict_id, {"a": "synthetic", "b": "file.csv"})
+        assert r.preferred_record_id == "b" and r.record_ids == ("a", "b") and r.resolution_reason.endswith("file.csv")
 
 
 def test_conflicts_scoped_per_subject():

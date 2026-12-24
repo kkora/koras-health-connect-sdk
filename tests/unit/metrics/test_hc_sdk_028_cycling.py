@@ -4,8 +4,7 @@ import pytest
 
 from koras_health_connect.file_import import import_file
 from koras_health_connect.models import ActivityRecord, CadenceSemantic, SportType, ValueStatus, WorkoutRecord
-from koras_health_connect.testing.fit_writer import synthetic_run
-from koras_health_connect.testing.fixtures import synthetic_tcx
+from koras_health_connect.testing.fixtures import synthetic_tcx, synthetic_workout_json
 from tests.support.factories import ctx
 from tests.unit.metrics.w3_helpers import status
 
@@ -13,19 +12,21 @@ pytestmark = pytest.mark.feature("HC-SDK-028")
 
 
 def records(**kw):
-    r = import_file(ctx(source="file.fit"), data=synthetic_run(datetime(2026, 3, 1, tzinfo=UTC), sport=2, **kw)).records
+    r = import_file(
+        ctx(source="file.json"), data=synthetic_workout_json(datetime(2026, 3, 1, tzinfo=UTC), sport="cycling", **kw)
+    ).records
     return next(x for x in r if isinstance(x, ActivityRecord)), next(x for x in r if isinstance(x, WorkoutRecord))
 
 
 def test_road_cycling_with_power_and_typed_units():
-    a, w = records(sub_sport=7)
+    a, w = records(sub_sport="road")
     assert a.sport is SportType.CYCLING and a.sub_sport == "road" and a.avg_power.unit == "W"
     assert a.avg_speed.unit == "m/s" and a.cadence_semantic is CadenceSemantic.RPM and w.samples[0].power == 250
     assert status(a) == "valid"
 
 
 def test_indoor_cycling_without_gps_is_valid():
-    a, w = records(sub_sport=6, with_gps=False)
+    a, w = records(sub_sport="indoor_cycling", with_gps=False)
     assert a.indoor is True and w.route == () and status(w) in ("valid", "warning")
 
 

@@ -6,7 +6,7 @@ from pydantic import ValidationError
 from koras_health_connect.file_import import import_file
 from koras_health_connect.models import ActivityRecord, SportType, SwimEnvironment, SwimLength, WorkoutRecord, measure
 from koras_health_connect.normalization.metrics import swim_distance_consistency
-from koras_health_connect.testing.fit_writer import synthetic_run
+from koras_health_connect.testing.fixtures import synthetic_workout_json
 from tests.support.factories import ctx
 from tests.support.records import envelope, interval
 from tests.unit.metrics.w3_helpers import codes
@@ -26,8 +26,10 @@ def test_pool_length_distinct_from_total_distance_in_yards_and_metres():
 
 def test_open_water_without_route_and_pool_length_rejected_there():
     fit = import_file(
-        ctx(source="file.fit"),
-        data=synthetic_run(datetime(2026, 3, 1, tzinfo=UTC), sport=5, sub_sport=18, with_gps=False),
+        ctx(source="file.json"),
+        data=synthetic_workout_json(
+            datetime(2026, 3, 1, tzinfo=UTC), sport="swimming", sub_sport="open_water", with_gps=False
+        ),
     ).records
     a = next(x for x in fit if isinstance(x, ActivityRecord))
     assert a.swim_environment is SwimEnvironment.OPEN_WATER

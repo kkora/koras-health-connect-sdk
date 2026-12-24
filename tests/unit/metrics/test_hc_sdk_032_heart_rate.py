@@ -6,7 +6,7 @@ from koras_health_connect.file_import import import_file
 from koras_health_connect.models import ActivityRecord, Sample, ValueStatus, WorkoutRecord, measure
 from koras_health_connect.normalization.metrics import heart_rate_series, heart_rate_summary
 from koras_health_connect.normalization.quality import validate_record
-from koras_health_connect.testing.fit_writer import synthetic_run
+from koras_health_connect.testing.fixtures import synthetic_workout_json
 from tests.support.factories import ctx
 from tests.support.records import envelope, instant
 
@@ -14,7 +14,7 @@ pytestmark = pytest.mark.feature("HC-SDK-032")
 
 
 def imported(**kw):
-    r = import_file(ctx(source="file.fit"), data=synthetic_run(datetime(2026, 3, 1, tzinfo=UTC), **kw))
+    r = import_file(ctx(source="file.json"), data=synthetic_workout_json(datetime(2026, 3, 1, tzinfo=UTC), **kw))
     return (
         next(x for x in r.records if isinstance(x, ActivityRecord)),
         next(x for x in r.records if isinstance(x, WorkoutRecord)),

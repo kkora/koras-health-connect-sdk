@@ -42,7 +42,7 @@ class ExtensionDefinition(ContractModel):
 
 
 def source_vendor(source_id: str) -> str:
-    """Namespace prefix owned by a source (``file.fit`` → ``fit``, ``garmin`` → ``garmin``)."""
+    """Namespace prefix owned by a source (``file.csv`` → ``csv``, ``garmin`` → ``garmin``)."""
     return source_id.split(".", 1)[1] if source_id.startswith("file.") else source_id.replace("-", "_")
 
 

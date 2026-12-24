@@ -40,7 +40,7 @@ Out of scope:
 | Network | Off by default: the default transport refuses all requests, and tests block non-loopback sockets. Live access needs an APPROVED source policy, `allow_network`, and the provider listed in `enabled_live_providers`. |
 | Authorization | The policy engine fails closed and seals each decision with an HMAC bound to its request context. Consent grants are signed, and only the latest version counts. Source policies can only narrow access. |
 | Held providers | Strava and Oura, plus any ID starting with their names, are refused in configuration, policy and the registry. |
-| Untrusted input | XML is parsed with `defusedxml`. FIT, CSV and JSON are parsed under byte, record, element and depth limits. Parsers return typed, value-free errors. |
+| Untrusted input | XML is parsed with `defusedxml`. CSV and JSON are parsed under byte, record, element and depth limits; FIT files are refused. Parsers return typed, value-free errors. |
 | Secrets | Tokens are held as `SecretStr` and encrypted at rest through a vault interface (AES-256-GCM reference). Recorded requests and logs mask credentials. Error messages and audit events never include values. |
 | Data leaving the boundary | AI disclosure and export use an allow-list projection without identifiers, location or extensions unless policy permits them. Both check retention and are audited. |
 | Supply chain | `tooling/scan_secrets.py` checks the tree and the built artifacts. CI runs bandit, pip-audit and a copyleft licence check, and the release check produces a CycloneDX SBOM. |

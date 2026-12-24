@@ -5,7 +5,7 @@
 | [Getting started](getting-started.md) | Offline, synthetic end-to-end example |
 | [Configuration](configuration.md) | `SDKConfig`, modes, limits, dependency injection |
 | [Consent and policy](consent-and-policy.md) | Consent grants, source policies, the fail-closed engine |
-| [File import](file-import.md) | FIT, GPX, TCX, CSV and JSON importers |
+| [File import](file-import.md) | GPX, TCX, CSV and JSON importers (FIT refused pending licence review) |
 | [Synchronization](synchronization.md) | Sync engine, checkpoints, durable acks, retry, dedup, conflicts |
 | [Privacy and AI](privacy-and-ai.md) | Classification, AI disclosure, export, retention, deletion, revocation, audit |
 | [Providers](providers.md) | Provider status labels and how activation works |

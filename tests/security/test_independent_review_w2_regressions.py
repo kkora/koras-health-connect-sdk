@@ -7,14 +7,27 @@ from datetime import UTC, datetime
 import pytest
 
 from koras_health_connect.core.config import FileLimits
-from koras_health_connect.core.errors import ContractValidationError, HealthConnectError, LimitExceededError
+from koras_health_connect.core.errors import ContractValidationError, LimitExceededError
 from koras_health_connect.file_import import import_file
 from koras_health_connect.file_import.tabular import ColumnMapping, ColumnSpec
 from koras_health_connect.models import ActivityRecord, WorkoutRecord
-from koras_health_connect.testing.fixtures import synthetic_tcx
+from koras_health_connect.testing.fixtures import synthetic_tcx, synthetic_workout_json
 from tests.support.factories import ctx
 
 START = datetime(2026, 3, 1, 7, tzinfo=UTC)
+
+
+@pytest.mark.feature("HC-SDK-032")
+def test_one_implausible_sample_does_not_discard_the_workout():
+    doc = json.loads(synthetic_workout_json(START, seconds=20, laps=1))
+    for sample, hr in zip(doc["records"][1]["record"]["samples"], (0, 150, 15), strict=True):
+        sample["heart_rate"] = hr
+    r = import_file(ctx(source="file.json"), data=json.dumps(doc).encode())
+    w = next(x for x in r.records if isinstance(x, WorkoutRecord))
+    assert [s.heart_rate for s in w.samples] == [None, 150, None]
+    assert w.provenance.lineage[-1].step == "quality.values_removed"
+    assert any(i.code == "SAMPLE_VALUES_REMOVED" for i in r.issues)
+    assert any(isinstance(x, ActivityRecord) for x in r.records)
 
 
 @pytest.mark.feature("HC-SDK-013", "HC-SDK-014")
@@ -70,7 +83,7 @@ def test_corrections_retained_and_record_types_never_collide():
     from koras_health_connect.privacy.consent import ConsentGrant  # noqa: F401
 
     eng.sdk.consent_store.put(
-        eng.sdk.consent_store.get("tenant-a", "subject-1", "g-file.fit").validated_copy(
+        eng.sdk.consent_store.get("tenant-a", "subject-1", "g-file.json").validated_copy(
             grant_id="g-csv", source_id="file.csv", signature=None
         )
     )
@@ -141,11 +154,11 @@ def test_same_activity_in_two_files_flagged_as_candidate():
     from tests.unit.sync.test_hc_sdk_051_initial_import import file_sdk
 
     eng, sink, _ = file_sdk()
-    a = synthetic_run(START)
-    b = synthetic_run(START, laps=3)  # same activity, different export bytes (and fingerprint)
-    out = eng.import_files(ctx(source="file.fit"), [a, b])
+    a = synthetic_workout_json(START)
+    b = synthetic_workout_json(START, laps=3, record_key="second-export")  # same activity, another export
+    out = eng.import_files(ctx(source="file.json"), [a, b])
     assert [r.records_persisted for r in out] == [2, 2]
-    assert eng.candidates(ctx(source="file.fit"))
+    assert eng.candidates(ctx(source="file.json"))
 
 
 @pytest.mark.feature("HC-SDK-051")
@@ -165,7 +178,8 @@ def test_one_untyped_failure_does_not_abort_the_file_batch(monkeypatch):
 
     monkeypatch.setattr("koras_health_connect.file_import.import_file", flaky)
     out = eng.import_files(
-        ctx(source="file.fit"), [synthetic_run(START), synthetic_run(datetime(2026, 4, 1, tzinfo=UTC))]
+        ctx(source="file.json"),
+        [synthetic_workout_json(START), synthetic_workout_json(datetime(2026, 4, 1, tzinfo=UTC))],
     )
     assert [r.status.value for r in out] == ["failed", "completed"] and "secret" not in out[0].model_dump_json()
 
@@ -174,9 +188,8 @@ def test_one_untyped_failure_does_not_abort_the_file_batch(monkeypatch):
 def test_generic_training_label_not_guessed_as_strength():
     from koras_health_connect.normalization.sports import map_sport
 
-    assert map_sport("fit", "training")[0].value == "other"
+    assert map_sport("csv", "training")[0].value == "other"
     assert ContractValidationError  # imported for completeness of the error taxonomy
-    assert LAP and RECORD  # fixture specs used by other tests
 
 
 @pytest.mark.feature("HC-SDK-058")
@@ -187,12 +200,12 @@ def test_conflict_acceptance_bound_to_source_and_content():
     from tests.unit.sync.test_hc_sdk_051_initial_import import file_sdk
 
     eng, sink, _ = file_sdk()
-    rec = ActivityRecord(**envelope("x", source="file.fit"))
+    rec = ActivityRecord(**envelope("x", source="file.json"))
     c1 = eng.conflicts.record(
-        ctx(source="file.fit"),
+        ctx(source="file.json"),
         ConflictKind.SAME_IDENTITY_DIFFERENT_CONTENT,
         (rec.record_id,),
-        ("file.fit",),
+        ("file.json",),
         ("distance",),
         incoming=rec,
     )
@@ -200,15 +213,15 @@ def test_conflict_acceptance_bound_to_source_and_content():
         eng.accept_conflict(ctx(source="file.gpx"), c1.conflict_id)  # another source cannot persist it
     changed = rec.validated_copy(sport="cycling")
     c2 = eng.conflicts.record(
-        ctx(source="file.fit"),
+        ctx(source="file.json"),
         ConflictKind.SAME_IDENTITY_DIFFERENT_CONTENT,
         (rec.record_id,),
-        ("file.fit",),
+        ("file.json",),
         ("distance",),
         incoming=changed,
     )
     assert c1.conflict_id != c2.conflict_id  # different incoming content never reuses a conflict ID
-    assert eng.accept_conflict(ctx(source="file.fit"), c1.conflict_id).records_persisted == 1
+    assert eng.accept_conflict(ctx(source="file.json"), c1.conflict_id).records_persisted == 1
 
 
 @pytest.mark.feature("HC-SDK-015")

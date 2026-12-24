@@ -11,8 +11,7 @@ from koras_health_connect.core.clock import FixedClock
 from koras_health_connect.privacy.consent import ConsentGrant
 from koras_health_connect.synchronization.checkpoint import InMemoryCheckpointStore, InMemoryRecordSink
 from koras_health_connect.synchronization.engine import SyncEngine, SyncMode
-from koras_health_connect.testing.fit_writer import synthetic_run
-from koras_health_connect.testing.fixtures import synthetic_gpx, synthetic_tcx
+from koras_health_connect.testing.fixtures import synthetic_gpx, synthetic_tcx, synthetic_workout_json
 from tests.support.factories import T0, ctx
 from tests.unit.sync.helpers import engine
 
@@ -49,7 +48,7 @@ def test_cancelled_batch_does_not_advance():
 def file_sdk():
     clock = FixedClock(T0)
     sdk, verifier = HealthConnect.synthetic(clock=clock)
-    for src in ("file.fit", "file.gpx", "file.tcx"):
+    for src in ("file.json", "file.gpx", "file.tcx"):
         sdk.consent_store.put(
             verifier.sign(
                 ConsentGrant(
@@ -73,11 +72,11 @@ def file_sdk():
 
 def test_file_backfill_out_of_order_and_idempotent_reimport():
     eng, sink, store = file_sdk()
-    later = synthetic_run(datetime(2026, 3, 5, tzinfo=UTC))
-    earlier = synthetic_run(datetime(2026, 3, 1, tzinfo=UTC))
-    results = eng.import_files(ctx(source="file.fit"), [later, earlier])
-    assert [r.status.value for r in results] == ["completed", "completed"] and sink.count(ctx().scope, "file.fit") == 4
-    again = eng.import_files(ctx(source="file.fit"), [earlier])
+    later = synthetic_workout_json(datetime(2026, 3, 5, tzinfo=UTC))
+    earlier = synthetic_workout_json(datetime(2026, 3, 1, tzinfo=UTC))
+    results = eng.import_files(ctx(source="file.json"), [later, earlier])
+    assert [r.status.value for r in results] == ["completed", "completed"] and sink.count(ctx().scope, "file.json") == 4
+    again = eng.import_files(ctx(source="file.json"), [earlier])
     assert again[0].records_persisted == 0 and again[0].duplicates_skipped == 2
 
 
@@ -94,9 +93,9 @@ def test_unauthorized_file_import_denied_and_malformed_file_failed():
 def test_failed_ack_on_file_leaves_no_checkpoint():
     eng, sink, store = file_sdk()
     sink.fail_next = 1
-    (r,) = eng.import_files(ctx(source="file.fit"), [synthetic_run(datetime(2026, 3, 1, tzinfo=UTC))])
+    (r,) = eng.import_files(ctx(source="file.json"), [synthetic_workout_json(datetime(2026, 3, 1, tzinfo=UTC))])
     assert r.status.value == "failed" and r.checkpoint_version is None
-    (r2,) = eng.import_files(ctx(source="file.fit"), [synthetic_run(datetime(2026, 3, 1, tzinfo=UTC))])
+    (r2,) = eng.import_files(ctx(source="file.json"), [synthetic_workout_json(datetime(2026, 3, 1, tzinfo=UTC))])
     assert r2.status.value == "completed" and r2.records_persisted == 2
 
 

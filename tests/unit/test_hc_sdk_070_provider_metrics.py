@@ -71,16 +71,16 @@ def test_registry_rejects_collisions_and_bad_units():
 
 
 def test_extensions_denied_for_ai_and_file_sources_by_default():
-    engine, *_ = make_engine(grant(), grant(source="file.fit", gid="g2"))
+    engine, *_ = make_engine(grant(), grant(source="file.csv", gid="g2"))
     ai = ctx(purpose=Purpose.AI_DISCLOSURE, destination=Destination.AI_ASSISTANT)
     d = engine.decide(ai, Operation.AI_DISCLOSE, [DataCategory.PROVIDER_EXTENSION])
     assert not d.allowed and DenyReason.AI_NOT_ALLOWED in d.reasons
-    d2 = engine.decide(ctx(source="file.fit"), Operation.STORE, [DataCategory.PROVIDER_EXTENSION])
+    d2 = engine.decide(ctx(source="file.csv"), Operation.STORE, [DataCategory.PROVIDER_EXTENSION])
     assert not d2.allowed
 
 
 def test_source_vendor_prefix():
-    assert source_vendor("file.fit") == "fit" and source_vendor("garmin") == "garmin"
+    assert source_vendor("file.csv") == "csv" and source_vendor("garmin") == "garmin"
 
 
 def test_extension_must_carry_exactly_the_declared_kind():

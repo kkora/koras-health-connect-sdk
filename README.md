@@ -21,9 +21,10 @@ runs fully offline by default.
 - **Canonical contracts**: frozen Pydantic v2 models for activity, workouts, wellness, sleep, body and
   performance records, with normalized units, timezones and provenance. Every contract has a JSON Schema
   snapshot in [`schemas/v1`](schemas/v1).
-- **Offline file import**: FIT (a decoder written from the public protocol), GPX, TCX, CSV with an explicit
-  column mapping, and JSON. The importers enforce byte, record and element limits, use `defusedxml` for XML,
-  and return typed errors.
+- **Offline file import**: GPX, TCX, CSV with an explicit column mapping, and JSON. The importers enforce byte,
+  record and element limits, use `defusedxml` for XML, and return typed errors. FIT files are recognised but
+  refused, because FIT redistribution rights are unresolved
+  ([licensing review](docs/implementation/fit-licensing.md)).
 - **Policy and consent**: signed consent grants, narrow-only source policies and sealed access decisions. AI
   disclosure and export gates project out identifiers and location by default. The SDK also covers retention,
   revocation with cleanup tasks, deletion receipts and a pseudonymous audit trail.
