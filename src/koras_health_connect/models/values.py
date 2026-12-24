@@ -21,6 +21,7 @@ class ValueStatus(StrEnum):
     MISSING = "missing"  # source did not report a value
     INVALID = "invalid"  # source reported a value that failed validation
     NOT_SUPPORTED = "not_supported"  # source/format cannot provide this metric
+    WITHHELD = "withheld"  # value exists but was removed by policy for this destination
 
 
 class MeasuredValue(ContractModel):
