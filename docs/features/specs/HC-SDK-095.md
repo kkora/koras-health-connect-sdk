@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 11 (11 passed) |
-| Commits | `cbbbebbc6eb0`, `b3b36eb5df4c`, `c8e28b812f06`, `df8b4c7bcc37`, `a53984fab879`, `17a67348851e`, `b5a8a8291ae0`, `d26e0de24211`, `cfd77bfc321c`, `44f16246f6b5`, `837186037de0` |
+| Commits | `7270da3c77a9`, `4214e3873c0b`, `c58ecfd615f7`, `903311ef12f1`, `f0a1010c07cd`, `3966fec58f83`, `b5cc54b16955`, `245b04f98259`, `49b32cd85084`, `9a0a1b5208f1`, `e08e53bec759`, `39a7c042c446` |
 | Implementation paths | `samples/reference_api/TRACEABILITY.md`, `schemas/v1/activity-record.schema.json`, `schemas/v1/any-record.schema.json`, `schemas/v1/body-measurement.schema.json`, `schemas/v1/checkpoint.schema.json`, `schemas/v1/consent-grant.schema.json`, `schemas/v1/durable-ack.schema.json`, `schemas/v1/request-context.schema.json`, `schemas/v1/sleep-session.schema.json`, `schemas/v1/source-policy.schema.json` |
 

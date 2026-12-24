@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 11 (11 passed) |
-| Commits | `611f3a9822bb`, `39e51fb025a5` |
+| Commits | `c3fbe0d4b959`, `3d00cca205fc` |
 | Implementation paths | `src/koras_health_connect/models/activity.py`, `src/koras_health_connect/models/base.py`, `src/koras_health_connect/models/body.py`, `src/koras_health_connect/models/sleep.py`, `src/koras_health_connect/models/wellness.py`, `src/koras_health_connect/models/workout.py` |
 

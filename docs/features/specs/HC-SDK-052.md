@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 11 (11 passed) |
-| Commits | `815395e0574f`, `656fb8356a9f`, `4ac98f64942c`, `4fc8b7b66775` |
+| Commits | `5d0b9a5154d8`, `812dc2cca968`, `56056397daa2`, `3437449622b3` |
 | Implementation paths | `schemas/v1/checkpoint.schema.json`, `src/koras_health_connect/core/errors.py`, `src/koras_health_connect/privacy/audit.py`, `src/koras_health_connect/providers/approved_providers/cloud.py`, `src/koras_health_connect/synchronization/checkpoint.py`, `src/koras_health_connect/synchronization/engine.py` |
 

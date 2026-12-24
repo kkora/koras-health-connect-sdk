@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 17 (17 passed) |
-| Commits | `790526701a08`, `3ce8c0623a47` |
+| Commits | `48397898d092`, `8778efa49760` |
 | Implementation paths | `src/koras_health_connect/normalization/timezones.py` |
 

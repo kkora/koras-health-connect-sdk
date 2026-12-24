@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | NOT_READY |
 | Final status | BLOCKED_ENVIRONMENT |
 | Mapped tests (executed) | 14 (14 passed) |
-| Commits | `29b81b042680`, `c2bea0f13953`, `d84bdede2b16`, `f746993025d6` |
+| Commits | `dd878d2b993f`, `46ab804e1c97`, `e31ae4c73567`, `e04f283babde` |
 | Implementation paths | `mobile/README.md`, `mobile/android/build.gradle.kts`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectBridge.kt`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/samsung/SamsungHealthBridge.kt`, `mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HandoffSignerTest.kt`, `mobile/ios/Package.swift`, `mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift`, `mobile/ios/Sources/KorasHealthConnectBridge/HealthKitBridge.swift`, `mobile/ios/Tests/KorasHealthConnectBridgeTests/HandoffSignerTests.swift` |
 

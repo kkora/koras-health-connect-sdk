@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 30 (30 passed) |
-| Commits | `0dedafc9bae3`, `4f4067caa3bb`, `d8f9f9ef09a6`, `837186037de0` |
+| Commits | `0971db3cff14`, `73f4aa47182f`, `655ab5efefc9`, `e08e53bec759` |
 | Implementation paths | `samples/README.md`, `samples/consumer_ai_disclosure/ai_disclosure_demo.py`, `samples/offline/import_files.py`, `samples/reference_api/README.md`, `samples/reference_api/TRACEABILITY.md`, `samples/reference_api/__init__.py`, `samples/reference_api/__main__.py`, `samples/reference_api/app.py`, `samples/reference_api/openapi.json`, `samples/reference_api/postman/fixtures/synthetic-run.gpx` |
 

@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | NOT_READY |
 | Final status | BLOCKED_EXTERNAL_PERMISSION |
 | Mapped tests (executed) | 3 (3 passed) |
-| Commits | `dd32dfc58a83`, `169b7bb3025f`, `1d8c825c12d7`, `9af08031ee51`, `57faf73806be` |
-| Implementation paths | `samples/README.md`, `samples/offline/import_files.py`, `samples/reference_api/app.py`, `src/koras_health_connect/file_import/__init__.py`, `src/koras_health_connect/file_import/base.py`, `src/koras_health_connect/file_import/gpx/__init__.py`, `src/koras_health_connect/file_import/gpx/parser.py`, `src/koras_health_connect/file_import/importer.py`, `src/koras_health_connect/file_import/tabular/__init__.py`, `src/koras_health_connect/file_import/tabular/csv_import.py` |
+| Commits | `44fc3779d513`, `66f2d7b87753`, `b2b1f7d606ba`, `32331f5cb3d5`, `971c1b3c9c12`, `39a7c042c446` |
+| Implementation paths | `samples/README.md`, `samples/offline/import_files.py`, `samples/reference_api/TRACEABILITY.md`, `samples/reference_api/app.py`, `src/koras_health_connect/file_import/__init__.py`, `src/koras_health_connect/file_import/base.py`, `src/koras_health_connect/file_import/gpx/__init__.py`, `src/koras_health_connect/file_import/gpx/parser.py`, `src/koras_health_connect/file_import/importer.py`, `src/koras_health_connect/file_import/tabular/__init__.py` |
 

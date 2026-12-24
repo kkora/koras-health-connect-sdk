@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 4 (4 passed) |
-| Commits | `0ca689bed64a`, `39fee41e32f5`, `4ebca03f417a` |
+| Commits | `5e8eafef010a`, `458ab4f65e8e`, `edbff36a5a69` |
 | Implementation paths | `schemas/v1/any-record.schema.json`, `schemas/v1/performance-record.schema.json`, `src/koras_health_connect/__init__.py`, `src/koras_health_connect/file_import/tabular/csv_import.py`, `src/koras_health_connect/models/__init__.py`, `src/koras_health_connect/models/performance.py`, `src/koras_health_connect/normalization/metrics.py`, `src/koras_health_connect/normalization/quality.py`, `tooling/export_schemas.py` |
 

@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 20 (20 passed) |
-| Commits | `8e869600007f`, `983e6b3986e8` |
+| Commits | `92190cc4322f`, `bdeb48a79f10` |
 | Implementation paths | `src/koras_health_connect/core/clock.py`, `src/koras_health_connect/privacy/consent.py` |
 

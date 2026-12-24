@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 4 (4 passed) |
-| Commits | `44f5ae398ea8`, `57faf73806be` |
-| Implementation paths | `samples/README.md`, `samples/offline/import_files.py`, `samples/reference_api/app.py`, `src/koras_health_connect/file_import/importer.py`, `src/koras_health_connect/models/activity.py`, `src/koras_health_connect/normalization/metrics.py`, `src/koras_health_connect/normalization/provider_metrics.py`, `src/koras_health_connect/normalization/sports.py`, `src/koras_health_connect/privacy/source_policy.py`, `src/koras_health_connect/testing/fixtures.py` |
+| Commits | `b925effa39c8`, `971c1b3c9c12` |
+| Implementation paths | `samples/README.md`, `samples/offline/import_files.py`, `samples/reference_api/app.py`, `src/koras_health_connect/file_import/importer.py`, `src/koras_health_connect/models/activity.py`, `src/koras_health_connect/normalization/metrics.py`, `src/koras_health_connect/normalization/provider_metrics.py`, `src/koras_health_connect/privacy/source_policy.py`, `src/koras_health_connect/testing/fixtures.py`, `tooling/build_registers.py` |
 

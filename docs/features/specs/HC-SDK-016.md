@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 27 (27 passed) |
-| Commits | `703a38fb486c`, `75df95082be2`, `2964ca68109b`, `79ce81f210e3`, `b14896aaf629`, `5df0d65970d4`, `5a3897eb3ced`, `87e2330d8515` |
+| Commits | `17d60d5b88db`, `2cf425c634d2`, `ccd7ba4998af`, `293d5517c302`, `ed083ded8022`, `8ccf16a9e3ec`, `34b760d6e50d`, `2aa8fe80da1e` |
 | Implementation paths | `src/koras_health_connect/authentication/oauth.py`, `src/koras_health_connect/authentication/tokens.py`, `src/koras_health_connect/authentication/transport.py`, `src/koras_health_connect/connections/manager.py`, `src/koras_health_connect/file_import/tabular/csv_import.py`, `src/koras_health_connect/privacy/engine.py`, `src/koras_health_connect/privacy/source_policy.py` |
 

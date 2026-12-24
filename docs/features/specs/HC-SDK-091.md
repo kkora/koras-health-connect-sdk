@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 17 (17 passed) |
-| Commits | `537bfeb605fa` |
+| Commits | `f43386e9ed1d` |
 | Implementation paths | `src/koras_health_connect/core/versioning.py` |
 

@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 25 (25 passed) |
-| Commits | `d11e69bb02a6`, `1d8c825c12d7`, `9af08031ee51`, `cdde006900da` |
+| Commits | `f25d66622328`, `b2b1f7d606ba`, `32331f5cb3d5`, `48e9df92ef86` |
 | Implementation paths | `src/koras_health_connect/file_import/base.py`, `src/koras_health_connect/file_import/gpx/parser.py`, `src/koras_health_connect/file_import/importer.py`, `src/koras_health_connect/file_import/tabular/__init__.py`, `src/koras_health_connect/file_import/tabular/csv_import.py`, `src/koras_health_connect/file_import/tabular/json_import.py`, `src/koras_health_connect/file_import/tcx/parser.py`, `src/koras_health_connect/file_import/xml_common.py`, `src/koras_health_connect/synchronization/checkpoint.py`, `src/koras_health_connect/synchronization/conflict.py` |
 

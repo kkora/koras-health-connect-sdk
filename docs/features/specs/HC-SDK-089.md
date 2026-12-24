@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
 | Mapped tests (executed) | 6 (6 passed) |
-| Commits | `b1696fdd8a6e`, `ec18bb2bfd9e`, `b1720a41a92b` |
+| Commits | `57060500d9b3`, `5561ba619485`, `a82873e52960` |
 | Implementation paths | `tooling/gen_api_reference.py` |
 

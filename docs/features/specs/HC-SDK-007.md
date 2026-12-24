@@ -53,6 +53,6 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Distribution readiness | NOT_READY |
 | Final status | POLICY_HOLD |
 | Mapped tests (executed) | 18 (18 passed) |
-| Commits | `29b81b042680`, `79ce81f210e3` |
+| Commits | `dd878d2b993f`, `293d5517c302` |
 | Implementation paths | `src/koras_health_connect/authentication/transport.py`, `src/koras_health_connect/connections/manager.py`, `src/koras_health_connect/privacy/engine.py`, `src/koras_health_connect/privacy/source_policy.py`, `src/koras_health_connect/providers/catalog.py` |
 
