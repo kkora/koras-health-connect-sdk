@@ -9,6 +9,14 @@ pytestmark = pytest.mark.feature("HC-SDK-021")
 CB = "https://consumer.test/callback"
 
 
+def needs_reauth(e):
+    """The provider rejected the credentials: the connection now requires reauthorization (token dropped)."""
+    from koras_health_connect.core.errors import ReauthorizationRequiredError
+
+    e["manager"].record_error(e["ctx"], ReauthorizationRequiredError())
+    assert e["manager"].get(e["ctx"]).state.value == "reauth_required"
+
+
 def reauth(e, access="at-re"):
     req = e["oauth"].begin(e["ctx"], e["ctx"].connection_id)
     e["transport"].add("POST", f"{BASE}/token", token_ok(access=access))
@@ -30,6 +38,7 @@ def test_reconnect_with_new_consent_replaces_state_atomically():
 
 def test_stale_grant_cannot_reactivate():
     e = cloud_env()
+    needs_reauth(e)
     key = reauth(e)
     with pytest.raises(AuthorizationError):
         e["manager"].reconnect(
@@ -41,6 +50,7 @@ def test_mismatched_account_keeps_connection_denied_and_drops_token():
     e = cloud_env()
     e["manager"].accounts.bind(e["ctx"], "acct-1")
     grant_connection(e["sdk"], e["verifier"], version=2)
+    needs_reauth(e)
     key = reauth(e)
     with pytest.raises(AuthorizationError):
         e["manager"].reconnect(
@@ -65,6 +75,7 @@ def test_cannot_change_another_users_connection():
 
 def test_stale_grant_rejection_drops_new_token():
     e = cloud_env()
+    needs_reauth(e)
     key = reauth(e)
     with pytest.raises(AuthorizationError):
         e["manager"].reconnect(
@@ -85,3 +96,24 @@ def test_account_tombstone_survives_revocation():
         e["manager"].reconnect(
             e["ctx"], new_consent_grant_id="g-cloud", new_consent_version=2, provider_account_id="acct-2", key=key
         )
+
+
+def test_oauth_flow_cannot_overwrite_a_live_connections_token():
+    e = cloud_env()
+    e["manager"].accounts.bind(e["ctx"], "acct-1")
+    with pytest.raises(ConcurrencyConflictError):
+        reauth(e, access="at-from-other-account")
+    stored = e["tokens"].get(ConnectionKey.from_context(e["ctx"]))
+    assert stored.access_token.get_secret_value() == "at-0" and e["manager"].get(e["ctx"]).state.value == "connected"
+
+
+def test_rejected_reconnect_of_a_revoked_connection_stays_revoked():
+    e = cloud_env()
+    e["manager"].accounts.bind(e["ctx"], "acct-1")
+    e["manager"].revoke(e["ctx"])
+    key = reauth(e)
+    with pytest.raises(AuthorizationError):  # stale consent version
+        e["manager"].reconnect(
+            e["ctx"], new_consent_grant_id="g-cloud", new_consent_version=1, provider_account_id="acct-1", key=key
+        )
+    assert e["manager"].get(e["ctx"]).state.value == "revoked" and e["tokens"].get(key) is None

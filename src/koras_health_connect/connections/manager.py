@@ -309,11 +309,26 @@ class ConnectionManager:
         )
 
     def record_error(self, ctx: RequestContext, error: HealthConnectError) -> Connection:
-        state = ConnectionState.REAUTH_REQUIRED if isinstance(error, ReauthorizationRequiredError) else None
-        changes: dict[str, object] = {"last_error_code": error.code}
-        if state is not None:
-            changes["state"] = state
-        return self._set(ctx, **changes)
+        if isinstance(error, ReauthorizationRequiredError):
+            with self._conn_lock(ctx):
+                return self._require_reauth(ctx, error.code)
+        return self._set(ctx, last_error_code=error.code)
+
+    def _require_reauth(self, ctx: RequestContext, code: str) -> Connection:
+        """Credentials no longer work: drop them (so a new flow fills an empty slot) and require reauthorization.
+        A revoked connection stays REVOKED. Caller holds the connection lock."""
+        key = ConnectionKey.from_context(ctx)
+        try:
+            self._tokens.delete(key, ctx=ctx)
+        finally:
+            with self._lock:
+                self._issued.pop(self._key(ctx), None)
+            current = self.get(ctx)
+            state = (
+                ConnectionState.REVOKED if current.state is ConnectionState.REVOKED else ConnectionState.REAUTH_REQUIRED
+            )
+            conn = self._set(ctx, state=state, last_error_code=code)
+        return conn
 
     # -- token refresh (HC-SDK-017) -------------------------------------------------------------------
     def _conn_lock(self, ctx: RequestContext) -> threading.Lock:
@@ -349,13 +364,13 @@ class ConnectionManager:
             if not rejected and not current.expired(self._sdk.clock.now(), margin_seconds):
                 return value  # still valid, or another caller already refreshed
             if current.refresh_token is None:
-                self._set(ctx, state=ConnectionState.REAUTH_REQUIRED, last_error_code="HC-AUTH-004")
+                self._require_reauth(ctx, "HC-AUTH-004")
                 raise ReauthorizationRequiredError()
             try:
                 refresh, granted = current.refresh_token, current.scopes
                 outcome = self._retry.call(lambda: oauth.refresh_grant(ctx, refresh, granted))
             except ReauthorizationRequiredError:
-                self._set(ctx, state=ConnectionState.REAUTH_REQUIRED, last_error_code="HC-AUTH-004")
+                self._require_reauth(ctx, "HC-AUTH-004")
                 raise
             except HealthConnectError as err:
                 self._set(ctx, last_error_code=err.code)
@@ -376,13 +391,18 @@ class ConnectionManager:
         for that connection, once, even if it has not reached its expiry time. Only a keyed digest of the
         issued token is remembered, and it is dropped on revocation."""
 
+        seen = threading.local()  # what *this* caller last received, so concurrent 401s refresh only once
+
         def provide(ctx: RequestContext, force: bool) -> str:
             k = self._key(ctx)
-            with self._lock:
-                last = self._issued.get(k) if force else None
+            mine: dict[tuple[str, str, str], str] = getattr(seen, "digests", {})
+            last = mine.get(k) if force else None
             token = self.access_token(ctx, oauth, rejected_digest=last)
+            digest = self._token_digest(token)
+            mine[k] = digest
+            seen.digests = mine
             with self._lock:
-                self._issued[k] = self._token_digest(token)
+                self._issued[k] = digest
             return token
 
         return provide
@@ -395,17 +415,19 @@ class ConnectionManager:
             conn = self.get(ctx)
             key = ConnectionKey.from_context(ctx)
             tokens = self._read_tokens(key) if upstream else None
-            self._tokens.delete(key, ctx=ctx)
-            with self._lock:
-                self._issued.pop(self._key(ctx), None)
-            account_ref = self.accounts.unbind(ctx) or conn.account_ref
-            # Persist the local revocation before any network call so a slow or failing provider cannot delay it.
-            conn = self._set(
-                ctx,
-                state=ConnectionState.REVOKED,
-                upstream_revocation="requested" if upstream else "not_requested",
-                account_ref=account_ref,
-            )
+            try:
+                self._tokens.delete(key, ctx=ctx)
+            finally:  # a failing token store must never leave the connection usable
+                with self._lock:
+                    self._issued.pop(self._key(ctx), None)
+                account_ref = self.accounts.unbind(ctx) or conn.account_ref
+                # Persist the local revocation before any network call so a slow provider cannot delay it.
+                conn = self._set(
+                    ctx,
+                    state=ConnectionState.REVOKED,
+                    upstream_revocation="requested" if upstream else "not_requested",
+                    account_ref=account_ref,
+                )
             if upstream:
                 conn = self._set(ctx, upstream_revocation=self._upstream_status(ctx, oauth, tokens))
         self._sdk.audit.record(ctx, AuditAction.CONNECTION_CHANGED, OperationOutcome.SUCCESS)
@@ -543,10 +565,9 @@ class ConnectionManager:
                 if self._tokens.get(key) is None:
                     raise ReauthorizationRequiredError()
             except HealthConnectError:
-                self._tokens.delete(key)  # never keep a token obtained for a rejected reconnect
-                with self._lock:
-                    self._issued.pop(self._key(ctx), None)
-                self._set(ctx, state=ConnectionState.REAUTH_REQUIRED, last_error_code="HC-AUTH-003")
+                # Never keep a token obtained for a rejected reconnect. The slot held nothing else: complete()
+                # refuses to overwrite, so no previously valid token is lost. A revoked connection stays REVOKED.
+                self._require_reauth(ctx, "HC-AUTH-003")
                 raise
             return self._set(
                 ctx,

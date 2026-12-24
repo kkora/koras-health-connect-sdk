@@ -232,7 +232,9 @@ class OAuthClient:
             source_id=ctx.source_id,
             connection_id=pending.connection_id,
         )
-        self._tokens.put(key, tokens, ctx=ctx)
+        # Never replace a live connection's token: a completed flow only fills an empty slot (new connection,
+        # revoked, or reauthorization required), and reconnect() then verifies the account and consent.
+        self._tokens.put(key, tokens, ctx=ctx, overwrite=False)
         return key
 
     def refresh_grant(self, ctx: RequestContext, refresh_token: SecretStr, granted_scopes: frozenset[str]) -> TokenSet:

@@ -365,3 +365,51 @@ def test_csv_scale_and_context_only_for_single_metric_wellness_mappings():
         )
     with pytest.raises(ValidationError):  # invalid context keys fail the mapping, not every row
         ColumnMapping(**base, constant_metric="recovery_score", context={"Bad Key": "x"})
+
+
+# --- final review: revoke() is fail-safe; concurrent 401s refresh once ---
+@pytest.mark.feature("HC-SDK-024")
+def test_revoke_marks_revoked_even_when_the_token_store_fails():
+    e = cloud_env()
+
+    def broken_delete(*_a, **_k):
+        raise OSError("store down")
+
+    e["tokens"].delete = broken_delete
+    with pytest.raises(OSError):
+        e["manager"].revoke(e["ctx"])
+    assert e["manager"].get(e["ctx"]).state.value == "revoked"
+    from koras_health_connect.core.errors import ReauthorizationRequiredError
+
+    with pytest.raises(ReauthorizationRequiredError):
+        e["manager"].access_token(e["ctx"], e["oauth"])
+
+
+@pytest.mark.feature("HC-SDK-017")
+def test_two_callers_rejected_on_the_same_token_refresh_once():
+    import threading
+
+    from tests.unit.connections.live import token_ok
+
+    e = cloud_env()
+    e["transport"].add("POST", f"{BASE}/token", token_ok(access="at-1"), token_ok(access="at-2"))
+    provide = e["manager"].token_provider(e["oauth"])
+    got, barrier = {}, threading.Barrier(2)
+
+    def caller(name):
+        provide(e["ctx"], False)  # both receive at-0
+        barrier.wait()
+        if name == "b":
+            barrier_b.wait()
+        got[name] = provide(e["ctx"], True)  # both were rejected on at-0
+        if name == "a":
+            barrier_b.wait()
+
+    barrier_b = threading.Barrier(2)
+    threads = [threading.Thread(target=caller, args=(n,)) for n in ("a", "b")]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(5)
+    assert got == {"a": "at-1", "b": "at-1"}
+    assert len([x for x in e["transport"].requests if x.url == f"{BASE}/token"]) == 1

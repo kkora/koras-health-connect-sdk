@@ -80,11 +80,16 @@ class TokenStore:
         if self._audit is not None and ctx is not None:
             self._audit.record(ctx, action, OperationOutcome.SUCCESS)
 
-    def put(self, key: ConnectionKey, tokens: TokenSet, *, ctx: RequestContext | None = None) -> None:
+    def put(
+        self, key: ConnectionKey, tokens: TokenSet, *, ctx: RequestContext | None = None, overwrite: bool = True
+    ) -> None:
         """Store a token set. If one exists the version always advances (never resets), so a stale
-        ``rotate`` cannot succeed after a re-authorization (no ABA)."""
+        ``rotate`` cannot succeed after a re-authorization (no ABA). With ``overwrite=False`` an existing token
+        is never replaced (HC-CON-002)."""
         with self._lock:
             current = self.get(key)
+            if current is not None and not overwrite:
+                raise ConcurrencyConflictError("A token is already stored for this connection.", code="HC-CON-002")
             version = tokens.version if current is None else max(tokens.version, current.version + 1)
             self._write(key, tokens.validated_copy(version=version, generation=secrets.token_hex(12)))
         self._audit_event(ctx, AuditAction.TOKEN_STORED)
