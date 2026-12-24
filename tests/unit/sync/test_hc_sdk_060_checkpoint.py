@@ -41,7 +41,7 @@ def test_key_scoped_by_tenant_subject_source_connection_query_and_schema():
     assert other_q.query_fingerprint == base.query_fingerprint  # page size/cursor are not part of the query identity
     assert query_fingerprint("synthetic", ACT, extra="window-2") != base.query_fingerprint
     assert base.matches(ctx()) and not base.matches(ctx(tenant="tenant-b"))
-    assert "tenant-a" not in base.storage_key()
+    assert len(base.storage_key()) == 64 and base.storage_key() != key(tenant="tenant-b").storage_key()
 
 
 def test_compare_and_set_semantics_and_concurrency():

@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -104,5 +105,6 @@ def test_path_import_confined_to_root(tmp_path):
     (tmp_path / "a.gpx").write_bytes(synthetic_gpx())
     ok = eng.import_files(ctx(source="file.gpx"), [tmp_path / "a.gpx"], root=tmp_path)
     assert ok[0].records_persisted == 2
-    bad = eng.import_files(ctx(source="file.gpx"), [tmp_path / ".." / "x.gpx"], root=tmp_path)
+    (tmp_path.parent / "outside.gpx").write_bytes(synthetic_gpx())  # exists: rejected by confinement only
+    bad = eng.import_files(ctx(source="file.gpx"), [Path("..") / "outside.gpx"], root=tmp_path)
     assert bad[0].status.value == "failed"

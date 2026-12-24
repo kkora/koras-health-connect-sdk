@@ -24,7 +24,7 @@ def test_same_identity_different_content_kept_visible_not_overwritten():
     original = {r.record_id: r for r in sink.records(ctx().scope)}
     changed = next(iter(original.values()))
     tampered = changed.validated_copy(distance=measure(42, "km"))
-    accepted = eng._prepare(ctx(), [tampered], dict.fromkeys(("rejected", "dups", "conflicts", "cands"), 0))
+    accepted, _ = eng._prepare(ctx(), [tampered], dict.fromkeys(("rejected", "dups", "conflicts", "cands"), 0))
     assert accepted == []
     (c,) = eng.conflicts.list(ctx())
     assert c.kind is ConflictKind.SAME_IDENTITY_DIFFERENT_CONTENT and c.status is ConflictStatus.UNRESOLVED

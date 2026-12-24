@@ -38,7 +38,7 @@ def test_explicit_mapping_units_and_nulls():
     assert isinstance(a1, ActivityRecord) and a1.sport is SportType.RUNNING
     assert round(a1.distance.value, 2) == 4988.97 and a1.distance.original_unit == "mi"
     assert a2.sport is SportType.WALKING and a2.distance.status is ValueStatus.MISSING
-    assert a2.avg_heart_rate.status is ValueStatus.MISSING and a1.provenance.source_record_id == "a1"
+    assert a2.avg_heart_rate.status is ValueStatus.MISSING and a1.provenance.source_record_id == "activity:a1"
 
 
 def test_mapping_required_and_validated():
@@ -126,7 +126,7 @@ ITEM = {
 def test_json_canonical_import_validates_and_assigns_envelope():
     r = import_file(JSN, data=doc([ITEM]))
     (o,) = r.records
-    assert o.scope.tenant_id == "tenant-a" and o.provenance.source_record_id == "w-1"
+    assert o.scope.tenant_id == "tenant-a" and o.provenance.source_record_id == "wellness:w-1"
     again = import_file(JSN, data=doc([ITEM], note="different file bytes"))
     assert again.records[0].record_id == o.record_id
 

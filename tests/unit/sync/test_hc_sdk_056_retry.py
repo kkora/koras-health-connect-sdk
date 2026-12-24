@@ -64,10 +64,14 @@ def test_capped_attempts_and_backoff_bounds():
     assert [nj.delay(n, TransientError()) for n in (1, 2, 3, 5)] == [1, 2, 4, 10]
 
 
-def test_retry_after_honoured_and_capped():
+def test_retry_after_honoured_and_never_shortened():
     p, slept = policy(max_retry_after_seconds=60)
-    p.call(Flaky([RateLimitedError(retry_after=12), RateLimitedError(retry_after=999)]))
-    assert slept == [12, 60]
+    p.call(Flaky([RateLimitedError(retry_after=12)]))
+    assert slept == [12]
+    p2, slept2 = policy(max_retry_after_seconds=60)
+    with pytest.raises(RateLimitedError):  # waiting less than asked would violate Retry-After: stop instead
+        p2.call(Flaky([RateLimitedError(retry_after=999)]))
+    assert slept2 == []
 
 
 def test_deterministic_with_seeded_rng_and_cancellation_during_wait():
