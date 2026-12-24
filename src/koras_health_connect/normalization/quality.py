@@ -242,6 +242,10 @@ def validate_record(record: CanonicalRecord, *, now: datetime | None = None) -> 
         _sleep(record, c)
     elif isinstance(record, BodyMeasurement):
         _body(record, c)
+    from koras_health_connect.normalization.metrics import domain_issues
+
+    for issue in domain_issues(record):
+        c.add(issue.code, issue.path, issue.severity)
     collected = c.issues
     if c.truncated:
         marker = QualityIssue(code="ISSUES_TRUNCATED", path="<root>", severity=QualitySeverity.WARNING)
