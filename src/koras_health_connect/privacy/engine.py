@@ -50,6 +50,8 @@ class DenyReason(StrEnum):
     PURPOSE_NOT_ALLOWED = "purpose_not_allowed"
     DESTINATION_NOT_ALLOWED = "destination_not_allowed"
     OPERATION_PURPOSE_MISMATCH = "operation_purpose_mismatch"
+    OPERATION_DESTINATION_MISMATCH = "operation_destination_mismatch"
+    REDISTRIBUTION_NOT_ALLOWED = "redistribution_not_allowed"
     LOCATION_NOT_ALLOWED = "location_not_allowed"
     EXTENSION_NOT_ALLOWED = "extension_not_allowed"
     AI_NOT_ALLOWED = "ai_not_allowed"
@@ -72,6 +74,18 @@ OPERATION_PURPOSES: dict[Operation, frozenset[Purpose]] = {
     Operation.CONNECT: frozenset({Purpose.SYNC}),
 }
 
+#: Operation -> destinations it may target.
+OPERATION_DESTINATIONS: dict[Operation, frozenset[Destination]] = {
+    Operation.READ: frozenset({Destination.CONSUMER_STORAGE, Destination.USER_DISPLAY, Destination.USER_EXPORT}),
+    Operation.NORMALIZE: frozenset({Destination.CONSUMER_STORAGE, Destination.USER_DISPLAY, Destination.USER_EXPORT}),
+    Operation.STORE: frozenset({Destination.CONSUMER_STORAGE}),
+    Operation.DISPLAY: frozenset({Destination.USER_DISPLAY}),
+    Operation.EXPORT: frozenset({Destination.USER_EXPORT, Destination.THIRD_PARTY}),
+    Operation.AI_DISCLOSE: frozenset({Destination.AI_ASSISTANT}),
+    Operation.DELETE: frozenset({Destination.CONSUMER_STORAGE}),
+    Operation.CONNECT: frozenset({Destination.CONSUMER_STORAGE}),
+}
+
 _STATUS_REASON = {
     SourceStatus.DISABLED: DenyReason.SOURCE_DISABLED,
     SourceStatus.POLICY_HOLD: DenyReason.SOURCE_POLICY_HOLD,
@@ -89,6 +103,9 @@ class AccessDecision(ContractModel):
     policy_version: str | None = None
     consent_grant_ids: tuple[str, ...] = ()
     context_fingerprint: str
+    required_scope: str | None = None
+    live_access: bool = False
+    upstream: bool = False
     issued_at: datetime
     expires_at: datetime
     seal: Annotated[str, StringConstraints(max_length=128)] | None = Field(default=None, repr=False)
@@ -137,13 +154,16 @@ class PolicyEngine:
         *,
         required_scope: str | None = None,
         live_access: bool = False,
+        upstream: bool = False,
     ) -> AccessDecision:
         now = self._clock.now()
         try:
             cats = frozenset(categories)
             if not isinstance(ctx, RequestContext):
                 return self._deny_raw(operation, now, DenyReason.INVALID_CONTEXT)
-            reasons, policy, grants = self._evaluate(ctx, operation, cats, required_scope, live_access, now)
+            reasons, policy, grants, expiries = self._evaluate(
+                ctx, operation, cats, required_scope, live_access, upstream, now
+            )
         except Exception:  # noqa: BLE001 - fail closed on any evaluation error
             return self._deny_raw(
                 operation, now, DenyReason.POLICY_ERROR, ctx if isinstance(ctx, RequestContext) else None
@@ -158,8 +178,12 @@ class PolicyEngine:
             policy_version=policy.policy_version if policy else None,
             consent_grant_ids=tuple(sorted(grants)),
             context_fingerprint=context_fingerprint(ctx),
+            required_scope=required_scope,
+            live_access=live_access,
+            upstream=upstream,
             issued_at=now,
-            expires_at=now + self._ttl,
+            # A decision never outlives the policy or any contributing consent grant.
+            expires_at=min([now + self._ttl, *expiries]),
         )
         return self._seal(decision) if decision.allowed else decision
 
@@ -171,17 +195,39 @@ class PolicyEngine:
         *,
         required_scope: str | None = None,
         live_access: bool = False,
+        upstream: bool = False,
     ) -> AccessDecision:
-        decision = self.decide(ctx, operation, categories, required_scope=required_scope, live_access=live_access)
+        decision = self.decide(
+            ctx, operation, categories, required_scope=required_scope, live_access=live_access, upstream=upstream
+        )
         if not decision.allowed:
             raise PolicyDeniedError(code=denial_code(decision), details={"reasons": ",".join(decision.reasons)[:256]})
         return decision
 
-    def verify(self, decision: AccessDecision, ctx: RequestContext, *, operation: Operation | None = None) -> bool:
-        """True if ``decision`` is an unexpired ALLOW issued by this engine for ``ctx``."""
+    def verify(
+        self,
+        decision: AccessDecision,
+        ctx: RequestContext,
+        *,
+        operation: Operation | None = None,
+        required_scope: str | None = None,
+        live_access: bool | None = None,
+        upstream: bool | None = None,
+    ) -> bool:
+        """True if ``decision`` is an unexpired ALLOW issued by this engine for ``ctx``.
+
+        Callers pass the scope / live / upstream conditions they need; a decision issued for
+        weaker conditions does not verify.
+        """
         if not decision.allowed or not decision.seal:
             return False
         if operation is not None and decision.operation is not operation:
+            return False
+        if required_scope is not None and decision.required_scope != required_scope:
+            return False
+        if live_access and not decision.live_access:
+            return False
+        if upstream and not decision.upstream:
             return False
         if decision.context_fingerprint != context_fingerprint(ctx) or decision.source_id != ctx.source_id:
             return False
@@ -194,7 +240,14 @@ class PolicyEngine:
         """Verify the seal *and* re-evaluate now (detects revocation or expiry since issue)."""
         if not self.verify(decision, ctx):
             return False
-        return self.decide(ctx, decision.operation, decision.categories).allowed
+        return self.decide(
+            ctx,
+            decision.operation,
+            decision.categories,
+            required_scope=decision.required_scope,
+            live_access=decision.live_access,
+            upstream=decision.upstream,
+        ).allowed
 
     # -- internals ---------------------------------------------------------------------------
     def _evaluate(
@@ -204,25 +257,35 @@ class PolicyEngine:
         cats: frozenset[DataCategory],
         required_scope: str | None,
         live_access: bool,
+        upstream: bool,
         now: datetime,
-    ) -> tuple[list[str], SourcePolicy | None, set[str]]:
+    ) -> tuple[list[str], SourcePolicy | None, set[str], list[datetime]]:
         reasons: list[str] = []
         grants: set[str] = set()
+        expiries: list[datetime] = []
         if not cats:
-            return [DenyReason.NO_CATEGORIES], None, grants
+            return [DenyReason.NO_CATEGORIES], None, grants, expiries
         policy = self._policies.get(ctx.source_id)
         if policy is None:
-            return [DenyReason.UNKNOWN_SOURCE], None, grants
+            return [DenyReason.UNKNOWN_SOURCE], None, grants, expiries
         if policy.status in _STATUS_REASON:
-            return [_STATUS_REASON[policy.status]], policy, grants
+            return [_STATUS_REASON[policy.status]], policy, grants, expiries
         if policy.status is SourceStatus.TEST_ONLY and not self._allow_test_only:
-            return [DenyReason.TEST_ONLY_SOURCE], policy, grants
+            return [DenyReason.TEST_ONLY_SOURCE], policy, grants, expiries
         if not policy.usable:
-            return [DenyReason.SOURCE_DISABLED], policy, grants
+            return [DenyReason.SOURCE_DISABLED], policy, grants, expiries
         if not policy.is_current(now):
-            return [DenyReason.POLICY_NOT_CURRENT], policy, grants
+            return [DenyReason.POLICY_NOT_CURRENT], policy, grants, expiries
+        if policy.expires_at is not None:
+            expiries.append(policy.expires_at)
         if ctx.purpose not in OPERATION_PURPOSES[operation]:
             reasons.append(DenyReason.OPERATION_PURPOSE_MISMATCH)
+        if ctx.destination not in OPERATION_DESTINATIONS[operation]:
+            reasons.append(DenyReason.OPERATION_DESTINATION_MISMATCH)
+        if ctx.destination is Destination.THIRD_PARTY and not policy.redistribution_allowed:
+            reasons.append(DenyReason.REDISTRIBUTION_NOT_ALLOWED)
+        if upstream and not policy.upstream_deletion_allowed:
+            reasons.append(DenyReason.UPSTREAM_NOT_ALLOWED)
         if ctx.purpose not in policy.allowed_purposes:
             reasons.append(DenyReason.PURPOSE_NOT_ALLOWED)
         if ctx.destination not in policy.allowed_destinations:
@@ -240,7 +303,12 @@ class PolicyEngine:
                 reasons.append(DenyReason.AI_NOT_ALLOWED)
             if DataCategory.PROVIDER_EXTENSION in cats and not policy.ai_extensions_allowed:
                 reasons.append(DenyReason.AI_NOT_ALLOWED)
-        if operation is Operation.EXPORT and not policy.export_allowed:
+        exporting = (
+            operation is Operation.EXPORT
+            or ctx.purpose is Purpose.EXPORT
+            or ctx.destination in (Destination.USER_EXPORT, Destination.THIRD_PARTY)
+        )
+        if exporting and not policy.export_allowed:
             reasons.append(DenyReason.EXPORT_NOT_ALLOWED)
         if live_access and not (self._live and policy.live_access and policy.status is SourceStatus.APPROVED):
             reasons.append(DenyReason.LIVE_ACCESS_DISABLED)
@@ -250,9 +318,11 @@ class PolicyEngine:
             cd = self._consent.evaluate(ctx, cat, required_scope=required_scope)
             if cd.allowed and cd.grant_id:
                 grants.add(cd.grant_id)
+                if cd.expires_at is not None:
+                    expiries.append(cd.expires_at)
             else:
                 reasons.append(f"{DenyReason.CONSENT_DENIED}:{cd.reason.value}")
-        return list(dict.fromkeys(reasons)), policy, grants
+        return list(dict.fromkeys(reasons)), policy, grants, expiries
 
     def _deny_raw(
         self, operation: Operation, now: datetime, reason: DenyReason, ctx: RequestContext | None = None
@@ -295,6 +365,7 @@ def denial_code(decision: AccessDecision) -> str:
 
 
 __all__ = [
+    "OPERATION_DESTINATIONS",
     "OPERATION_PURPOSES",
     "AccessDecision",
     "ConsentReason",

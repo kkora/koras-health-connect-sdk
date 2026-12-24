@@ -109,3 +109,48 @@ def test_sign_and_verify_signature_helpers():
     engine, *_ = make_engine()
     sig = engine.sign(b"payload")
     assert engine.verify_signature(b"payload", sig) and not engine.verify_signature(b"other", sig)
+
+
+def test_scope_and_live_conditions_are_sealed_and_rechecked():
+    engine, *_ = make_engine(grant(scopes=["activity.read"]))
+    c = ctx()
+    d = engine.decide(c, Operation.STORE, [DataCategory.ACTIVITY], required_scope="activity.read")
+    assert d.allowed and engine.verify(d, c, required_scope="activity.read")
+    assert not engine.verify(d, c, required_scope="sleep.read")
+    plain = engine.decide(c, Operation.STORE, [DataCategory.ACTIVITY], required_scope="activity.read")
+    assert not engine.verify(plain, c, live_access=True) and not engine.verify(plain, c, upstream=True)
+    assert engine.recheck(d, c)
+
+
+def test_operation_destination_redistribution_and_upstream_rules():
+    engine, *_ = make_engine(grant())
+    store_to_ai = engine.decide(ctx(destination=Destination.AI_ASSISTANT), Operation.STORE, [DataCategory.ACTIVITY])
+    assert DenyReason.OPERATION_DESTINATION_MISMATCH in store_to_ai.reasons
+    third = engine.decide(
+        ctx(purpose=Purpose.EXPORT, destination=Destination.THIRD_PARTY), Operation.EXPORT, [DataCategory.ACTIVITY]
+    )
+    assert DenyReason.REDISTRIBUTION_NOT_ALLOWED in third.reasons
+    up = engine.decide(ctx(purpose=Purpose.DELETION), Operation.DELETE, [DataCategory.ACTIVITY], upstream=True)
+    assert DenyReason.UPSTREAM_NOT_ALLOWED in up.reasons
+
+
+def test_export_gate_applies_by_purpose_and_destination():
+    reg = PolicyRegistry()
+    reg.restrict("synthetic", export_allowed=False)
+    engine, *_ = make_engine(grant(), registry=reg)
+    d = engine.decide(
+        ctx(purpose=Purpose.EXPORT, destination=Destination.USER_EXPORT), Operation.READ, [DataCategory.ACTIVITY]
+    )
+    assert DenyReason.EXPORT_NOT_ALLOWED in d.reasons
+
+
+def test_decision_never_outlives_consent_or_policy():
+    from tests.support.factories import T0
+
+    engine, *_ = make_engine(grant(expires=T0 + timedelta(seconds=10)), decision_ttl=timedelta(hours=1))
+    d = engine.decide(ctx(), Operation.STORE, [DataCategory.ACTIVITY])
+    assert d.expires_at == T0 + timedelta(seconds=10)
+    reg = PolicyRegistry()
+    reg.restrict("synthetic", expires_at=T0 + timedelta(seconds=5))
+    engine2, *_ = make_engine(grant(), registry=reg, decision_ttl=timedelta(hours=1))
+    assert engine2.decide(ctx(), Operation.STORE, [DataCategory.ACTIVITY]).expires_at == T0 + timedelta(seconds=5)
