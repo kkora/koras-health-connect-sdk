@@ -1,0 +1,76 @@
+"""File import entry point (HC-SDK-012..015).
+
+``import_file`` sniffs the format, enforces limits, dispatches to the format parser and runs
+quality validation. It is a pure parse step bound to a request context: authorization,
+persistence and checkpointing happen in the synchronization layer (HC-SDK-051/055).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from koras_health_connect.abstractions.contracts import RequestContext
+from koras_health_connect.core.config import FileLimits
+from koras_health_connect.core.errors import ContractValidationError, HealthConnectError, UnsupportedFormatError
+from koras_health_connect.file_import.base import (
+    ImportContext,
+    ImportFormat,
+    ImportResult,
+    IssueSeverity,
+    read_input,
+    sniff_format,
+)
+from koras_health_connect.models import CanonicalRecord
+from koras_health_connect.models.base import QualityStatus
+from koras_health_connect.models.values import Instant
+from koras_health_connect.normalization.quality import apply_quality
+
+#: Source IDs per format (each has its own SDK-shipped APPROVED_OFFLINE policy).
+SOURCE_FOR_FORMAT = {fmt: f"file.{fmt.value}" for fmt in ImportFormat}
+
+
+def import_file(
+    ctx: RequestContext,
+    *,
+    data: bytes | None = None,
+    path: str | Path | None = None,
+    root: str | Path | None = None,
+    limits: FileLimits | None = None,
+    mapping: object | None = None,
+    ingested_at: Instant | None = None,
+) -> ImportResult:
+    limits = limits or FileLimits()
+    blob = read_input(data=data, path=path, root=root, limits=limits)
+    fmt = sniff_format(blob)
+    if ctx.source_id != SOURCE_FOR_FORMAT[fmt]:
+        raise ContractValidationError(
+            "Context source does not match the detected file format.", details={"detected": fmt.value}
+        )
+    ic = ImportContext(ctx, blob, fmt, limits, ingested_at)
+    records: list[CanonicalRecord]
+    if fmt is ImportFormat.FIT:
+        from koras_health_connect.file_import.fit.mapper import parse_fit
+
+        records = parse_fit(ic, blob)
+    # GPX, TCX, CSV and JSON parsers are added by HC-SDK-013..015.
+    else:  # pragma: no cover - exhaustive
+        raise UnsupportedFormatError()
+    accepted: list[CanonicalRecord] = []
+    rejected = 0
+    for record in records:
+        checked = apply_quality(record)
+        if checked.quality.status is QualityStatus.INVALID:
+            rejected += 1
+            ic.issues.add("RECORD_FAILED_QUALITY", checked.provenance.record_locator or "", IssueSeverity.ERROR)
+            continue
+        accepted.append(checked)
+    return ImportResult(
+        format=fmt,
+        file_fingerprint=ic.fingerprint,
+        records=tuple(accepted),
+        issues=ic.issues.final(),
+        rejected=rejected,
+    )
+
+
+__all__ = ["SOURCE_FOR_FORMAT", "HealthConnectError", "ImportFormat", "ImportResult", "import_file"]

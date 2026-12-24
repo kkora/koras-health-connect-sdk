@@ -41,6 +41,7 @@ class SwimEnvironment(StrEnum):
 class CadenceSemantic(StrEnum):
     RPM = "rpm"  # revolutions per minute (cycling)
     SPM = "spm"  # steps per minute (running/walking)
+    STRIDES_PER_MINUTE = "strides_per_minute"  # one stride = two steps (e.g. FIT running cadence)
     STROKES_PER_MINUTE = "strokes_per_minute"  # swimming/rowing
     UNKNOWN = "unknown"
 

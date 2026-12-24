@@ -25,6 +25,7 @@ class Dimension(StrEnum):
     POWER = "power"
     CADENCE_RPM = "cadence_rpm"
     CADENCE_SPM = "cadence_spm"
+    CADENCE_STRIDES = "cadence_strides"
     TEMPERATURE = "temperature"
     PERCENT = "percent"
     RESPIRATORY_RATE = "respiratory_rate"
@@ -53,6 +54,7 @@ CANONICAL_UNITS: dict[Dimension, str] = {
     Dimension.POWER: "W",
     Dimension.CADENCE_RPM: "rpm",
     Dimension.CADENCE_SPM: "spm",
+    Dimension.CADENCE_STRIDES: "strides/min",
     Dimension.TEMPERATURE: "degC",
     Dimension.PERCENT: "%",
     Dimension.RESPIRATORY_RATE: "breaths/min",
@@ -99,6 +101,7 @@ UNITS: dict[str, UnitDef] = {
     "W": UnitDef(Dimension.POWER, 1.0),
     "rpm": UnitDef(Dimension.CADENCE_RPM, 1.0),
     "spm": UnitDef(Dimension.CADENCE_SPM, 1.0),
+    "strides/min": UnitDef(Dimension.CADENCE_STRIDES, 1.0),  # deliberately not convertible to spm
     "degC": UnitDef(Dimension.TEMPERATURE, 1.0),
     "degF": UnitDef(Dimension.TEMPERATURE, 5.0 / 9.0, -32.0 * 5.0 / 9.0),
     "%": UnitDef(Dimension.PERCENT, 1.0),
