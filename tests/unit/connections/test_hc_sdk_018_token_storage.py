@@ -78,3 +78,13 @@ def test_vault_error_and_corrupt_record_typed():
     store = TokenStore(Broken(), production=False)
     with pytest.raises(IntegrityError):
         store.get(K1)
+
+
+def test_put_never_resets_version_so_stale_rotation_fails():
+    store = TokenStore(AesGcmVault(AesGcmVault.generate_key()), production=True)
+    store.put(K1, tokens())
+    store.rotate(K1, 1, tokens("v2"))
+    store.put(K1, tokens("reauthorized", version=1))  # re-authorization writes a fresh set
+    assert store.get(K1).version == 3
+    with pytest.raises(ConcurrencyConflictError):
+        store.rotate(K1, 1, tokens("stale-refresh"))

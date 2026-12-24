@@ -88,7 +88,8 @@ class _Pending(ContractModel):
 
 
 def _fingerprint(ctx: RequestContext) -> str:
-    return hashlib.sha256("\x1f".join((ctx.tenant_id, ctx.subject_id, ctx.source_id)).encode()).hexdigest()
+    parts = (ctx.tenant_id, ctx.subject_id, ctx.source_id, ctx.connection_id or "")
+    return hashlib.sha256("\x1f".join(parts).encode()).hexdigest()
 
 
 def _pkce() -> tuple[str, str]:
@@ -148,6 +149,9 @@ class OAuthClient:
             raise PolicyDeniedError(code="HC-POL-002", details={"reason": "provider_not_enabled"})
 
     def begin(self, ctx: RequestContext, connection_id: str) -> AuthorizationRequest:
+        if ctx.connection_id is not None and ctx.connection_id != connection_id:
+            raise AuthorizationError("Context is bound to a different connection.")
+        ctx = ctx.model_copy(update={"connection_id": connection_id})  # one source of truth for the target
         self._authorize(ctx)
         state = secrets.token_urlsafe(32)
         params = {
@@ -179,6 +183,10 @@ class OAuthClient:
     ) -> ConnectionKey:
         with self._lock:
             pending = self._pending.pop(state, None)  # single use, even on failure
+        if pending is not None:
+            if ctx.connection_id is not None and ctx.connection_id != pending.connection_id:
+                raise AuthorizationError(code="HC-AUTH-003", details={"reason": "connection_mismatch"})
+            ctx = ctx.model_copy(update={"connection_id": pending.connection_id})
         if pending is None or not hmac.compare_digest(pending.ctx_fingerprint, _fingerprint(ctx)):
             raise AuthorizationError(code="HC-AUTH-003", details={"reason": "state_mismatch"})
         if self._sdk.clock.now() >= pending.expires_at:
@@ -210,7 +218,9 @@ class OAuthClient:
         self._tokens.put(key, tokens, ctx=ctx)
         return key
 
-    def refresh_grant(self, refresh_token: SecretStr) -> TokenSet:
+    def refresh_grant(self, ctx: RequestContext, refresh_token: SecretStr, granted_scopes: frozenset[str]) -> TokenSet:
+        """Exchange a refresh token. Authorization is re-checked and only previously granted scopes are accepted."""
+        self._authorize(ctx)
         form = {
             "grant_type": "refresh_token",
             "refresh_token": refresh_token.get_secret_value(),
@@ -218,7 +228,7 @@ class OAuthClient:
         }
         if self.config.client_secret is not None:
             form["client_secret"] = self.config.client_secret.get_secret_value()
-        return self._exchange(form, requested=self.config.scopes, previous_refresh=refresh_token)
+        return self._exchange(form, requested=granted_scopes or self.config.scopes, previous_refresh=refresh_token)
 
     def _exchange(
         self, form: dict[str, str], *, requested: frozenset[str], previous_refresh: SecretStr | None = None

@@ -114,3 +114,13 @@ def test_default_transport_never_contacts_network():
             scopes=frozenset(),
         )
     _ = timedelta(0)
+
+
+def test_flow_bound_to_one_connection():
+    sdk, tokens, transport, oauth, *_ = setup()
+    with pytest.raises(AuthorizationError):
+        oauth.begin(ctx(source="example_cloud", connection="conn-9"), "conn-1")
+    req = oauth.begin(c(), "conn-1")
+    transport.add("POST", f"{BASE}/token", token_ok())
+    with pytest.raises(AuthorizationError):
+        oauth.complete(ctx(source="example_cloud", connection="conn-2"), state=req.state, redirect_uri=CB, code="x")

@@ -78,6 +78,16 @@ class TokenStore:
             self._audit.record(ctx, action, OperationOutcome.SUCCESS)
 
     def put(self, key: ConnectionKey, tokens: TokenSet, *, ctx: RequestContext | None = None) -> None:
+        """Store a token set. If one exists the version always advances (never resets), so a stale
+        ``rotate`` cannot succeed after a re-authorization (no ABA)."""
+        with self._lock:
+            current = self.get(key)
+            if current is not None and tokens.version <= current.version:
+                tokens = tokens.validated_copy(version=current.version + 1)
+            self._write(key, tokens)
+        self._audit_event(ctx, AuditAction.TOKEN_STORED)
+
+    def _write(self, key: ConnectionKey, tokens: TokenSet) -> None:
         blob = json.dumps(
             {
                 "a": tokens.access_token.get_secret_value(),
@@ -88,9 +98,7 @@ class TokenStore:
                 "v": tokens.version,
             }
         ).encode()
-        with self._lock:
-            self._vault.put(self._slot(key), blob)
-        self._audit_event(ctx, AuditAction.TOKEN_STORED)
+        self._vault.put(self._slot(key), blob)
 
     def get(self, key: ConnectionKey) -> TokenSet | None:
         with self._lock:
@@ -130,7 +138,7 @@ class TokenStore:
             if current.version != expected_version:
                 raise ConcurrencyConflictError("Token was rotated concurrently.")
             rotated = new.validated_copy(version=expected_version + 1)
-            self.put(key, rotated)
+            self._write(key, rotated)
         self._audit_event(ctx, AuditAction.TOKEN_ROTATED)
         return rotated
 
