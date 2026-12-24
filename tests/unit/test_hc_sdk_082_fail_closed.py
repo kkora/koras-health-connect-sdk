@@ -105,10 +105,47 @@ def test_recheck_detects_revocation():
     assert engine.verify(d, c) and not engine.recheck(d, c)
 
 
-def test_sign_and_verify_signature_helpers():
-    engine, *_ = make_engine()
-    sig = engine.sign(b"payload")
-    assert engine.verify_signature(b"payload", sig) and not engine.verify_signature(b"other", sig)
+def test_decisions_cannot_be_forged_through_public_engine_api():
+    """Regression (independent review #1): no public path produces a valid seal for a hand-made decision."""
+    import hashlib
+    import hmac
+    import uuid
+    from datetime import timedelta
+
+    from tests.support.factories import T0
+
+    engine, *_ = make_engine()  # no consent at all
+    c = ctx()
+    assert not engine.decide(c, Operation.READ, [DataCategory.WORKOUT]).allowed
+    assert not hasattr(engine, "sign") and not hasattr(engine, "verify_signature")
+    from koras_health_connect.privacy.engine import AccessDecision, context_fingerprint
+
+    forged = AccessDecision(
+        decision_id=uuid.uuid4().hex,
+        allowed=True,
+        operation=Operation.READ,
+        source_id="synthetic",
+        categories=frozenset({DataCategory.WORKOUT}),
+        context_fingerprint=context_fingerprint(c),
+        issued_at=T0,
+        expires_at=T0 + timedelta(days=365),
+    )
+    payload = forged.canonical_bytes()
+    with pytest.raises(PolicyDeniedError):
+        engine.bind_read(forged, c, payload, live_access=False)  # binding refuses unverified decisions
+    guess = forged.model_copy(update={"seal": hmac.new(b"x" * 32, payload, hashlib.sha256).hexdigest()})
+    assert not engine.verify(guess, c)
+    short = forged.model_copy(update={"expires_at": T0 + timedelta(minutes=1)})
+    assert not engine.verify(short, c)
+
+
+def test_overlong_decision_lifetime_rejected_even_with_valid_seal():
+    from datetime import timedelta
+
+    engine, *_ = make_engine(grant(), decision_ttl=timedelta(minutes=5))
+    d = engine.decide(ctx(), Operation.STORE, [DataCategory.ACTIVITY])
+    stretched = d.model_copy(update={"expires_at": d.issued_at + timedelta(days=1)})
+    assert engine.verify(d, ctx()) and not engine.verify(stretched, ctx())
 
 
 def test_scope_and_live_conditions_are_sealed_and_rechecked():

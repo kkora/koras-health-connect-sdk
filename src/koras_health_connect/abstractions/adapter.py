@@ -129,13 +129,24 @@ class SyncPage(ContractModel):
 
 
 class ReadAuthority(Protocol):
-    """What an adapter needs from the policy engine to verify a request (engine implements it)."""
+    """What an adapter needs from the policy engine (implemented by ``PolicyEngine``)."""
 
-    def verify(self, decision: AccessDecision, ctx: RequestContext, *, operation: Operation | None = None) -> bool: ...
+    def verify(
+        self,
+        decision: AccessDecision,
+        ctx: RequestContext,
+        *,
+        operation: Operation | None = None,
+        required_scope: str | None = None,
+        live_access: bool | None = None,
+        upstream: bool | None = None,
+    ) -> bool: ...
 
-    def verify_signature(self, payload: bytes, signature: str) -> bool: ...
+    def bind_read(self, decision: AccessDecision, ctx: RequestContext, payload: bytes, *, live_access: bool) -> str: ...
 
-    def sign(self, payload: bytes) -> str: ...
+    def verify_binding(self, payload: bytes, binding: str) -> bool: ...
+
+    def extension_namespaces(self, source_id: str) -> frozenset[str]: ...
 
 
 class AuthorizedReadRequest(ContractModel):
@@ -184,9 +195,9 @@ class ProviderAdapter(ABC):
         desc = self.descriptor
         ctx, query, decision = request.context, request.query, request.decision
         payload = AuthorizedReadRequest.binding_payload(ctx, query, decision, desc.adapter_id)
-        if not authority.verify(decision, ctx, operation=Operation.READ) or not authority.verify_signature(
-            payload, request.binding
-        ):
+        if not authority.verify(
+            decision, ctx, operation=Operation.READ, live_access=desc.requires_network or None
+        ) or not authority.verify_binding(payload, request.binding):
             raise PolicyDeniedError("Read request is not authorized for this adapter.")
         if ctx.source_id != desc.source_id or not query.categories <= decision.categories:
             raise PolicyDeniedError("Read request scope does not match its authorization.")
@@ -217,18 +228,31 @@ class ProviderAdapter(ABC):
                 raise IntegrityError("Adapter returned a record outside the request scope.")
             if record.provenance.source_id != self.descriptor.source_id:
                 raise IntegrityError("Adapter returned a record with foreign provenance.")
-            if not record.required_categories - {DataCategory.PROVIDER_EXTENSION} <= request.decision.categories:
+            if not record.required_categories <= request.decision.categories:
                 raise IntegrityError("Adapter returned data outside the authorized categories.")
+            if record.extensions:
+                allowed = self._authority.extension_namespaces(ctx.source_id) if self._authority else frozenset()
+                if any(e.namespace not in allowed for e in record.extensions):
+                    raise IntegrityError("Adapter returned an unapproved provider extension.")
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}(adapter_id={self.descriptor.adapter_id!r})"
 
 
 def authorize_read(
-    authority: ReadAuthority, decision: AccessDecision, ctx: RequestContext, query: ReadQuery, adapter_id: str
+    authority: ReadAuthority,
+    decision: AccessDecision,
+    ctx: RequestContext,
+    query: ReadQuery,
+    adapter_id: str,
+    *,
+    live_access: bool = False,
 ) -> AuthorizedReadRequest:
-    """Build a sealed read request from an ALLOW decision (used by the SDK facade only)."""
+    """Build a sealed read request. The authority verifies the decision before binding it."""
     if not decision.allowed:
         raise PolicyDeniedError()
+    if not query.categories <= decision.categories:
+        raise PolicyDeniedError("Query exceeds the authorized categories.")
     payload = AuthorizedReadRequest.binding_payload(ctx, query, decision, adapter_id)
-    return AuthorizedReadRequest(context=ctx, query=query, decision=decision, binding=authority.sign(payload))
+    binding = authority.bind_read(decision, ctx, payload, live_access=live_access)
+    return AuthorizedReadRequest(context=ctx, query=query, decision=decision, binding=binding)

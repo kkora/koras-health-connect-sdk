@@ -139,7 +139,10 @@ class PolicyEngine:
         self._allow_test_only = allow_test_only_sources
         self._live = live_network_allowed
         self._ttl = decision_ttl
-        self._key = secrets.token_bytes(32)
+        master = secrets.token_bytes(32)
+        # Domain-separated keys: a decision seal can never be produced through the read-binding path.
+        self._seal_key = hmac.new(master, b"koras-hc/decision-seal/v1", hashlib.sha256).digest()
+        self._bind_key = hmac.new(master, b"koras-hc/read-binding/v1", hashlib.sha256).digest()
 
     @property
     def policies(self) -> PolicyRegistry:
@@ -233,7 +236,9 @@ class PolicyEngine:
             return False
         if self._clock.now() >= decision.expires_at:
             return False
-        expected = hmac.new(self._key, decision.canonical_bytes(), hashlib.sha256).hexdigest()
+        if decision.expires_at - decision.issued_at > self._ttl:
+            return False  # lifetime longer than this engine ever issues
+        expected = hmac.new(self._seal_key, decision.canonical_bytes(), hashlib.sha256).hexdigest()
         return hmac.compare_digest(expected, decision.seal)
 
     def recheck(self, decision: AccessDecision, ctx: RequestContext) -> bool:
@@ -340,15 +345,22 @@ class PolicyEngine:
         )
 
     def _seal(self, decision: AccessDecision) -> AccessDecision:
-        sig = hmac.new(self._key, decision.canonical_bytes(), hashlib.sha256).hexdigest()
+        sig = hmac.new(self._seal_key, decision.canonical_bytes(), hashlib.sha256).hexdigest()
         return decision.model_copy(update={"seal": sig})
 
-    def sign(self, payload: bytes) -> str:
-        """HMAC helper for components that bind data to this engine (e.g. sealed read requests)."""
-        return hmac.new(self._key, payload, hashlib.sha256).hexdigest()
+    def bind_read(self, decision: AccessDecision, ctx: RequestContext, payload: bytes, *, live_access: bool) -> str:
+        """Bind a read request to a decision. Only verified READ decisions issued by this engine can be bound."""
+        if not self.verify(decision, ctx, operation=Operation.READ, live_access=live_access or None):
+            raise PolicyDeniedError("Decision cannot authorize this read.")
+        return hmac.new(self._bind_key, payload, hashlib.sha256).hexdigest()
 
-    def verify_signature(self, payload: bytes, signature: str) -> bool:
-        return hmac.compare_digest(self.sign(payload), signature)
+    def verify_binding(self, payload: bytes, binding: str) -> bool:
+        expected = hmac.new(self._bind_key, payload, hashlib.sha256).hexdigest()
+        return hmac.compare_digest(expected, binding)
+
+    def extension_namespaces(self, source_id: str) -> frozenset[str]:
+        policy = self._policies.get(source_id)
+        return policy.extension_namespaces if policy is not None and policy.usable else frozenset()
 
 
 def denial_code(decision: AccessDecision) -> str:

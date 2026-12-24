@@ -179,15 +179,23 @@ def run_contract_suite(factory: Callable[[], ProviderAdapter], *, max_pages: int
         decision = sdk.engine.decide(ctx, Operation.READ, cats)
         forged = AuthorizedReadRequest(context=ctx, query=query, decision=decision, binding="0" * 64)
         check("deny.forged_binding", _raises_policy(lambda: adapter.read_page(forged)))
-        other_sdk, _ = HealthConnect.synthetic(clock=clock)
+        # A second SDK with the same policy *and* a valid grant: its seal must still be refused.
+        other_sdk, other_verifier = HealthConnect.synthetic(clock=clock, policies=PolicyRegistry([*baseline, policy]))
+        other_sdk.consent_store.put(other_verifier.sign(grant.validated_copy(signature=None)))
         foreign_decision = other_sdk.engine.decide(ctx, Operation.READ, cats)
         from koras_health_connect.abstractions.adapter import authorize_read
 
-        if foreign_decision.allowed:
+        if not foreign_decision.allowed:
+            check("deny.foreign_engine_seal", False, "harness could not obtain a foreign ALLOW decision")
+        else:
             foreign = authorize_read(other_sdk.engine, foreign_decision, ctx, query, desc.adapter_id)
             check("deny.foreign_engine_seal", _raises_policy(lambda: adapter.read_page(foreign)))
-        else:
-            check("deny.foreign_engine_seal", True, "foreign engine denied (no consent)")
+        # A correctly bound request whose decision has since expired must be refused.
+        valid = sdk.engine.decide(ctx, Operation.READ, cats)
+        bound = authorize_read(sdk.engine, valid, ctx, query, desc.adapter_id)
+        clock.advance(seconds=sdk.config.decision_ttl_seconds + 1)
+        check("deny.expired_decision", _raises_policy(lambda: adapter.read_page(bound)))
+        clock.set(_NOW)
         check("deny.non_request_object", _raises_policy(lambda: adapter.read_page(query)))  # type: ignore[arg-type]
         denied_ctx = ctx.model_copy(update={"subject_id": "contract-other-subject"})
         check("deny.missing_consent", _raises_policy(lambda: sdk.read_page(denied_ctx, query)))
