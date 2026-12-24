@@ -130,7 +130,8 @@ def missing() -> MeasuredValue:
     return MeasuredValue.missing()
 
 
-Measured = Annotated[MeasuredValue, Field(default_factory=MeasuredValue.missing)]
+#: Shared immutable default for measurement fields that the source did not report.
+MISSING = MeasuredValue.missing()
 
 
 def classifier_for(record_cls: type[CanonicalRecord]) -> FieldClassifier:

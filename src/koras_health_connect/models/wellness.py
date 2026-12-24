@@ -13,7 +13,8 @@ from typing import Annotated, ClassVar, Literal, Self
 from pydantic import Field, StringConstraints, model_validator
 
 from koras_health_connect.abstractions.contracts import DataCategory
-from koras_health_connect.models.base import CanonicalRecord, Measured, ScoreScale, SourceLabel
+from koras_health_connect.models.base import MISSING, CanonicalRecord, ScoreScale, SourceLabel
+from koras_health_connect.models.values import MeasuredValue
 from koras_health_connect.privacy.classification import Sensitivity
 
 
@@ -86,7 +87,7 @@ class WellnessObservation(CanonicalRecord):
     source_metric_name: SourceLabel | None = None
     kind: ObservationKind
     aggregation: Aggregation = Aggregation.UNKNOWN
-    value: Measured
+    value: MeasuredValue = MISSING
     method: SourceLabel | None = None  # e.g. "rmssd", "sdnn", "bia"; None = unknown
     scale: ScoreScale | None = None
     context: dict[_ContextKey, _ContextVal] = Field(default_factory=dict, max_length=16)

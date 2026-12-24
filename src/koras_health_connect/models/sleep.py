@@ -13,8 +13,8 @@ from typing import ClassVar, Literal, Self
 from pydantic import Field, model_validator
 
 from koras_health_connect.abstractions.contracts import ContractModel, DataCategory
-from koras_health_connect.models.base import CanonicalRecord, Measured, SourceLabel
-from koras_health_connect.models.values import TimeInterval
+from koras_health_connect.models.base import MISSING, CanonicalRecord, SourceLabel
+from koras_health_connect.models.values import MeasuredValue, TimeInterval
 from koras_health_connect.privacy.classification import Sensitivity
 
 
@@ -42,7 +42,7 @@ class SleepStage(ContractModel):
 
 class StageTotal(ContractModel):
     stage: SleepStageType
-    duration: Measured
+    duration: MeasuredValue = MISSING
 
 
 class SleepSession(CanonicalRecord):
@@ -52,8 +52,8 @@ class SleepSession(CanonicalRecord):
     record_type: Literal["sleep"] = "sleep"
     is_nap: bool | None = None
     stages: tuple[SleepStage, ...] = Field(default=(), max_length=10_000)
-    reported_total_sleep: Measured
-    reported_time_in_bed: Measured
+    reported_total_sleep: MeasuredValue = MISSING
+    reported_time_in_bed: MeasuredValue = MISSING
     reported_stage_totals: tuple[StageTotal, ...] = Field(default=(), max_length=16)
 
     @model_validator(mode="after")

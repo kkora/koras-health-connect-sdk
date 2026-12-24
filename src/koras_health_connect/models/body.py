@@ -12,7 +12,8 @@ from typing import ClassVar, Literal, Self
 from pydantic import model_validator
 
 from koras_health_connect.abstractions.contracts import DataCategory
-from koras_health_connect.models.base import CanonicalRecord, Measured, SourceLabel
+from koras_health_connect.models.base import MISSING, CanonicalRecord, SourceLabel
+from koras_health_connect.models.values import MeasuredValue
 from koras_health_connect.normalization.units import Dimension, dimension_of
 from koras_health_connect.privacy.classification import Sensitivity
 
@@ -52,7 +53,7 @@ class BodyMeasurement(CanonicalRecord):
     record_type: Literal["body"] = "body"
     metric: BodyMetric
     source_metric_name: SourceLabel | None = None
-    value: Measured
+    value: MeasuredValue = MISSING
     method: SourceLabel | None = None  # e.g. "bia", "dexa", "scale"; None = unknown
 
     @model_validator(mode="after")

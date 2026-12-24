@@ -15,8 +15,8 @@ from pydantic import Field, field_validator, model_validator
 
 from koras_health_connect.abstractions.contracts import ContractModel, DataCategory
 from koras_health_connect.models.activity import CadenceSemantic
-from koras_health_connect.models.base import CanonicalRecord, Measured, SourceLabel
-from koras_health_connect.models.values import Instant, TimeInterval
+from koras_health_connect.models.base import MISSING, CanonicalRecord, SourceLabel
+from koras_health_connect.models.values import Instant, MeasuredValue, TimeInterval
 from koras_health_connect.privacy.classification import Sensitivity
 
 
@@ -35,15 +35,15 @@ class Lap(ContractModel):
     source_lap_id: SourceLabel | None = None
     interval: TimeInterval
     trigger: LapTrigger = LapTrigger.UNKNOWN
-    elapsed_time: Measured
-    moving_time: Measured
-    distance: Measured
-    energy: Measured
-    avg_heart_rate: Measured
-    max_heart_rate: Measured
-    avg_speed: Measured
-    avg_power: Measured
-    avg_cadence: Measured
+    elapsed_time: MeasuredValue = MISSING
+    moving_time: MeasuredValue = MISSING
+    distance: MeasuredValue = MISSING
+    energy: MeasuredValue = MISSING
+    avg_heart_rate: MeasuredValue = MISSING
+    max_heart_rate: MeasuredValue = MISSING
+    avg_speed: MeasuredValue = MISSING
+    avg_power: MeasuredValue = MISSING
+    avg_cadence: MeasuredValue = MISSING
 
 
 def _finite(v: float | None) -> float | None:
@@ -97,7 +97,7 @@ class SwimLength(ContractModel):
     interval: TimeInterval
     stroke_type: SourceLabel | None = None
     strokes: int | None = Field(default=None, ge=0)
-    length: Measured
+    length: MeasuredValue = MISSING
 
 
 class StrengthSetType(StrEnum):
@@ -113,8 +113,8 @@ class StrengthSet(ContractModel):
     exercise_name: SourceLabel | None = None
     exercise_category: SourceLabel | None = None
     repetitions: int | None = Field(default=None, ge=0, le=10_000)
-    load: Measured
-    duration: Measured
+    load: MeasuredValue = MISSING
+    duration: MeasuredValue = MISSING
     interval: TimeInterval | None = None
 
 

@@ -13,7 +13,8 @@ from typing import ClassVar, Literal, Self
 from pydantic import Field, model_validator
 
 from koras_health_connect.abstractions.contracts import DataCategory
-from koras_health_connect.models.base import CanonicalRecord, Measured, SourceLabel
+from koras_health_connect.models.base import MISSING, CanonicalRecord, SourceLabel
+from koras_health_connect.models.values import MeasuredValue
 from koras_health_connect.privacy.classification import Sensitivity
 
 
@@ -53,23 +54,23 @@ class ActivityRecord(CanonicalRecord):
     source_sport: SourceLabel | None = None
     sub_sport: SourceLabel | None = None
     indoor: bool | None = None
-    elapsed_time: Measured
-    moving_time: Measured
-    distance: Measured
-    active_energy: Measured
-    total_energy: Measured
-    avg_heart_rate: Measured
-    max_heart_rate: Measured
-    avg_speed: Measured
-    max_speed: Measured
-    avg_power: Measured
-    max_power: Measured
-    avg_cadence: Measured
+    elapsed_time: MeasuredValue = MISSING
+    moving_time: MeasuredValue = MISSING
+    distance: MeasuredValue = MISSING
+    active_energy: MeasuredValue = MISSING
+    total_energy: MeasuredValue = MISSING
+    avg_heart_rate: MeasuredValue = MISSING
+    max_heart_rate: MeasuredValue = MISSING
+    avg_speed: MeasuredValue = MISSING
+    max_speed: MeasuredValue = MISSING
+    avg_power: MeasuredValue = MISSING
+    max_power: MeasuredValue = MISSING
+    avg_cadence: MeasuredValue = MISSING
     cadence_semantic: CadenceSemantic = CadenceSemantic.UNKNOWN
-    total_ascent: Measured
-    total_descent: Measured
+    total_ascent: MeasuredValue = MISSING
+    total_descent: MeasuredValue = MISSING
     swim_environment: SwimEnvironment | None = None
-    pool_length: Measured
+    pool_length: MeasuredValue = MISSING
     parent_activity_id: str | None = None
     leg_index: int | None = Field(default=None, ge=0, le=64)
     workout_id: str | None = None
