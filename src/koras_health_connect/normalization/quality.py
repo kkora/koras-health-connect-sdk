@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import itertools
 from collections.abc import Iterable
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from pydantic import ValidationError
@@ -52,33 +52,46 @@ PLAUSIBLE: dict[str, tuple[float, float]] = {
 }
 MAX_ACTIVITY_DURATION = timedelta(days=10)
 FUTURE_TOLERANCE = timedelta(days=1)
+_ONE_SECOND = timedelta(seconds=1)
 
 
 class _Collector:
-    """Collects issues. Storage is capped, but error *detection* is not: ``has_error`` is set for
-    every error even when the issue itself is not stored, so truncation can never fail open.
-    Errors are stored preferentially over warnings."""
+    """Collects issues with O(1) adds.
 
-    MAX_STORED = 256
+    Storage is capped, but error *detection* is not: ``has_error`` is set for every error even
+    when the issue is not stored, so truncation never fails open. Errors and warnings are kept
+    in separate lists; warnings are only stored while capacity remains after errors.
+    """
+
+    MAX_STORED = 255
 
     def __init__(self) -> None:
-        self.issues: list[QualityIssue] = []
+        self.errors: list[QualityIssue] = []
+        self.warnings: list[QualityIssue] = []
         self.has_error = False
         self.dropped = 0
 
+    @property
+    def issues(self) -> list[QualityIssue]:
+        room = max(0, self.MAX_STORED - len(self.errors))
+        return self.errors + self.warnings[:room]
+
+    @property
+    def errors_full(self) -> bool:
+        return len(self.errors) >= self.MAX_STORED
+
     def add(self, code: str, path: str, severity: QualitySeverity = QualitySeverity.ERROR) -> None:
-        issue = QualityIssue(code=code, path=path[:128], severity=severity)
         if severity is QualitySeverity.ERROR:
             self.has_error = True
-        if len(self.issues) < self.MAX_STORED - 1:  # reserve one slot for the truncation marker
-            self.issues.append(issue)
-            return
-        self.dropped += 1
-        if severity is QualitySeverity.ERROR:
-            for i, existing in enumerate(self.issues):
-                if existing.severity is QualitySeverity.WARNING:
-                    self.issues[i] = issue
-                    return
+            if self.errors_full:
+                self.dropped += 1
+                return
+            self.errors.append(QualityIssue(code=code, path=path[:128], severity=severity))
+        else:
+            if len(self.warnings) >= self.MAX_STORED:
+                self.dropped += 1
+                return
+            self.warnings.append(QualityIssue(code=code, path=path[:128], severity=severity))
 
     def range(self, mv: MeasuredValue | float | None, key: str, path: str) -> None:
         value = mv.value if isinstance(mv, MeasuredValue) else mv
@@ -89,11 +102,11 @@ class _Collector:
             self.add("OUT_OF_RANGE", path)
 
 
-def _temporal(record: CanonicalRecord, c: _Collector, now: datetime | None) -> None:
+def _temporal(record: CanonicalRecord, c: _Collector, now: datetime) -> None:
     start = record.interval.start
     if start.utc_is_assumed or (record.interval.end is not None and record.interval.end.utc_is_assumed):
         c.add("ZONE_UNKNOWN", "interval", QualitySeverity.WARNING)
-    if now is not None and start.utc > now + FUTURE_TOLERANCE:
+    if (start.utc - now) > FUTURE_TOLERANCE:
         c.add("FUTURE_TIMESTAMP", "interval.start")
 
 
@@ -135,7 +148,7 @@ def _workout(w: WorkoutRecord, c: _Collector) -> None:
         if last is not None and s.time.utc < last:
             c.add("SAMPLES_UNORDERED", "samples", QualitySeverity.WARNING)
         last = s.time.utc
-        if s.time.utc < start - timedelta(seconds=1) or (end and s.time.utc > end + timedelta(seconds=1)):
+        if (start - s.time.utc) > _ONE_SECOND or (end is not None and (s.time.utc - end) > _ONE_SECOND):
             c.add("SAMPLE_OUTSIDE_INTERVAL", p, QualitySeverity.WARNING)
         c.range(s.heart_rate, "heart_rate", f"{p}.heart_rate")
         c.range(s.speed, "speed", f"{p}.speed")
@@ -145,6 +158,8 @@ def _workout(w: WorkoutRecord, c: _Collector) -> None:
         c.range(s.temperature, "temperature", f"{p}.temperature")
         if s.distance is not None and s.distance < 0:
             c.add("OUT_OF_RANGE", f"{p}.distance")
+        if c.errors_full:
+            break  # verdict is already INVALID and storage is full of errors
     prev_end = None
     for i, lap in enumerate(w.laps):
         if prev_end is not None and lap.interval.start.utc < prev_end:
@@ -204,7 +219,11 @@ def _body(b: BodyMeasurement, c: _Collector) -> None:
 
 
 def validate_record(record: CanonicalRecord, *, now: datetime | None = None) -> QualityReport:
-    """Run semantic checks and return a deterministic report (issues sorted by path, code)."""
+    """Run semantic checks and return a deterministic report (issues sorted by path, code).
+
+    ``now`` defaults to the current UTC time so the future-timestamp check always runs.
+    """
+    now = now or datetime.now(UTC)
     c = _Collector()
     _temporal(record, c, now)
     if isinstance(record, ActivityRecord):
@@ -247,7 +266,9 @@ def ensure_trusted(record: CanonicalRecord, *, now: datetime | None = None) -> N
         raise ContractValidationError("Record failed quality validation.", details={"codes": codes})
 
 
-def validate_payload[R: CanonicalRecord](model: type[R], data: Any) -> tuple[R | None, tuple[QualityIssue, ...]]:
+def validate_payload[R: CanonicalRecord](
+    model: type[R], data: Any, *, now: datetime | None = None
+) -> tuple[R | None, tuple[QualityIssue, ...]]:
     """Validate untrusted input against a schema without exposing values in the result."""
     try:
         record = model.model_validate(data)
@@ -261,8 +282,12 @@ def validate_payload[R: CanonicalRecord](model: type[R], data: Any) -> tuple[R |
             for e in exc.errors()[:64]
         )
         return None, issues
-    # Caller-supplied quality is discarded and recomputed.
-    return apply_quality(record), ()
+    # Caller-supplied quality is discarded and recomputed; semantic-check failures become issues.
+    try:
+        return apply_quality(record, now=now), ()
+    except Exception:  # noqa: BLE001 - untrusted input must never raise past this boundary
+        issue = QualityIssue(code="SEMANTIC_CHECK_FAILED", path="<root>", severity=QualitySeverity.ERROR)
+        return None, (issue,)
 
 
 def summarize(reports: Iterable[QualityReport]) -> dict[str, int]:

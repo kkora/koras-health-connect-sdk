@@ -149,3 +149,32 @@ def test_caller_supplied_quality_is_never_trusted():
     data = forged.to_json_dict()
     rec, _ = validate_payload(ActivityRecord, data)
     assert rec is not None and rec.quality.status is QualityStatus.INVALID
+
+
+def test_future_check_runs_without_explicit_now_and_instant_range_bounded():
+    from datetime import UTC, datetime
+
+    from pydantic import ValidationError
+
+    from koras_health_connect.models.values import Instant, ZoneStatus
+
+    future = Instant(utc=datetime(2199, 1, 1, tzinfo=UTC), zone_status=ZoneStatus.UTC_REPORTED)
+    a = ActivityRecord(**envelope(interval=TimeInterval(start=future)))
+    assert "FUTURE_TIMESTAMP" in codes(validate_record(a))
+    with pytest.raises(ValidationError):
+        Instant(utc=datetime(9999, 12, 31, tzinfo=UTC), zone_status=ZoneStatus.UTC_REPORTED)
+
+
+def test_many_errors_bounded_time():
+    import time
+
+    act = ActivityRecord(**envelope("a"))
+    w = WorkoutRecord(
+        **envelope("w", interval=interval(0, 100000)),
+        activity_id=act.record_id,
+        samples=tuple(Sample(time=instant(i), heart_rate=999.0, power=-5.0) for i in range(20000)),
+    )
+    start = time.perf_counter()
+    report = validate_record(w)
+    assert time.perf_counter() - start < 2.0
+    assert report.status is QualityStatus.INVALID and len(report.issues) <= 256

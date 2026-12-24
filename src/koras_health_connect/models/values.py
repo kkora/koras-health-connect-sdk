@@ -76,6 +76,11 @@ def measure(value: float | None, unit: str) -> MeasuredValue:
     return MeasuredValue(value=canonical, unit=cunit, original_value=value, original_unit=resolve_unit(unit))
 
 
+#: Supported instant range; keeps datetime arithmetic far from overflow.
+MIN_INSTANT = datetime(1900, 1, 1, tzinfo=UTC)
+MAX_INSTANT = datetime(2200, 1, 1, tzinfo=UTC)
+
+
 class ZoneStatus(StrEnum):
     KNOWN_ZONE = "known_zone"  # IANA zone known
     OFFSET_ONLY = "offset_only"  # fixed UTC offset known, zone unknown
@@ -103,7 +108,10 @@ class Instant(ContractModel):
     def _utc(cls, v: datetime) -> datetime:
         if v.tzinfo is None or v.utcoffset() != timedelta(0):
             raise ValueError("utc must be timezone-aware UTC")
-        return v.astimezone(UTC)
+        v = v.astimezone(UTC)
+        if not MIN_INSTANT <= v <= MAX_INSTANT:
+            raise ValueError("instant outside supported range (1900-2200)")
+        return v
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
