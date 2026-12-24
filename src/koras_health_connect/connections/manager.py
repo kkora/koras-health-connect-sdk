@@ -187,6 +187,8 @@ class ConnectionManager:
         self._locks: dict[tuple[str, str, str], threading.Lock] = {}
         self._lock = threading.RLock()
         self._revokers: dict[str, OAuthClient] = {}
+        self._digest_key = secrets.token_bytes(32)
+        self._issued: dict[tuple[str, str, str], str] = {}  # keyed digests of tokens handed out, never values
         sdk.revocation.on_revoke(self._on_consent_revoked)
 
     def register_revoker(self, oauth: OAuthClient) -> None:
@@ -325,6 +327,7 @@ class ConnectionManager:
         *,
         margin_seconds: float = 60.0,
         rejected_token: str | None = None,
+        rejected_digest: str | None = None,
     ) -> str:
         """Return a valid access token, refreshing at most once concurrently per connection.
 
@@ -340,7 +343,9 @@ class ConnectionManager:
             if current is None:
                 raise ReauthorizationRequiredError()
             value = current.access_token.get_secret_value()
-            rejected = rejected_token is not None and hmac.compare_digest(value, rejected_token)
+            rejected = (rejected_token is not None and hmac.compare_digest(value, rejected_token)) or (
+                rejected_digest is not None and hmac.compare_digest(self._token_digest(value), rejected_digest)
+            )
             if not rejected and not current.expired(self._sdk.clock.now(), margin_seconds):
                 return value  # still valid, or another caller already refreshed
             if current.refresh_token is None:
@@ -363,19 +368,21 @@ class ConnectionManager:
             self._set(ctx, state=ConnectionState.CONNECTED, last_error_code=None)
             return rotated.access_token.get_secret_value()
 
+    def _token_digest(self, value: str) -> str:
+        return hmac.new(self._digest_key, value.encode(), hashlib.sha256).hexdigest()
+
     def token_provider(self, oauth: OAuthClient) -> Callable[[RequestContext, bool], str]:
         """A ``CloudProviderAdapter`` token callback: ``force`` (after a 401) refreshes the token last handed out
-        for that connection, once, even if it has not reached its expiry time."""
-        issued: dict[tuple[str, str, str], str] = {}
-        guard = threading.Lock()
+        for that connection, once, even if it has not reached its expiry time. Only a keyed digest of the
+        issued token is remembered, and it is dropped on revocation."""
 
         def provide(ctx: RequestContext, force: bool) -> str:
             k = self._key(ctx)
-            with guard:
-                last = issued.get(k) if force else None
-            token = self.access_token(ctx, oauth, rejected_token=last)
-            with guard:
-                issued[k] = token
+            with self._lock:
+                last = self._issued.get(k) if force else None
+            token = self.access_token(ctx, oauth, rejected_digest=last)
+            with self._lock:
+                self._issued[k] = self._token_digest(token)
             return token
 
         return provide
@@ -389,6 +396,8 @@ class ConnectionManager:
             key = ConnectionKey.from_context(ctx)
             tokens = self._read_tokens(key) if upstream else None
             self._tokens.delete(key, ctx=ctx)
+            with self._lock:
+                self._issued.pop(self._key(ctx), None)
             account_ref = self.accounts.unbind(ctx) or conn.account_ref
             # Persist the local revocation before any network call so a slow or failing provider cannot delay it.
             conn = self._set(
@@ -462,6 +471,8 @@ class ConnectionManager:
                     lock = self._locks.setdefault(ckey, threading.Lock())
                 with lock:  # serialized with refresh so a refresh cannot flip the state back
                     tokens = self._read_tokens(key) if revoker is not None else None
+                    with self._lock:
+                        self._issued.pop(ckey, None)
                     if tokens is not None:
                         pending.append((ctx, tokens))  # queued first: a failed local delete must not skip upstream
                     try:
@@ -533,6 +544,8 @@ class ConnectionManager:
                     raise ReauthorizationRequiredError()
             except HealthConnectError:
                 self._tokens.delete(key)  # never keep a token obtained for a rejected reconnect
+                with self._lock:
+                    self._issued.pop(self._key(ctx), None)
                 self._set(ctx, state=ConnectionState.REAUTH_REQUIRED, last_error_code="HC-AUTH-003")
                 raise
             return self._set(

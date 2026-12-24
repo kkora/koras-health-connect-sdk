@@ -121,6 +121,7 @@ def map_provider_error(resp: HttpResponse) -> HealthConnectError:
 
 class OAuthClient:
     MAX_PENDING = 10_000  # outstanding authorization flows per client
+    MAX_PENDING_PER_CONTEXT = 5
 
     def __init__(
         self,
@@ -173,7 +174,11 @@ class OAuthClient:
         with self._lock:
             for stale in [k for k, v in self._pending.items() if v.expires_at <= now]:
                 del self._pending[stale]  # abandoned flows never accumulate
-            if len(self._pending) >= self.MAX_PENDING:
+            fingerprint = _fingerprint(ctx)
+            mine = [k for k, v in self._pending.items() if v.ctx_fingerprint == fingerprint]
+            for oldest in mine[: max(0, len(mine) - self.MAX_PENDING_PER_CONTEXT + 1)]:
+                del self._pending[oldest]  # a context only ever displaces its own oldest flows
+            if len(self._pending) >= self.MAX_PENDING:  # memory backstop across many contexts
                 raise RateLimitedError(details={"reason": "too_many_pending_authorizations"})
             self._pending[state] = _Pending(
                 ctx_fingerprint=_fingerprint(ctx),

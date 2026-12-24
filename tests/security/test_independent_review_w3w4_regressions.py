@@ -309,3 +309,31 @@ def test_impossible_wellness_values_are_invalid(metric, value, unit, method):
 
     record = obs(metric, value, unit, rid="bad", method=method)
     assert status(record) == "invalid" and "OUT_OF_RANGE" in codes(record)
+
+
+@pytest.mark.feature("HC-SDK-016")
+def test_one_context_cannot_exhaust_pending_flows_for_others():
+    from tests.support.factories import ctx
+
+    sdk, tokens, transport, oauth, clock = _oauth_env()
+    first = oauth.begin(ctx(source="example_cloud"), "conn-1")
+    for _ in range(oauth.MAX_PENDING_PER_CONTEXT + 3):
+        oauth.begin(ctx(source="example_cloud"), "conn-1")
+    assert oauth.pending_count() == oauth.MAX_PENDING_PER_CONTEXT  # only its own oldest flows were displaced
+    from koras_health_connect.core.errors import AuthorizationError
+
+    with pytest.raises(AuthorizationError):
+        oauth.complete(
+            ctx(source="example_cloud"), state=first.state, redirect_uri="https://consumer.test/callback", code="c"
+        )
+
+
+@pytest.mark.feature("HC-SDK-017")
+def test_token_provider_remembers_digests_only_and_forgets_them_on_revocation():
+    e = cloud_env()
+    provide = e["manager"].token_provider(e["oauth"])
+    token = provide(e["ctx"], False)
+    remembered = list(e["manager"]._issued.values())
+    assert remembered and token not in remembered and all(len(d) == 64 for d in remembered)
+    e["manager"].revoke(e["ctx"])
+    assert e["manager"]._issued == {}
