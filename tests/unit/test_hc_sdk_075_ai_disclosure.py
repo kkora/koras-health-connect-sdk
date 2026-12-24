@@ -153,11 +153,26 @@ def test_link_ids_quality_issues_and_unlisted_extensions_never_disclosed():
 def test_include_paths_also_limit_extensions():
     reg = PolicyRegistry()
     base = reg.get("synthetic")
-    custom = base.validated_copy(ai_extensions_allowed=True,
-                                 ai_disclosure_categories=base.ai_disclosure_categories | {DataCategory.PROVIDER_EXTENSION},
-                                 policy_version="ext-ai")
+    custom = base.validated_copy(
+        ai_extensions_allowed=True,
+        ai_disclosure_categories=base.ai_disclosure_categories | {DataCategory.PROVIDER_EXTENSION},
+        policy_version="ext-ai",
+    )
     engine, *_ = make_engine(grant(), registry=PolicyRegistry([custom]))
     d = AIDisclosureGate(engine).evaluate(ctx(**AI), records()[:1], include_paths=["distance"])
     assert "extensions" not in d.payload[0]
     d2 = AIDisclosureGate(engine).evaluate(ctx(**AI), records()[:1], include_paths=["distance", "extensions"])
     assert "extensions" in d2.payload[0]
+
+
+def test_narrow_extension_paths_fail_closed():
+    reg = PolicyRegistry()
+    base = reg.get("synthetic")
+    custom = base.validated_copy(
+        ai_extensions_allowed=True,
+        ai_disclosure_categories=base.ai_disclosure_categories | {DataCategory.PROVIDER_EXTENSION},
+        policy_version="ext-ai",
+    )
+    engine, *_ = make_engine(grant(), registry=PolicyRegistry([custom]))
+    d = AIDisclosureGate(engine).evaluate(ctx(**AI), records()[:1], include_paths=["extensions[].namespace"])
+    assert "extensions" not in d.payload[0]

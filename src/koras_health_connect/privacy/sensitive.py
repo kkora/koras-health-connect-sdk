@@ -125,7 +125,8 @@ def disclosure_projection(
         body["provenance"] = {k: v for k, v in body["provenance"].items() if k in keep}
     namespaces = set(allowed_extension_namespaces)
     includes = tuple(include_paths) if include_paths is not None else None
-    extensions_selected = includes is None or any(p == "extensions" or p.startswith("extensions") for p in includes)
+    # Only an explicit whole-extension selection counts; narrower or unknown paths fail closed.
+    extensions_selected = includes is None or any(p in ("extensions", "extensions[]") for p in includes)
     if DataCategory.PROVIDER_EXTENSION in cats and namespaces and extensions_selected:
         exts = [e.to_json_dict() for e in record.extensions if e.namespace in namespaces]
         if exts:
