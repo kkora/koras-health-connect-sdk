@@ -52,7 +52,7 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Formal acceptance | NOT_ACCEPTED |
 | Distribution readiness | NOT_READY |
 | Final status | BLOCKED_EXTERNAL_PERMISSION |
-| Mapped tests (executed) | 4 (4 passed) |
-| Commits | `dd878d2b993f` |
-| Implementation paths | `src/koras_health_connect/providers/catalog.py` |
+| Mapped tests (executed) | 5 (5 passed) |
+| Commits | `dd878d2b993f`, `31dced25a31d`, `0a8756b17541`, `9f62533b7b79`, `8a005411cf9c` |
+| Implementation paths | `samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json`, `src/koras_health_connect/providers/catalog.py`, `tooling/build_registers.py`, `tooling/provider_onboarding/build_package.py`, `tooling/provider_onboarding/spec_onboarding.py`, `tooling/render_onboarding_guide.py` |
 

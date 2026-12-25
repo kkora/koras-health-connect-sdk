@@ -1,15 +1,15 @@
 {
  "environment": {
-  "python": "3.13.7",
-  "platform": "Windows-11-10.0.26200-SP0",
-  "generated_at": "2026-12-24T22:59:04+00:00",
-  "git_head": "39a7c042c446",
+  "python": "3.12.10",
+  "platform": "macOS-27.0-arm64-arm-64bit",
+  "generated_at": "2026-12-25T23:27:02+00:00",
+  "git_head": "483614274446",
   "junit": {
-   "timestamp": "2026-12-24T17:39:26.619143-05:00",
+   "timestamp": "2026-12-25T18:26:58.603329-05:00",
    "totals": {
-    "passed": 826
+    "passed": 938
    },
-   "file": "build\\test-results\\junit.xml"
+   "file": "junit.xml"
   }
  },
  "features": [
@@ -17,6 +17,10 @@
    "id": "HC-SDK-001",
    "evidence_id": "E-HC-SDK-001",
    "tests": [
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_public_package_contains_no_garmin_personal_or_fit_material",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-001]",
      "outcome": "passed"
@@ -39,10 +43,35 @@
      "sha": "dd878d2b993f",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    },
+    {
+     "sha": "31dced25a31d",
+     "type": "docs",
+     "subject": "docs(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-"
+    },
+    {
+     "sha": "0a8756b17541",
+     "type": "feat",
+     "subject": "feat(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-SDK-012): ad"
+    },
+    {
+     "sha": "9f62533b7b79",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-"
+    },
+    {
+     "sha": "8a005411cf9c",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): record onboard"
     }
    ],
    "implementation_paths": [
-    "src/koras_health_connect/providers/catalog.py"
+    "samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json",
+    "src/koras_health_connect/providers/catalog.py",
+    "tooling/build_registers.py",
+    "tooling/provider_onboarding/build_package.py",
+    "tooling/provider_onboarding/spec_onboarding.py",
+    "tooling/render_onboarding_guide.py"
    ],
    "dependencies": [
     "HC-SDK-083",
@@ -64,6 +93,10 @@
    "id": "HC-SDK-002",
    "evidence_id": "E-HC-SDK-002",
    "tests": [
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_held_and_documentation_only_providers_have_no_requests",
+     "outcome": "passed"
+    },
     {
      "test": "tests.reference_api.test_reference_api::test_held_and_blocked_providers_are_refused[strava]",
      "outcome": "passed"
@@ -125,6 +158,54 @@
      "outcome": "passed"
     },
     {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad0]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad1]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad2]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad3]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[com.example]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad5]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad6]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad7]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad8]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad9]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad10]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad11]",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-002]",
      "outcome": "passed"
     },
@@ -147,14 +228,38 @@
      "sha": "293d5517c302",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-021, HC-SDK-024, HC-SDK-002, HC-SDK-007): harden revocation, reconnection and held-family matching"
+    },
+    {
+     "sha": "31dced25a31d",
+     "type": "docs",
+     "subject": "docs(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-"
+    },
+    {
+     "sha": "0a8756b17541",
+     "type": "feat",
+     "subject": "feat(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-SDK-012): ad"
+    },
+    {
+     "sha": "9f62533b7b79",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-"
+    },
+    {
+     "sha": "c690cb192ee9",
+     "type": "docs",
+     "subject": "docs(HC-SDK-002, HC-SDK-007): review the Strava and Oura policy holds"
     }
    ],
    "implementation_paths": [
+    "samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json",
     "src/koras_health_connect/authentication/transport.py",
     "src/koras_health_connect/connections/manager.py",
     "src/koras_health_connect/privacy/engine.py",
     "src/koras_health_connect/privacy/source_policy.py",
-    "src/koras_health_connect/providers/catalog.py"
+    "src/koras_health_connect/providers/catalog.py",
+    "tooling/provider_onboarding/build_package.py",
+    "tooling/provider_onboarding/spec_onboarding.py",
+    "tooling/render_onboarding_guide.py"
    ],
    "dependencies": [
     "HC-SDK-083",
@@ -172,6 +277,22 @@
    "id": "HC-SDK-003",
    "evidence_id": "E-HC-SDK-003",
    "tests": [
+    {
+     "test": "tests.unit.mobile.test_native_bridge_interop::test_native_envelope_is_accepted_and_tampering_is_refused[ios_healthkit]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_bridge_interop::test_native_records_need_an_allowlisted_origin[ios_healthkit]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_bridge_interop::test_same_synthetic_measurements_give_the_same_canonical_values_on_every_platform",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_bridge_interop::test_signature_vector_shared_with_the_native_tests",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.mobile.test_native_handoff::test_authorized_records_map_with_source_time_and_provenance[HC-SDK-003]",
      "outcome": "passed"
@@ -194,6 +315,78 @@
     },
     {
      "test": "tests.unit.mobile.test_native_handoff::test_unknown_types_and_wrong_units_rejected_per_record[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[None-ORIGIN_MISSING-HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[  -ORIGIN_MISSING-HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.strava-ORIGIN_POLICY_HOLD-HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[COM.STRAVA.stravaride-ORIGIN_POLICY_HOLD-HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.ouraring.oura-ORIGIN_POLICY_HOLD-HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.\\uff53trava-ORIGIN_POLICY_HOLD-HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.unknown.app-ORIGIN_NOT_ALLOWED-HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.example.synthetic.tracker.evil-ORIGIN_NOT_ALLOWED-HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_origin_allowlist_is_empty_by_default_and_origin_is_kept_in_lineage[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_hrv_method_is_fixed_by_platform_type_and_vo2_method_stays_unknown[ios_healthkit-apple_healthkit-HKQuantityTypeIdentifierHeartRateVariabilitySDNN-hrv_ms-48.5-hrv-sdnn]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_hrv_method_is_fixed_by_platform_type_and_vo2_method_stays_unknown[ios_healthkit-apple_healthkit-HKQuantityTypeIdentifierVO2Max-mL/kg/min-47.2-vo2_max-None]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_active_energy_needs_its_own_consent_category",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_tampered_oversized_and_non_finite_payloads_are_rejected",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_apple_device_uuid_is_dropped_and_odd_spellings_are_refused",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-010]",
      "outcome": "passed"
     },
     {
@@ -224,6 +417,41 @@
      "sha": "e31ae4c73567",
      "type": "fix",
      "subject": "fix(HC-SDK-003, HC-SDK-004, HC-SDK-010, HC-SDK-024): bound handoff freshness and replay; gate all handoff output; two-phase consent revocati"
+    },
+    {
+     "sha": "31dced25a31d",
+     "type": "docs",
+     "subject": "docs(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-"
+    },
+    {
+     "sha": "0a8756b17541",
+     "type": "feat",
+     "subject": "feat(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-SDK-012): ad"
+    },
+    {
+     "sha": "9f62533b7b79",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-"
+    },
+    {
+     "sha": "28b3729e8388",
+     "type": "feat",
+     "subject": "feat(HC-SDK-074, HC-SDK-003, HC-SDK-004, HC-SDK-010): require an allowlisted writing app for on-device records (handoff 1.1, ADR-015)"
+    },
+    {
+     "sha": "48fd9ae58f43",
+     "type": "feat",
+     "subject": "feat(HC-SDK-003): build and test the HealthKit bridge, with origin policy and a simulator test app"
+    },
+    {
+     "sha": "6c34c2ae53d3",
+     "type": "test",
+     "subject": "test(HC-SDK-003, HC-SDK-004, HC-SDK-010): check Swift and Kotlin envelopes against the Python receiver"
+    },
+    {
+     "sha": "8a005411cf9c",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): record onboard"
     }
    ],
    "implementation_paths": [
@@ -236,13 +464,29 @@
     "mobile/ios/Package.swift",
     "mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift",
     "mobile/ios/Sources/KorasHealthConnectBridge/HealthKitBridge.swift",
+    "mobile/ios/Sources/KorasHealthConnectBridge/HealthKitMapper.swift",
+    "mobile/ios/Sources/KorasHealthConnectBridge/OriginPolicy.swift",
+    "mobile/ios/TestApp/KorasBridgeTestApp.xcodeproj/project.pbxproj",
+    "mobile/ios/TestApp/KorasBridgeTestApp.xcodeproj/xcshareddata/xcschemes/KorasBridgeTestApp.xcscheme",
+    "mobile/ios/TestApp/KorasBridgeTestApp/KorasBridgeTestApp.entitlements",
+    "mobile/ios/TestApp/KorasBridgeTestApp/SimulatorSeed.swift",
+    "mobile/ios/TestApp/KorasBridgeTestApp/TestApp.swift",
+    "mobile/ios/TestApp/KorasBridgeTestAppUITests/HealthKitFlowTests.swift",
     "mobile/ios/Tests/KorasHealthConnectBridgeTests/HandoffSignerTests.swift",
+    "mobile/ios/Tests/KorasHealthConnectBridgeTests/HealthKitMappingTests.swift",
+    "samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json",
     "schemas/v1/native-handoff.schema.json",
     "src/koras_health_connect/connections/manager.py",
     "src/koras_health_connect/mobile/__init__.py",
     "src/koras_health_connect/mobile/handoff.py",
+    "src/koras_health_connect/privacy/source_policy.py",
     "src/koras_health_connect/providers/catalog.py",
-    "tooling/export_schemas.py"
+    "tooling/build_registers.py",
+    "tooling/export_schemas.py",
+    "tooling/native_checks.py",
+    "tooling/provider_onboarding/build_package.py",
+    "tooling/provider_onboarding/spec_onboarding.py",
+    "tooling/render_onboarding_guide.py"
    ],
    "dependencies": [
     "HC-SDK-083",
@@ -263,6 +507,22 @@
    "id": "HC-SDK-004",
    "evidence_id": "E-HC-SDK-004",
    "tests": [
+    {
+     "test": "tests.unit.mobile.test_native_bridge_interop::test_native_envelope_is_accepted_and_tampering_is_refused[android_health_connect]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_bridge_interop::test_native_records_need_an_allowlisted_origin[android_health_connect]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_bridge_interop::test_same_synthetic_measurements_give_the_same_canonical_values_on_every_platform",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_bridge_interop::test_signature_vector_shared_with_the_native_tests",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.mobile.test_native_handoff::test_authorized_records_map_with_source_time_and_provenance[HC-SDK-004]",
      "outcome": "passed"
@@ -308,6 +568,82 @@
      "outcome": "passed"
     },
     {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[None-ORIGIN_MISSING-HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[  -ORIGIN_MISSING-HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.strava-ORIGIN_POLICY_HOLD-HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[COM.STRAVA.stravaride-ORIGIN_POLICY_HOLD-HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.ouraring.oura-ORIGIN_POLICY_HOLD-HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.\\uff53trava-ORIGIN_POLICY_HOLD-HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.unknown.app-ORIGIN_NOT_ALLOWED-HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.example.synthetic.tracker.evil-ORIGIN_NOT_ALLOWED-HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_origin_allowlist_is_empty_by_default_and_origin_is_kept_in_lineage[HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_version_1_0_envelopes_parse_but_their_originless_records_fail_closed",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_hrv_method_is_fixed_by_platform_type_and_vo2_method_stays_unknown[android_health_connect-android_health_connect-HeartRateVariabilityRmssdRecord-hrv_ms-41.0-hrv-rmssd]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_hrv_method_is_fixed_by_platform_type_and_vo2_method_stays_unknown[android_health_connect-android_health_connect-Vo2MaxRecord-mL/kg/min-45.0-vo2_max-None]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_active_energy_needs_its_own_consent_category",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_tampered_oversized_and_non_finite_payloads_are_rejected",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_odd_signatures_and_deep_nesting_raise_typed_errors",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-004]",
      "outcome": "passed"
     },
@@ -340,25 +676,84 @@
      "sha": "e04f283babde",
      "type": "fix",
      "subject": "fix(HC-SDK-004, HC-SDK-024): authorize handoff deletions against all granted categories; refuse when replay guard is full; queue upstream re"
+    },
+    {
+     "sha": "31dced25a31d",
+     "type": "docs",
+     "subject": "docs(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-"
+    },
+    {
+     "sha": "0a8756b17541",
+     "type": "feat",
+     "subject": "feat(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-SDK-012): ad"
+    },
+    {
+     "sha": "9f62533b7b79",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-"
+    },
+    {
+     "sha": "28b3729e8388",
+     "type": "feat",
+     "subject": "feat(HC-SDK-074, HC-SDK-003, HC-SDK-004, HC-SDK-010): require an allowlisted writing app for on-device records (handoff 1.1, ADR-015)"
+    },
+    {
+     "sha": "5d3dce8ce613",
+     "type": "feat",
+     "subject": "feat(HC-SDK-004, HC-SDK-010): build and test the Health Connect bridge and the vendor-neutral Samsung interface"
+    },
+    {
+     "sha": "6c34c2ae53d3",
+     "type": "test",
+     "subject": "test(HC-SDK-003, HC-SDK-004, HC-SDK-010): check Swift and Kotlin envelopes against the Python receiver"
+    },
+    {
+     "sha": "8a005411cf9c",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): record onboard"
     }
    ],
    "implementation_paths": [
     "mobile/README.md",
     "mobile/android/build.gradle.kts",
+    "mobile/android/gradle.properties",
+    "mobile/android/gradle/wrapper/gradle-wrapper.properties",
+    "mobile/android/settings.gradle.kts",
+    "mobile/android/src/androidTest/AndroidManifest.xml",
+    "mobile/android/src/androidTest/kotlin/com/koras/healthconnect/bridge/HealthConnectDeviceTest.kt",
+    "mobile/android/src/main/AndroidManifest.xml",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectBridge.kt",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectMapper.kt",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/OriginPolicy.kt",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/samsung/SamsungHealthBridge.kt",
     "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HandoffSignerTest.kt",
+    "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HealthConnectBridgeTest.kt",
+    "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/OriginPolicyTest.kt",
+    "mobile/android/testapp/build.gradle.kts",
+    "mobile/android/testapp/src/main/AndroidManifest.xml",
+    "mobile/android/testapp/src/main/kotlin/com/koras/healthconnect/testapp/MainActivity.kt",
+    "mobile/android/testapp/src/main/kotlin/com/koras/healthconnect/testapp/RationaleActivity.kt",
+    "mobile/android/testapp/src/main/res/values/strings.xml",
+    "mobile/android/testapp/src/main/res/xml/backup_rules.xml",
+    "mobile/android/testapp/src/main/res/xml/data_extraction_rules.xml",
     "mobile/ios/Package.swift",
     "mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift",
     "mobile/ios/Sources/KorasHealthConnectBridge/HealthKitBridge.swift",
     "mobile/ios/Tests/KorasHealthConnectBridgeTests/HandoffSignerTests.swift",
+    "samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json",
     "schemas/v1/native-handoff.schema.json",
     "src/koras_health_connect/connections/manager.py",
     "src/koras_health_connect/mobile/__init__.py",
     "src/koras_health_connect/mobile/handoff.py",
+    "src/koras_health_connect/privacy/source_policy.py",
     "src/koras_health_connect/providers/catalog.py",
-    "tooling/export_schemas.py"
+    "tooling/build_registers.py",
+    "tooling/export_schemas.py",
+    "tooling/native_checks.py",
+    "tooling/provider_onboarding/build_package.py",
+    "tooling/provider_onboarding/spec_onboarding.py",
+    "tooling/render_onboarding_guide.py"
    ],
    "dependencies": [
     "HC-SDK-083",
@@ -379,6 +774,10 @@
    "id": "HC-SDK-005",
    "evidence_id": "E-HC-SDK-005",
    "tests": [
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_google_collection_uses_pkce_browser_callback_vault_and_exact_readonly_scopes",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-005]",
      "outcome": "passed"
@@ -401,10 +800,45 @@
      "sha": "dd878d2b993f",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    },
+    {
+     "sha": "31dced25a31d",
+     "type": "docs",
+     "subject": "docs(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-"
+    },
+    {
+     "sha": "a6b405112aca",
+     "type": "feat",
+     "subject": "feat(HC-SDK-005, HC-SDK-090): add Google Health Development Postman collection and package generator"
+    },
+    {
+     "sha": "1235deb7c3c0",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-005): add Postman onboarding guide, Vault setup, registration walkthrough, capability matrix and status tracker"
+    },
+    {
+     "sha": "9f62533b7b79",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-"
+    },
+    {
+     "sha": "8a005411cf9c",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): record onboard"
     }
    ],
    "implementation_paths": [
-    "src/koras_health_connect/providers/catalog.py"
+    "samples/provider_onboarding/postman/koras-google-health-development.postman_collection.json",
+    "samples/provider_onboarding/postman/koras-provider-onboarding.template.postman_environment.json",
+    "src/koras_health_connect/providers/catalog.py",
+    "tooling/build_registers.py",
+    "tooling/provider_onboarding/assertions.py",
+    "tooling/provider_onboarding/build_package.py",
+    "tooling/provider_onboarding/postman_lib.py",
+    "tooling/provider_onboarding/spec_environment.py",
+    "tooling/provider_onboarding/spec_google_health.py",
+    "tooling/provider_onboarding/validate.py",
+    "tooling/render_onboarding_guide.py"
    ],
    "dependencies": [
     "HC-SDK-083",
@@ -448,10 +882,35 @@
      "sha": "dd878d2b993f",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    },
+    {
+     "sha": "31dced25a31d",
+     "type": "docs",
+     "subject": "docs(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-"
+    },
+    {
+     "sha": "0a8756b17541",
+     "type": "feat",
+     "subject": "feat(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-SDK-012): ad"
+    },
+    {
+     "sha": "9f62533b7b79",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-"
+    },
+    {
+     "sha": "8a005411cf9c",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): record onboard"
     }
    ],
    "implementation_paths": [
-    "src/koras_health_connect/providers/catalog.py"
+    "samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json",
+    "src/koras_health_connect/providers/catalog.py",
+    "tooling/build_registers.py",
+    "tooling/provider_onboarding/build_package.py",
+    "tooling/provider_onboarding/spec_onboarding.py",
+    "tooling/render_onboarding_guide.py"
    ],
    "dependencies": [
     "HC-SDK-083",
@@ -474,6 +933,10 @@
    "id": "HC-SDK-007",
    "evidence_id": "E-HC-SDK-007",
    "tests": [
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_held_and_documentation_only_providers_have_no_requests",
+     "outcome": "passed"
+    },
     {
      "test": "tests.reference_api.test_reference_api::test_held_and_blocked_providers_are_refused[strava]",
      "outcome": "passed"
@@ -535,6 +998,54 @@
      "outcome": "passed"
     },
     {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad0]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad1]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad2]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad3]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[com.example]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad5]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad6]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad7]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad8]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad9]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad10]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad11]",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-007]",
      "outcome": "passed"
     },
@@ -557,14 +1068,38 @@
      "sha": "293d5517c302",
      "type": "fix",
      "subject": "fix(HC-SDK-016, HC-SDK-021, HC-SDK-024, HC-SDK-002, HC-SDK-007): harden revocation, reconnection and held-family matching"
+    },
+    {
+     "sha": "31dced25a31d",
+     "type": "docs",
+     "subject": "docs(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-"
+    },
+    {
+     "sha": "0a8756b17541",
+     "type": "feat",
+     "subject": "feat(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-SDK-012): ad"
+    },
+    {
+     "sha": "9f62533b7b79",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-"
+    },
+    {
+     "sha": "c690cb192ee9",
+     "type": "docs",
+     "subject": "docs(HC-SDK-002, HC-SDK-007): review the Strava and Oura policy holds"
     }
    ],
    "implementation_paths": [
+    "samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json",
     "src/koras_health_connect/authentication/transport.py",
     "src/koras_health_connect/connections/manager.py",
     "src/koras_health_connect/privacy/engine.py",
     "src/koras_health_connect/privacy/source_policy.py",
-    "src/koras_health_connect/providers/catalog.py"
+    "src/koras_health_connect/providers/catalog.py",
+    "tooling/provider_onboarding/build_package.py",
+    "tooling/provider_onboarding/spec_onboarding.py",
+    "tooling/render_onboarding_guide.py"
    ],
    "dependencies": [
     "HC-SDK-083",
@@ -604,10 +1139,35 @@
      "sha": "dd878d2b993f",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    },
+    {
+     "sha": "31dced25a31d",
+     "type": "docs",
+     "subject": "docs(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-"
+    },
+    {
+     "sha": "0a8756b17541",
+     "type": "feat",
+     "subject": "feat(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-SDK-012): ad"
+    },
+    {
+     "sha": "9f62533b7b79",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-"
+    },
+    {
+     "sha": "8a005411cf9c",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): record onboard"
     }
    ],
    "implementation_paths": [
-    "src/koras_health_connect/providers/catalog.py"
+    "samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json",
+    "src/koras_health_connect/providers/catalog.py",
+    "tooling/build_registers.py",
+    "tooling/provider_onboarding/build_package.py",
+    "tooling/provider_onboarding/spec_onboarding.py",
+    "tooling/render_onboarding_guide.py"
    ],
    "dependencies": [
     "HC-SDK-083",
@@ -651,10 +1211,35 @@
      "sha": "dd878d2b993f",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    },
+    {
+     "sha": "31dced25a31d",
+     "type": "docs",
+     "subject": "docs(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-"
+    },
+    {
+     "sha": "0a8756b17541",
+     "type": "feat",
+     "subject": "feat(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-SDK-012): ad"
+    },
+    {
+     "sha": "9f62533b7b79",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-"
+    },
+    {
+     "sha": "8a005411cf9c",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): record onboard"
     }
    ],
    "implementation_paths": [
-    "src/koras_health_connect/providers/catalog.py"
+    "samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json",
+    "src/koras_health_connect/providers/catalog.py",
+    "tooling/build_registers.py",
+    "tooling/provider_onboarding/build_package.py",
+    "tooling/provider_onboarding/spec_onboarding.py",
+    "tooling/render_onboarding_guide.py"
    ],
    "dependencies": [
     "HC-SDK-083",
@@ -677,6 +1262,18 @@
    "evidence_id": "E-HC-SDK-010",
    "tests": [
     {
+     "test": "tests.unit.mobile.test_native_bridge_interop::test_native_envelope_is_accepted_and_tampering_is_refused[samsung_health]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_bridge_interop::test_native_records_need_an_allowlisted_origin[samsung_health]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_bridge_interop::test_same_synthetic_measurements_give_the_same_canonical_values_on_every_platform",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.unit.mobile.test_native_handoff::test_authorized_records_map_with_source_time_and_provenance[HC-SDK-010]",
      "outcome": "passed"
     },
@@ -698,6 +1295,62 @@
     },
     {
      "test": "tests.unit.mobile.test_native_handoff::test_unknown_types_and_wrong_units_rejected_per_record[HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[None-ORIGIN_MISSING-HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[  -ORIGIN_MISSING-HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.strava-ORIGIN_POLICY_HOLD-HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[COM.STRAVA.stravaride-ORIGIN_POLICY_HOLD-HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.ouraring.oura-ORIGIN_POLICY_HOLD-HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.\\uff53trava-ORIGIN_POLICY_HOLD-HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.unknown.app-ORIGIN_NOT_ALLOWED-HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_unknown_and_missing_origins_are_refused[com.example.synthetic.tracker.evil-ORIGIN_NOT_ALLOWED-HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_origin_allowlist_is_empty_by_default_and_origin_is_kept_in_lineage[HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_tampered_oversized_and_non_finite_payloads_are_rejected",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-010]",
      "outcome": "passed"
     },
     {
@@ -728,25 +1381,84 @@
      "sha": "e31ae4c73567",
      "type": "fix",
      "subject": "fix(HC-SDK-003, HC-SDK-004, HC-SDK-010, HC-SDK-024): bound handoff freshness and replay; gate all handoff output; two-phase consent revocati"
+    },
+    {
+     "sha": "31dced25a31d",
+     "type": "docs",
+     "subject": "docs(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-"
+    },
+    {
+     "sha": "0a8756b17541",
+     "type": "feat",
+     "subject": "feat(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-SDK-012): ad"
+    },
+    {
+     "sha": "9f62533b7b79",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-"
+    },
+    {
+     "sha": "28b3729e8388",
+     "type": "feat",
+     "subject": "feat(HC-SDK-074, HC-SDK-003, HC-SDK-004, HC-SDK-010): require an allowlisted writing app for on-device records (handoff 1.1, ADR-015)"
+    },
+    {
+     "sha": "5d3dce8ce613",
+     "type": "feat",
+     "subject": "feat(HC-SDK-004, HC-SDK-010): build and test the Health Connect bridge and the vendor-neutral Samsung interface"
+    },
+    {
+     "sha": "6c34c2ae53d3",
+     "type": "test",
+     "subject": "test(HC-SDK-003, HC-SDK-004, HC-SDK-010): check Swift and Kotlin envelopes against the Python receiver"
+    },
+    {
+     "sha": "8a005411cf9c",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): record onboard"
     }
    ],
    "implementation_paths": [
     "mobile/README.md",
     "mobile/android/build.gradle.kts",
+    "mobile/android/gradle.properties",
+    "mobile/android/gradle/wrapper/gradle-wrapper.properties",
+    "mobile/android/settings.gradle.kts",
+    "mobile/android/src/androidTest/AndroidManifest.xml",
+    "mobile/android/src/androidTest/kotlin/com/koras/healthconnect/bridge/HealthConnectDeviceTest.kt",
+    "mobile/android/src/main/AndroidManifest.xml",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectBridge.kt",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectMapper.kt",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/OriginPolicy.kt",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/samsung/SamsungHealthBridge.kt",
     "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HandoffSignerTest.kt",
+    "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HealthConnectBridgeTest.kt",
+    "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/OriginPolicyTest.kt",
+    "mobile/android/testapp/build.gradle.kts",
+    "mobile/android/testapp/src/main/AndroidManifest.xml",
+    "mobile/android/testapp/src/main/kotlin/com/koras/healthconnect/testapp/MainActivity.kt",
+    "mobile/android/testapp/src/main/kotlin/com/koras/healthconnect/testapp/RationaleActivity.kt",
+    "mobile/android/testapp/src/main/res/values/strings.xml",
+    "mobile/android/testapp/src/main/res/xml/backup_rules.xml",
+    "mobile/android/testapp/src/main/res/xml/data_extraction_rules.xml",
     "mobile/ios/Package.swift",
     "mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift",
     "mobile/ios/Sources/KorasHealthConnectBridge/HealthKitBridge.swift",
     "mobile/ios/Tests/KorasHealthConnectBridgeTests/HandoffSignerTests.swift",
+    "samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json",
     "schemas/v1/native-handoff.schema.json",
     "src/koras_health_connect/connections/manager.py",
     "src/koras_health_connect/mobile/__init__.py",
     "src/koras_health_connect/mobile/handoff.py",
+    "src/koras_health_connect/privacy/source_policy.py",
     "src/koras_health_connect/providers/catalog.py",
-    "tooling/export_schemas.py"
+    "tooling/build_registers.py",
+    "tooling/export_schemas.py",
+    "tooling/native_checks.py",
+    "tooling/provider_onboarding/build_package.py",
+    "tooling/provider_onboarding/spec_onboarding.py",
+    "tooling/render_onboarding_guide.py"
    ],
    "dependencies": [
     "HC-SDK-083",
@@ -789,10 +1501,35 @@
      "sha": "dd878d2b993f",
      "type": "chore",
      "subject": "chore(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): r"
+    },
+    {
+     "sha": "31dced25a31d",
+     "type": "docs",
+     "subject": "docs(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-"
+    },
+    {
+     "sha": "0a8756b17541",
+     "type": "feat",
+     "subject": "feat(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-SDK-012): ad"
+    },
+    {
+     "sha": "9f62533b7b79",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-"
+    },
+    {
+     "sha": "8a005411cf9c",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): record onboard"
     }
    ],
    "implementation_paths": [
-    "src/koras_health_connect/providers/catalog.py"
+    "samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json",
+    "src/koras_health_connect/providers/catalog.py",
+    "tooling/build_registers.py",
+    "tooling/provider_onboarding/build_package.py",
+    "tooling/provider_onboarding/spec_onboarding.py",
+    "tooling/render_onboarding_guide.py"
    ],
    "dependencies": [
     "HC-SDK-083",
@@ -814,6 +1551,10 @@
    "id": "HC-SDK-012",
    "evidence_id": "E-HC-SDK-012",
    "tests": [
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_public_package_contains_no_garmin_personal_or_fit_material",
+     "outcome": "passed"
+    },
     {
      "test": "tests.unit.file_import.test_hc_sdk_012_fit_deferred::test_fit_files_are_recognised_and_refused_with_a_typed_error",
      "outcome": "passed"
@@ -857,11 +1598,22 @@
      "sha": "39a7c042c446",
      "type": "fix",
      "subject": "fix(HC-SDK-012, HC-SDK-095): close pre-push review findings; regenerate evidence, acceptance record and final report"
+    },
+    {
+     "sha": "31dced25a31d",
+     "type": "docs",
+     "subject": "docs(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-"
+    },
+    {
+     "sha": "0a8756b17541",
+     "type": "feat",
+     "subject": "feat(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-SDK-012): ad"
     }
    ],
    "implementation_paths": [
     "samples/README.md",
     "samples/offline/import_files.py",
+    "samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json",
     "samples/reference_api/TRACEABILITY.md",
     "samples/reference_api/app.py",
     "src/koras_health_connect/file_import/__init__.py",
@@ -885,6 +1637,9 @@
     "src/koras_health_connect/synchronization/engine.py",
     "src/koras_health_connect/testing/fixtures.py",
     "tooling/build_registers.py",
+    "tooling/provider_onboarding/build_package.py",
+    "tooling/provider_onboarding/spec_onboarding.py",
+    "tooling/render_onboarding_guide.py",
     "tooling/validate_implementation.py"
    ],
    "dependencies": [
@@ -5010,6 +5765,70 @@
      "outcome": "passed"
     },
     {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad0]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad1]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad2]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad3]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[com.example]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad5]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad6]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad7]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad8]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad9]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad10]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_held_origins_can_never_be_allowlisted[bad11]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_apple_device_uuid_is_dropped_and_odd_spellings_are_refused",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-003]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-004]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_refused_input_never_reaches_tracebacks_or_logs[HC-SDK-010]",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.unit.test_hc_sdk_074_source_policy::test_every_catalogued_provider_denied_by_default",
      "outcome": "passed"
     },
@@ -5068,12 +5887,20 @@
      "sha": "bbda3933aef1",
      "type": "fix",
      "subject": "fix(HC-SDK-074, HC-SDK-087): match held source families and refuse enforcement overrides"
+    },
+    {
+     "sha": "28b3729e8388",
+     "type": "feat",
+     "subject": "feat(HC-SDK-074, HC-SDK-003, HC-SDK-004, HC-SDK-010): require an allowlisted writing app for on-device records (handoff 1.1, ADR-015)"
     }
    ],
    "implementation_paths": [
+    "mobile/README.md",
+    "schemas/v1/native-handoff.schema.json",
     "src/koras_health_connect/core/config.py",
     "src/koras_health_connect/core/extensions.py",
     "src/koras_health_connect/core/registry.py",
+    "src/koras_health_connect/mobile/handoff.py",
     "src/koras_health_connect/privacy/source_policy.py"
    ],
    "dependencies": [
@@ -6373,6 +7200,150 @@
     {
      "test": "tests.docs.test_hc_sdk_089_docs::test_guide_index_covers_every_guide_page",
      "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_all_legal_documents_exist",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[Koras Technologies LLC]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[KORAS Health Connect Dev]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[Current development status]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[Information we collect]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[How and why we use information]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[Authorization and consent]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[Credentials, tokens and storage]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[Security]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[How long we keep information]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[Revoking access and withdrawing consent]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[access, correction and deletion requests]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[Sharing and service providers]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[Artificial intelligence, machine learning and MCP]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[Children]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[regional privacy rights]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[International transfers]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[Contact us]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[Effective date]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_privacy_policy_covers_required_topic[Version history]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_policy_is_marked_draft_until_the_owner_sets_an_effective_date",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_every_owner_placeholder_is_tracked_in_the_checklist",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_no_compliance_certification_is_claimed",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_no_personal_contact_data_or_secrets",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_scope_separates_sdk_dev_app_independent_apps_and_future_saas",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_holds_and_ai_restrictions_are_preserved",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_legal_docs::test_publication_url_is_proposed_and_marked_pending",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_provider_onboarding::test_tracker_covers_exactly_the_outstanding_features_with_register_status",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_provider_onboarding::test_every_outstanding_feature_has_a_detailed_section",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_provider_onboarding::test_readme_baseline_matches_the_register_and_links_the_pdf",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_provider_onboarding::test_onboarding_docs_contain_placeholders_only",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_provider_onboarding::test_fit_decision_recorded_and_fit_still_blocked",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.docs.test_provider_onboarding::test_public_setup_guide_source_has_no_private_roadmap_and_keeps_holds",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_vault_setup_documents_every_vault_reference_used",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_registration_and_status_docs_cover_every_outstanding_feature",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_import_guide_lists_the_seven_steps_in_order",
+     "outcome": "passed"
     }
    ],
    "commits": [
@@ -6390,10 +7361,48 @@
      "sha": "a82873e52960",
      "type": "chore",
      "subject": "chore(HC-SDK-089): write generated API reference and error docs with LF line endings"
+    },
+    {
+     "sha": "31dced25a31d",
+     "type": "docs",
+     "subject": "docs(HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011, HC-"
+    },
+    {
+     "sha": "1235deb7c3c0",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-005): add Postman onboarding guide, Vault setup, registration walkthrough, capability matrix and status tracker"
+    },
+    {
+     "sha": "9f62533b7b79",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-002, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-007, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-"
+    },
+    {
+     "sha": "a5e739d19b99",
+     "type": "test",
+     "subject": "test(HC-SDK-089): check privacy documents for required topics, tracked owner items and absence of personal data or certification claims"
+    },
+    {
+     "sha": "474e6e3d3321",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089): link the draft privacy policy from the README, developer guide, onboarding guide and activation checklist; record limitati"
+    },
+    {
+     "sha": "8a005411cf9c",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): record onboard"
+    },
+    {
+     "sha": "483614274446",
+     "type": "docs",
+     "subject": "docs(HC-SDK-089): record independent review findings, limitations and risks"
     }
    ],
    "implementation_paths": [
-    "tooling/gen_api_reference.py"
+    "src/koras_health_connect/providers/catalog.py",
+    "tooling/build_registers.py",
+    "tooling/gen_api_reference.py",
+    "tooling/render_onboarding_guide.py"
    ],
    "dependencies": [
     "HC-SDK-083",
@@ -6449,6 +7458,62 @@
     },
     {
      "test": "tests.reference_api.test_postman_artifacts::test_every_feature_is_mapped_to_postman_or_automated_tests",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_public_files_are_current_and_valid",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_validator_reports_no_errors_on_committed_files",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_validator_rejects_unsafe_requests[<lambda>-not an allow-listed]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_validator_rejects_unsafe_requests[<lambda>-not a vault reference]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_validator_rejects_unsafe_requests[<lambda>-unresolved variable]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_validator_rejects_unsafe_requests[<lambda>-console.]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_validator_rejects_unsafe_requests[<lambda>-no assertions]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_validator_rejects_requests_in_held_folders_and_ungated_folders",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_collections_are_postman_v21_with_assertions_on_every_request",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_gated_provider_templates_are_skipped_until_an_approval_reference_exists[garmin_business]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_gated_provider_templates_are_skipped_until_an_approval_reference_exists[whoop]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_gated_provider_templates_are_skipped_until_an_approval_reference_exists[polar]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_gated_provider_templates_are_skipped_until_an_approval_reference_exists[suunto]",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.reference_api.test_provider_onboarding_postman::test_environment_template_holds_no_secrets_or_personal_identifiers",
      "outcome": "passed"
     },
     {
@@ -6548,12 +7613,39 @@
      "sha": "e08e53bec759",
      "type": "ci",
      "subject": "ci(HC-SDK-090, HC-SDK-095): pin actions to verified SHAs; prove Postman endpoint coverage and per-feature test mapping"
+    },
+    {
+     "sha": "ef15821d7b21",
+     "type": "chore",
+     "subject": "chore(HC-SDK-090): keep owner-private Postman artifacts out of version control"
+    },
+    {
+     "sha": "a6b405112aca",
+     "type": "feat",
+     "subject": "feat(HC-SDK-005, HC-SDK-090): add Google Health Development Postman collection and package generator"
+    },
+    {
+     "sha": "cfbae62e8257",
+     "type": "test",
+     "subject": "test(HC-SDK-090): add synthetic loopback mock runner for the onboarding collections"
+    },
+    {
+     "sha": "715f5c058b55",
+     "type": "chore",
+     "subject": "chore(HC-SDK-090): keep owner-private Postman artifacts out of version control"
+    },
+    {
+     "sha": "9c6daff56513",
+     "type": "fix",
+     "subject": "fix(HC-SDK-090): match the Postman callbacks to the registered WHOOP and Polar redirect URIs"
     }
    ],
    "implementation_paths": [
     "samples/README.md",
     "samples/consumer_ai_disclosure/ai_disclosure_demo.py",
     "samples/offline/import_files.py",
+    "samples/provider_onboarding/postman/koras-google-health-development.postman_collection.json",
+    "samples/provider_onboarding/postman/koras-provider-onboarding.template.postman_environment.json",
     "samples/reference_api/README.md",
     "samples/reference_api/TRACEABILITY.md",
     "samples/reference_api/__init__.py",
@@ -6569,7 +7661,14 @@
     "src/koras_health_connect/synchronization/engine.py",
     "tooling/check_coverage.py",
     "tooling/postman/build_collection.py",
-    "tooling/postman/run_newman.py"
+    "tooling/postman/run_newman.py",
+    "tooling/provider_onboarding/assertions.py",
+    "tooling/provider_onboarding/build_package.py",
+    "tooling/provider_onboarding/postman_lib.py",
+    "tooling/provider_onboarding/run_mock.py",
+    "tooling/provider_onboarding/spec_environment.py",
+    "tooling/provider_onboarding/spec_google_health.py",
+    "tooling/provider_onboarding/validate.py"
    ],
    "dependencies": [
     "HC-SDK-055",
@@ -6949,6 +8048,11 @@
      "sha": "39a7c042c446",
      "type": "fix",
      "subject": "fix(HC-SDK-012, HC-SDK-095): close pre-push review findings; regenerate evidence, acceptance record and final report"
+    },
+    {
+     "sha": "7a2260be3645",
+     "type": "docs",
+     "subject": "docs(HC-SDK-095): regenerate registers and evidence ledger for the rewritten history; remap cited commit SHAs"
     }
    ],
    "implementation_paths": [

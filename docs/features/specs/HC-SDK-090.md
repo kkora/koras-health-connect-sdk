@@ -52,7 +52,7 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Formal acceptance | NOT_ACCEPTED |
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
-| Mapped tests (executed) | 30 (30 passed) |
-| Commits | `0971db3cff14`, `73f4aa47182f`, `655ab5efefc9`, `e08e53bec759` |
-| Implementation paths | `samples/README.md`, `samples/consumer_ai_disclosure/ai_disclosure_demo.py`, `samples/offline/import_files.py`, `samples/reference_api/README.md`, `samples/reference_api/TRACEABILITY.md`, `samples/reference_api/__init__.py`, `samples/reference_api/__main__.py`, `samples/reference_api/app.py`, `samples/reference_api/openapi.json`, `samples/reference_api/postman/fixtures/synthetic-run.gpx` |
+| Mapped tests (executed) | 44 (44 passed) |
+| Commits | `0971db3cff14`, `73f4aa47182f`, `655ab5efefc9`, `e08e53bec759`, `ef15821d7b21`, `a6b405112aca`, `cfbae62e8257`, `715f5c058b55`, `9c6daff56513` |
+| Implementation paths | `samples/README.md`, `samples/consumer_ai_disclosure/ai_disclosure_demo.py`, `samples/offline/import_files.py`, `samples/provider_onboarding/postman/koras-google-health-development.postman_collection.json`, `samples/provider_onboarding/postman/koras-provider-onboarding.template.postman_environment.json`, `samples/reference_api/README.md`, `samples/reference_api/TRACEABILITY.md`, `samples/reference_api/__init__.py`, `samples/reference_api/__main__.py`, `samples/reference_api/app.py` |
 

@@ -52,7 +52,7 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Formal acceptance | NOT_ACCEPTED |
 | Distribution readiness | NOT_READY |
 | Final status | BLOCKED_EXTERNAL_PERMISSION |
-| Mapped tests (executed) | 3 (3 passed) |
-| Commits | `44fc3779d513`, `66f2d7b87753`, `b2b1f7d606ba`, `32331f5cb3d5`, `971c1b3c9c12`, `39a7c042c446` |
-| Implementation paths | `samples/README.md`, `samples/offline/import_files.py`, `samples/reference_api/TRACEABILITY.md`, `samples/reference_api/app.py`, `src/koras_health_connect/file_import/__init__.py`, `src/koras_health_connect/file_import/base.py`, `src/koras_health_connect/file_import/gpx/__init__.py`, `src/koras_health_connect/file_import/gpx/parser.py`, `src/koras_health_connect/file_import/importer.py`, `src/koras_health_connect/file_import/tabular/__init__.py` |
+| Mapped tests (executed) | 4 (4 passed) |
+| Commits | `44fc3779d513`, `66f2d7b87753`, `b2b1f7d606ba`, `32331f5cb3d5`, `971c1b3c9c12`, `39a7c042c446`, `31dced25a31d`, `0a8756b17541` |
+| Implementation paths | `samples/README.md`, `samples/offline/import_files.py`, `samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json`, `samples/reference_api/TRACEABILITY.md`, `samples/reference_api/app.py`, `src/koras_health_connect/file_import/__init__.py`, `src/koras_health_connect/file_import/base.py`, `src/koras_health_connect/file_import/gpx/__init__.py`, `src/koras_health_connect/file_import/gpx/parser.py`, `src/koras_health_connect/file_import/importer.py` |
 

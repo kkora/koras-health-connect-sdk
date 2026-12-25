@@ -52,7 +52,7 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Formal acceptance | NOT_ACCEPTED |
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
-| Mapped tests (executed) | 16 (16 passed) |
-| Commits | `44549926ad1a`, `bbda3933aef1` |
-| Implementation paths | `src/koras_health_connect/core/config.py`, `src/koras_health_connect/core/extensions.py`, `src/koras_health_connect/core/registry.py`, `src/koras_health_connect/privacy/source_policy.py` |
+| Mapped tests (executed) | 32 (32 passed) |
+| Commits | `44549926ad1a`, `bbda3933aef1`, `28b3729e8388` |
+| Implementation paths | `mobile/README.md`, `schemas/v1/native-handoff.schema.json`, `src/koras_health_connect/core/config.py`, `src/koras_health_connect/core/extensions.py`, `src/koras_health_connect/core/registry.py`, `src/koras_health_connect/mobile/handoff.py`, `src/koras_health_connect/privacy/source_policy.py` |
 
