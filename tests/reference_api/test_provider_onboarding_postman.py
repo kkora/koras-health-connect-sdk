@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "tooling" / "provider_onboarding"))
 
 import validate  # noqa: E402
 
+ONBOARDING = OUT / "koras-provider-onboarding.postman_collection.json"
 GOOGLE = OUT / "koras-google-health-development.postman_collection.json"
 TEMPLATE = OUT / "koras-provider-onboarding.template.postman_environment.json"
 GOOGLE_SCOPES = {
@@ -58,7 +59,7 @@ def test_public_files_are_current_and_valid():
 
 @pytest.mark.feature("HC-SDK-090")
 def test_validator_reports_no_errors_on_committed_files():
-    assert validate.check_files([GOOGLE], [TEMPLATE]) == []
+    assert validate.check_files([ONBOARDING, GOOGLE], [TEMPLATE]) == []
 
 
 @pytest.mark.feature("HC-SDK-090")
@@ -81,8 +82,20 @@ def test_validator_rejects_unsafe_requests(mutate, expected):
 
 
 @pytest.mark.feature("HC-SDK-090")
+def test_validator_rejects_requests_in_held_folders_and_ungated_folders():
+    col = copy.deepcopy(load(ONBOARDING))
+    strava = next(i for i in col["item"] if i["name"].startswith("Strava"))
+    strava["item"].append(copy.deepcopy(requests(load(GOOGLE))[0][1]))
+    whoop = next(i for i in col["item"] if i["name"].startswith("WHOOP"))
+    whoop["event"] = []
+    errors = validate.check_collection(col, env_keys())
+    assert any("held provider folder contains requests" in e for e in errors)
+    assert any("gated folder lacks an activation gate" in e for e in errors)
+
+
+@pytest.mark.feature("HC-SDK-090")
 def test_collections_are_postman_v21_with_assertions_on_every_request():
-    for path in (GOOGLE,):
+    for path in (ONBOARDING, GOOGLE):
         col = load(path)
         assert col["info"]["schema"] == validate.SCHEMA_V21
         for _, req in requests(col):
@@ -104,6 +117,28 @@ def test_google_collection_uses_pkce_browser_callback_vault_and_exact_readonly_s
     assert env["google_health_api_version"] == "v4"
     for _, req in requests(col):
         assert req["request"]["method"] == "GET" or validate.ALLOWED_POST.search(raw_url(req)), req["name"]
+
+
+@pytest.mark.feature("HC-SDK-090")
+@pytest.mark.parametrize("provider", ["garmin_business", "whoop", "polar", "suunto"])
+def test_gated_provider_templates_are_skipped_until_an_approval_reference_exists(provider):
+    col = load(ONBOARDING)
+    gated = [n for _, n in validate.walk(col["item"]) if "gated" in n["name"] and "item" in n]
+    match = [g for g in gated if f"'{provider}_activation_approval_ref'" in json.dumps(g.get("event", []))]
+    assert len(match) == 1 and match[0]["item"]
+    env = {v["key"]: v["value"] for v in load(TEMPLATE)["values"]}
+    assert env[f"{provider}_activation_approval_ref"] == ""  # closed by default
+
+
+@pytest.mark.feature("HC-SDK-002")
+@pytest.mark.feature("HC-SDK-007")
+def test_held_and_documentation_only_providers_have_no_requests():
+    col = load(ONBOARDING)
+    for prefix in ("Strava", "Oura", "COROS", "Apple HealthKit", "Android Health Connect", "Samsung", "FIT"):
+        folder = next(i for i in col["item"] if i["name"].startswith(prefix))
+        assert folder["item"] == [], prefix
+    text = ONBOARDING.read_text(encoding="utf-8") + GOOGLE.read_text(encoding="utf-8")
+    assert "strava.com/api" not in text and "api.ouraring.com" not in text
 
 
 @pytest.mark.feature("HC-SDK-001")

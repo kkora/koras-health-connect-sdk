@@ -33,6 +33,7 @@ sys.path.insert(0, str(HERE))
 
 import spec_environment  # noqa: E402
 import spec_google_health  # noqa: E402
+import spec_onboarding  # noqa: E402
 import validate  # noqa: E402
 from postman_lib import EnvVar, collection_json, dumps, environment_json  # noqa: E402
 
@@ -44,6 +45,7 @@ PRIVATE_ENV = "koras-private-development.postman_environment.json"
 PARENT_DOCS = ("provider-activation-checklist.md", "credential-requirements.md", "provider-onboarding-tracker.md")
 
 PUBLIC: dict[str, str] = {
+    "koras-provider-onboarding.postman_collection.json": dumps(collection_json(spec_onboarding.COLLECTION)),
     "koras-google-health-development.postman_collection.json": dumps(collection_json(spec_google_health.COLLECTION)),
     "koras-provider-onboarding.template.postman_environment.json": dumps(
         environment_json(spec_environment.TEMPLATE_NAME, spec_environment.VALUES)
