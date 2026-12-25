@@ -45,7 +45,15 @@ First local implementation of the SDK (version `0.1.0`, schema version `1.0.0`) 
   - a synthetic simulator;
   - a generic approved-cloud adapter, exercised only against a fabricated provider.
 - **Native bridge contract:** a signed, replay-protected handoff envelope with a Python receiver, plus
-  uncompiled Swift and Kotlin sources.
+  Swift and Kotlin sources.
+- **Native bridges:**
+  - the Swift and Kotlin bridges compile and read synthetic data from HealthKit (simulator) and Health Connect (emulator);
+    not tested on physical devices;
+  - test apps for iOS and Android, and `tooling/native_checks.py` to build and test everything;
+  - heart rate variability, VO2 max and active energy.
+- **Origin policy (ADR-015):** handoff version 1.1 names the app that wrote each record. The receiver refuses records
+  unless that app is in `allowed_origins`, which is empty by default. Version 1.0 envelopes still parse, but their records
+  are refused.
 - **Developer experience:**
   - a developer guide and generated API reference;
   - samples, including a loopback-only reference API with an OpenAPI spec, a Postman v2.1 collection and a

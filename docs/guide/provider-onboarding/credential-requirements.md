@@ -24,7 +24,7 @@ adopter) loads secrets from its vault and builds these objects at runtime.
 | `CloudProviderSpec` / `EndpointSpec` | `base_url`, `endpoints`, paging and field names, `history_days` | config | Taken from the provider's approved reference. |
 | `TokenStore` | vault (`SecretVault`, for example `AesGcmVault`) and its key | **secret** | Production refuses insecure vaults. User tokens are encrypted at rest and rotated with compare-and-set. |
 | `WebhookVerifier` | `secret` callable, `SignatureScheme` | **secret** | The provider's webhook signing secret, fetched on demand from the vault. |
-| `NativeHandoffReceiver` | `key` (≥ 32 bytes), `replay_guard` | **secret** | The backend provisions the key for the native bridges. Use a durable shared replay guard in production. |
+| `NativeHandoffReceiver` | `key` (≥ 32 bytes), `replay_guard`, `allowed_origins` | **secret** (key only) | The backend provisions the key for the native bridges. Use a durable shared replay guard in production. Every record is refused until its writing app is in `allowed_origins`. |
 
 Configuration names suggested by the PDF guide or by the private service, such as environment variable names,
 are private conventions, not SDK settings. Do not commit them with values.

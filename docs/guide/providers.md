@@ -7,7 +7,7 @@ No live provider is enabled in this SDK. Status labels:
 | **Synthetic** | Fabricated test data only (`synthetic`) |
 | **Offline file** | User-supplied files (`file.gpx`, `file.tcx`, `file.csv`, `file.json`; `file.fit` is disabled pending the FIT licence review) |
 | **Blocked — external permission** | Agreement, entitlement, field matrix or sandbox not established |
-| **Blocked — environment** | Native toolchain or device not available |
+| **Blocked — environment** | Tested in a simulator or emulator only (Samsung: with a fake reader); device test outstanding |
 | **Policy hold** | Not implemented or activated pending legal and owner reconsideration |
 
 | Feature | Provider | Label |
@@ -26,6 +26,17 @@ No live provider is enabled in this SDK. Status labels:
 
 Provider names identify interoperability targets only and imply no partnership or endorsement. See
 [the compliance matrix](../implementation/provider-compliance-matrix.md) for the review behind these labels.
+
+## On-device sources
+
+The HealthKit, Health Connect and Samsung bridges hand signed envelopes to `NativeHandoffReceiver`. See the
+[native guide](../../mobile/README.md) for setup and test apps. Records are accepted only from writing apps you list:
+
+```python
+receiver = NativeHandoffReceiver(sdk, key, allowed_origins={"com.example.tracker"})
+```
+
+The list is empty by default, so nothing gets in until you decide. Strava and Oura apps cannot be listed.
 
 ## Onboarding a provider
 

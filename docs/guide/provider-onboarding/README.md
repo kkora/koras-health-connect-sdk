@@ -48,10 +48,11 @@ edition 1.0 differs from the list below, the list wins.
   |---|---:|---|
   | Implemented locally (COMPLETE_LOCAL) | 83 | HC-SDK-013 to HC-SDK-095 |
   | Blocked by provider permission or FIT licensing | 7 | 001, 005, 006, 008, 009, 011, 012 |
-  | Blocked by the native environment | 3 | 003, 004, 010 |
+  | Blocked until tested on a physical device and approved by the platform | 3 | 003, 004, 010 |
   | Policy hold | 2 | 002 Strava, 007 Oura |
 
-  All 95 feature IDs are preserved, and 826 tests pass locally and in hosted CI.
+  All 95 feature IDs are preserved. Current test counts are in the
+  [test inventory](../../implementation/test-inventory.md).
 - **HC-SDK-012 (FIT import) is now blocked.** Garmin's FIT Protocol License Agreement does not clearly permit
   public redistribution of a FIT implementation, so FIT decoding is excluded from the public SDK, and FIT files
   are refused with `HC-VAL-003` (`fit_licence_pending`). Edition 1.0 listed eleven outstanding features; there
@@ -93,7 +94,7 @@ edition 1.0 differs from the list below, the list wins.
 Providers are ordered so that independent, quick-to-start steps come first and slow partner reviews start
 early. Strava and Oura stay on hold throughout; for them only the policy review can be done.
 
-| Order | Feature | Why at this point | First owner action |
+| Order | Feature | Why at this point | First owner action (progress is in the tracker) |
 |---:|---|---|---|
 | 0 | All | One-time preparation (PDF page 2) | Company-controlled email with MFA, a vault (for example Doppler), a published privacy policy and terms, an owned HTTPS development callback host, and a D-U-N-S number |
 | 1 | HC-SDK-012 FIT | Decision recorded: request Garmin's written clarification; unblocks a finished local implementation only if permitted | Prepare the clarification question; send it with or alongside step 2 |
@@ -101,10 +102,10 @@ early. Strava and Oura stay on hold throughout; for them only the policy review 
 | 3 | HC-SDK-005 Google Health API | Self-service project setup; verification and CASA take time | Create the development Google Cloud project and OAuth consent screen (Testing) |
 | 4 | HC-SDK-009 COROS | Partner eligibility review | Submit the COROS API application, stating actual company maturity |
 | 5 | HC-SDK-011 Suunto | Partner application | Apply through Suunto API Zone for development access |
-| 6 | HC-SDK-006 WHOOP | Self-service app plus terms review | Register a development app; review the API terms (no LLM training, §4.2(3)) |
+| 6 | HC-SDK-006 WHOOP | Self-service app plus terms review | Register a development app; review the API terms (AI and ML limits, §4.2(3)) |
 | 7 | HC-SDK-008 Polar | Self-service client plus licence review | Register the AccessLink client; ask business support about distribution rights |
-| 8 | HC-SDK-003 Apple HealthKit | Needs a Mac, Xcode, an iPhone and an Apple Developer Program membership | Enrol Koras Technologies LLC in the Apple Developer Program |
-| 9 | HC-SDK-004 Android Health Connect | Needs Android Studio and a physical device | Install the toolchain; obtain a supported device |
+| 8 | HC-SDK-003 Apple HealthKit | Bridge works in the simulator; needs an iPhone and an Apple Developer Program membership | Enrol Koras Technologies LLC in the Apple Developer Program |
+| 9 | HC-SDK-004 Android Health Connect | Bridge works on an emulator; needs a physical device | Run the test app on a phone ([native guide](../../../mobile/README.md)) |
 | 10 | HC-SDK-010 Samsung Health | Needs a Samsung device and partner registration | Samsung Account plus a supported Galaxy device; review the Data SDK licence |
 | — | HC-SDK-002 Strava | **Policy hold** | Policy and legal review only (PDF page 12); no account or app |
 | — | HC-SDK-007 Oura | **Policy hold** | Policy and legal review only (PDF page 13); no account or app |

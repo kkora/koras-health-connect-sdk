@@ -1,6 +1,6 @@
 # Provider onboarding tracker
 
-Last updated: 2026-12-24 (Google Health development client recorded; see the HC-SDK-005 log).
+Last updated: 2026-12-25 (native bridges tested without devices; WHOOP, Polar, COROS and Suunto progress recorded).
 
 There are two separate status columns:
 
@@ -34,15 +34,15 @@ Account creation or credentials alone never move a feature past DEV_ACCESS_GRANT
 |---|---|---|---|---|---:|
 | HC-SDK-001 | Garmin | BLOCKED_EXTERNAL_PERMISSION | NOT_STARTED | Business-program approval and written authorization; FIT question | 3 |
 | HC-SDK-002 | Strava | **POLICY_HOLD** | ON_HOLD | API Policy §5.3 (no AI use) and §5.4 (no combining data) | 12 |
-| HC-SDK-003 | Apple HealthKit | BLOCKED_ENVIRONMENT | NOT_STARTED | Mac, Xcode, iPhone, Apple Developer Program, HealthKit entitlement | 9 |
-| HC-SDK-004 | Android Health Connect | BLOCKED_ENVIRONMENT | NOT_STARTED | Android toolchain, physical device, Play health-apps declaration | 10 |
+| HC-SDK-003 | Apple HealthKit | BLOCKED_ENVIRONMENT | PREPARING | Test on an iPhone; Apple Developer Program enrolment; HealthKit entitlement | 9 |
+| HC-SDK-004 | Android Health Connect | BLOCKED_ENVIRONMENT | PREPARING | Test on a physical device; Play health-apps declaration | 10 |
 | HC-SDK-005 | Fitbit / Google Health API | BLOCKED_EXTERNAL_PERMISSION | DEV_ACCESS_GRANTED (Testing only) | OAuth verification and CASA for restricted scopes; migration to the Google Health API | 4 |
-| HC-SDK-006 | WHOOP | BLOCKED_EXTERNAL_PERMISSION | NOT_STARTED | Terms review (§4.2 AI and copies; §3.1(16) no competing); launch review | 5 |
+| HC-SDK-006 | WHOOP | BLOCKED_EXTERNAL_PERMISSION | DEV_ACCESS_GRANTED (Sandbox only) | Terms review (§4.2 AI and copies; §3.1(16) no competing); launch review | 5 |
 | HC-SDK-007 | Oura | **POLICY_HOLD** | ON_HOLD | API Agreement AI-relay restrictions (§2(c), §4, §6(g)); 72 h deletion | 13 |
-| HC-SDK-008 | Polar | BLOCKED_EXTERNAL_PERMISSION | NOT_STARTED | Licence review (§2.2); distribution rights; API version v3 or v4 | 6 |
-| HC-SDK-009 | COROS | BLOCKED_EXTERNAL_PERMISSION | NOT_STARTED | Partner eligibility; non-public API terms | 7 |
-| HC-SDK-010 | Samsung Health | BLOCKED_ENVIRONMENT | NOT_STARTED | Samsung device; Data SDK licence; partner registration | 11 |
-| HC-SDK-011 | Suunto | BLOCKED_EXTERNAL_PERMISSION | NOT_STARTED | Partner acceptance; development subscription | 8 |
+| HC-SDK-008 | Polar | BLOCKED_EXTERNAL_PERMISSION | DEV_ACCESS_GRANTED | Licence review (§2.1, §2.2); written rights for source distribution | 6 |
+| HC-SDK-009 | COROS | BLOCKED_EXTERNAL_PERMISSION | APPLIED | Partner eligibility; non-public API terms | 7 |
+| HC-SDK-010 | Samsung Health | BLOCKED_ENVIRONMENT | PREPARING | Data SDK licence; test on a Galaxy device; partner registration | 11 |
+| HC-SDK-011 | Suunto | BLOCKED_EXTERNAL_PERMISSION | UNDER_REVIEW | Partner acceptance; development subscription | 8 |
 | HC-SDK-012 | FIT import | BLOCKED_EXTERNAL_PERMISSION | PREPARING | Written clarification from Garmin on FIT redistribution (SDK-D11); decision to ask recorded | 3 |
 
 ## How to record progress
@@ -93,7 +93,9 @@ Never record secret values or quote confidential provider correspondence. Record
     without authorization;
   - §5.2(t): no competing;
   - business eligibility.
-- **Log:** none yet.
+- **Log:**
+  - 2026-12-25: Owner reports read-only exploration of their own data with a **personal** Garmin key. That key is not
+    business access and gives no SDK or commercial rights. Status unchanged.
 
 ## HC-SDK-002 Strava (policy hold)
 
@@ -119,7 +121,9 @@ Never record secret values or quote confidential provider correspondence. Record
   - §6.2/§6.3 limit caching and require timely deletion.
   - These conflict with any AI/MCP use of Strava data.
   - No personal tokens, aggregators, manual import or MCP workarounds.
-- **Log:** none yet.
+- **Log:**
+  - 2026-12-25: Terms reviewed again; recommendation is to keep the full hold
+    ([policy review](../../implementation/strava-oura-policy-decision.md)). Owner decision outstanding.
 
 ## HC-SDK-003 Apple HealthKit
 
@@ -133,7 +137,7 @@ Never record secret values or quote confidential provider correspondence. Record
   review rules for health data before release.
 - **Credentials and permissions:** no API key. You need a signing identity and provisioning profiles (kept
   private) and per-type read authorization granted on the device.
-- **Technical dependencies:** compile `mobile/ios` (Swift package `KorasHealthConnectBridge`); the handoff key
+- **Technical dependencies:** build `mobile/ios` ([native guide](../../../mobile/README.md)); the handoff key
   (32 bytes or more) provisioned by the private backend; a durable `HandoffReplayGuard` in the backend.
 - **Implementation and testing:**
   - build and run on the device;
@@ -147,8 +151,11 @@ Never record secret values or quote confidential provider correspondence. Record
 - **Risks and blockers:**
   - App Review 5.1.2(i): explicit consent before third-party AI disclosure;
   - 5.1.3: no data mining or iCloud storage of health data;
-  - no toolchain in this environment (L-03).
-- **Log:** none yet.
+  - no test on a physical device yet (L-03).
+- **Log:**
+  - 2026-12-25: Mac and Xcode available; bridge compiled and tested in the simulator with synthetic data. A signed
+    iPhone build needs an App ID in an Apple account, which is the owner's step. Company
+    enrolment is pending. Onboarding status → PREPARING.
 
 ## HC-SDK-004 Android Health Connect
 
@@ -160,7 +167,7 @@ Never record secret values or quote confidential provider correspondence. Record
   health-apps declaration matching the manifest permissions and privacy policy.
 - **Credentials and permissions:** no API key. You need the signing keystore (kept private) and per-type
   `READ_*` permissions only; history, background or write permissions only if justified and approved.
-- **Technical dependencies:** compile `mobile/android` (Kotlin library); a permission-rationale activity; the
+- **Technical dependencies:** build `mobile/android` ([native guide](../../../mobile/README.md)); a permission-rationale activity; the
   handoff key and durable replay guard in the backend.
 - **Implementation and testing:**
   - grant, partial, denied and revoked tests through the Health Connect permission controller;
@@ -175,8 +182,10 @@ Never record secret values or quote confidential provider correspondence. Record
 - **Risks and blockers:**
   - without the history permission, data older than 30 days before the first grant is unavailable;
   - background reads need their own permission;
-  - no toolchain in this environment (L-03).
-- **Log:** none yet.
+  - no test on a physical device yet (L-03).
+- **Log:**
+  - 2026-12-25: Android toolchain available; bridge compiled and tested against Health Connect on an emulator with
+    synthetic data. No physical device was connected. Onboarding status → PREPARING.
 
 ## HC-SDK-005 Fitbit / Google Health API
 
@@ -230,11 +239,14 @@ Never record secret values or quote confidential provider correspondence. Record
   - launch review status;
   - the activation checklist passed.
 - **Risks and blockers:**
-  - Terms (eff. 2026-10-06) §4.2(3): no LLM training;
+  - Terms (eff. 2026-10-06) §4.2(3): no use to create, test, train or improve any AI or ML system;
   - §4.2(2): no permanent copies beyond the cache headers;
   - §3.1(16): no competing;
   - §5.2: public statements need approval.
-- **Log:** none yet.
+- **Log:**
+  - 2026-12-25: Owner reports a development app in Sandbox with read scopes, credentials issued and the Postman
+    callback registered. No request reported. Onboarding
+    status → DEV_ACCESS_GRANTED (Sandbox only). Rights for a public SDK are not verified, so the SDK status is unchanged.
 
 ## HC-SDK-007 Oura (policy hold)
 
@@ -258,7 +270,9 @@ Never record secret values or quote confidential provider correspondence. Record
   - §5(f): 72 h deletion;
   - §4(a)(ix): no competing.
   - Do not use exports, personal tokens or Oura's MCP as workarounds.
-- **Log:** none yet.
+- **Log:**
+  - 2026-12-25: Terms reviewed again; recommendation is to keep the full hold
+    ([policy review](../../implementation/strava-oura-policy-decision.md)). Owner decision outstanding.
 
 ## HC-SDK-008 Polar
 
@@ -282,7 +296,10 @@ Never record secret values or quote confidential provider correspondence. Record
 - **Activation and acceptance:** licence review (§2.2: no competing or re-licensing) and distribution rights
   recorded; version confirmed; the activation checklist passed.
 - **Risks and blockers:** licence restrictions; the 30-day exercise window; API version divergence.
-- **Log:** none yet.
+- **Log:**
+  - 2026-12-25: Owner reports an AccessLink client with credentials issued and the Postman callback registered. No
+    request reported. Onboarding status → DEV_ACCESS_GRANTED. Rights for a public SDK are not verified, so the SDK
+    status is unchanged.
 
 ## HC-SDK-009 COROS
 
@@ -302,7 +319,9 @@ Never record secret values or quote confidential provider correspondence. Record
 - **Risks and blockers:** eligibility requires an established platform, and a pre-launch company may not
   qualify (record the response and stay blocked); the terms are not public. COROS MCP or personal connections
   are not substitutes.
-- **Log:** none yet.
+- **Log:**
+  - 2026-12-25: Owner reports the partner application submitted and approval pending. No credentials issued.
+    Onboarding status → APPLIED.
 
 ## HC-SDK-010 Samsung Health
 
@@ -317,15 +336,18 @@ Never record secret values or quote confidential provider correspondence. Record
   - Do not request the write-access code.
 - **Credentials and permissions:** an app signing keystore (kept private); a partner reference; device-level
   read permissions.
-- **Technical dependencies:** compile `mobile/android/.../samsung`; Samsung's SDK library is a private
+- **Technical dependencies:** implement `SamsungHealthReader` in a private app ([native guide](../../../mobile/README.md)); Samsung's SDK library is a private
   dependency and is never redistributed here; the handoff key and replay guard in the backend.
 - **Implementation and testing:** read-only device tests in developer mode; permission grant, partial and
   revoke tests; envelope verification; no real records.
 - **Activation and acceptance:** partner approval and app verification recorded; SDK licence position
   recorded; device-test record; the activation checklist passed.
 - **Risks and blockers:** developer mode is not partner approval; the SDK licence and redistribution terms
-  are unverified; no toolchain in this environment (L-03).
-- **Log:** none yet.
+  are unverified; nothing has run against Samsung's SDK yet (L-03).
+- **Log:**
+  - 2026-12-25: The vendor-neutral interface is
+    compiled and tested with a fake reader. The Data SDK has not been downloaded and its licence not reviewed.
+    Onboarding status → PREPARING.
 
 ## HC-SDK-011 Suunto
 
@@ -344,7 +366,8 @@ Never record secret values or quote confidential provider correspondence. Record
   approved separately; the activation checklist passed.
 - **Risks and blockers:** company-only access; the agreement is visible only in the application form
   (unverified); production is a separate gate.
-- **Log:** none yet.
+- **Log:**
+  - 2026-12-25: Owner reports the partnership application submitted and under review. No credentials issued. Onboarding status → UNDER_REVIEW.
 
 ## HC-SDK-012 FIT import (licensing blocked)
 

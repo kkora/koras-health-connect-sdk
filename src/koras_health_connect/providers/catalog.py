@@ -69,7 +69,7 @@ CATALOG: tuple[ProviderEntry, ...] = (
         access_model=AccessModel.NATIVE_ON_DEVICE,
         status=CatalogStatus.BLOCKED_ENVIRONMENT,
         prerequisites=(
-            "Swift toolchain and devices",
+            "Physical iPhone test (bridge compiled and simulator-tested)",
             "HealthKit entitlement and App Review",
             "Consent before third-party AI disclosure (App Review 5.1.2(i))",
         ),
@@ -82,7 +82,7 @@ CATALOG: tuple[ProviderEntry, ...] = (
         access_model=AccessModel.NATIVE_ON_DEVICE,
         status=CatalogStatus.BLOCKED_ENVIRONMENT,
         prerequisites=(
-            "Kotlin/Gradle toolchain and devices",
+            "Physical device test (bridge compiled and emulator-tested)",
             "Play health-apps declaration",
             "History and background read permissions",
         ),
@@ -108,8 +108,8 @@ CATALOG: tuple[ProviderEntry, ...] = (
         access_model=AccessModel.CLOUD_OAUTH,
         status=CatalogStatus.BLOCKED_EXTERNAL_PERMISSION,
         prerequisites=(
-            "Owner review of API terms (eff. 2026-10-06; no LLM training, cache limits)",
-            "Developer credentials (membership) and app approval",
+            "Written rights for a public adapter (terms eff. 2026-10-06; AI/ML and cache limits)",
+            "App approval beyond the development Sandbox",
         ),
         documentation=("https://developer.whoop.com/api-terms-of-use/",),
     ),
@@ -131,7 +131,7 @@ CATALOG: tuple[ProviderEntry, ...] = (
         display_name="Polar",
         access_model=AccessModel.CLOUD_OAUTH,
         status=CatalogStatus.BLOCKED_EXTERNAL_PERMISSION,
-        prerequisites=("Owner review of the Polar API Limited License", "Client registration"),
+        prerequisites=("Owner review of the Polar API Limited License", "Written rights for source distribution"),
         documentation=("https://www.polar.com/accesslink-api/",),
     ),
     ProviderEntry(
@@ -150,7 +150,7 @@ CATALOG: tuple[ProviderEntry, ...] = (
         access_model=AccessModel.NATIVE_ON_DEVICE,
         status=CatalogStatus.BLOCKED_ENVIRONMENT,
         prerequisites=(
-            "Android toolchain and Samsung devices",
+            "Test on a Samsung device with the vendor SDK (interface tested with a fake only)",
             "Samsung partnership approval",
             "SDK licence/redistribution review (vendor binary not bundled)",
         ),
@@ -186,5 +186,5 @@ def activation_requirements(source_id: str) -> tuple[str, ...]:
     if entry.status is CatalogStatus.POLICY_HOLD:
         return (*entry.prerequisites, "cannot be activated by configuration while on hold")
     if entry.access_model is AccessModel.NATIVE_ON_DEVICE:
-        return (*entry.prerequisites, "native bridge build and device tests (see mobile/)")
+        return (*entry.prerequisites, "physical-device test record (see mobile/README.md)")
     return (*entry.prerequisites, *generic)
