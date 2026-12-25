@@ -16,11 +16,17 @@ The receiver:
   the envelope's consent grant) before returning *anything* actionable: records, deletion notices,
   resync flags or page tokens. Native sources are DISABLED in the SDK baseline until the owner records a
   platform approval;
+- requires every record to name the app that originally wrote it (``source_origin``) and accepts only origins
+  on the consumer's allowlist. Records written by a policy-held provider (Strava, Oura) are refused even if an
+  allowlist entry would admit them: a device health store is not a route around a policy hold (ADR-015);
 - maps a documented subset of native types to canonical records with provenance, and reports deletion
   notices and change-token expiry explicitly (no assumed history or background permission).
 
-Native code is not compiled or device-tested in this repository (no toolchain); this module and its tests
-cover the Python side of the contract only.
+Series records (Health Connect ``HeartRateRecord``) arrive as one record per sample, with
+``source_record_id`` = ``<record id>/<index>``. A deletion notice names the ``<record id>``, so a consumer must
+also delete every stored ID that starts with ``<record id>/``.
+
+The build and device-test state of the native bridges is recorded in ``mobile/README.md``.
 """
 
 from __future__ import annotations
@@ -30,6 +36,7 @@ import hmac
 import json
 import threading
 from collections import OrderedDict
+from collections.abc import Iterable
 from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Annotated, Any, Protocol
@@ -41,6 +48,7 @@ from koras_health_connect.abstractions.contracts import ContractModel, DataCateg
 from koras_health_connect.core.client import HealthConnect
 from koras_health_connect.core.errors import (
     AuthorizationError,
+    ConfigurationError,
     ContractValidationError,
     PolicyDeniedError,
     RateLimitedError,
@@ -61,8 +69,12 @@ from koras_health_connect.models.provenance import TransformationStep
 from koras_health_connect.normalization.timezones import from_aware
 from koras_health_connect.privacy.engine import denial_code
 from koras_health_connect.privacy.isolation import scoped_record_id
+from koras_health_connect.privacy.source_policy import canonical_origin, is_held_origin
 
-HANDOFF_VERSION = "1.0"
+#: 1.1 added ``NativeRecord.source_origin``. 1.0 envelopes still parse, but their records name no origin and
+#: are therefore refused one by one (ORIGIN_MISSING).
+HANDOFF_VERSION = "1.1"
+SUPPORTED_HANDOFF_VERSIONS = frozenset({"1.0", "1.1"})
 
 
 class NativePlatform(StrEnum):
@@ -85,6 +97,9 @@ TYPE_MAP: dict[NativePlatform, dict[str, tuple[str, str, DataCategory, str]]] = 
         "HKQuantityTypeIdentifierRestingHeartRate": ("wellness", "resting_heart_rate", DataCategory.HEART_RATE, "bpm"),
         "HKQuantityTypeIdentifierStepCount": ("wellness", "steps", DataCategory.WELLNESS, "count"),
         "HKQuantityTypeIdentifierOxygenSaturation": ("wellness", "blood_oxygen", DataCategory.WELLNESS, "%"),
+        "HKQuantityTypeIdentifierHeartRateVariabilitySDNN": ("wellness", "hrv", DataCategory.HEART_RATE, "hrv_ms"),
+        "HKQuantityTypeIdentifierVO2Max": ("wellness", "vo2_max", DataCategory.WELLNESS, "mL/kg/min"),
+        "HKQuantityTypeIdentifierActiveEnergyBurned": ("wellness", "active_energy", DataCategory.ENERGY, "kcal"),
         "HKWorkoutTypeIdentifier.running": ("activity", "running", DataCategory.ACTIVITY, "m"),
     },
     NativePlatform.ANDROID_HEALTH_CONNECT: {
@@ -92,6 +107,9 @@ TYPE_MAP: dict[NativePlatform, dict[str, tuple[str, str, DataCategory, str]]] = 
         "RestingHeartRateRecord": ("wellness", "resting_heart_rate", DataCategory.HEART_RATE, "bpm"),
         "StepsRecord": ("wellness", "steps", DataCategory.WELLNESS, "count"),
         "OxygenSaturationRecord": ("wellness", "blood_oxygen", DataCategory.WELLNESS, "%"),
+        "HeartRateVariabilityRmssdRecord": ("wellness", "hrv", DataCategory.HEART_RATE, "hrv_ms"),
+        "Vo2MaxRecord": ("wellness", "vo2_max", DataCategory.WELLNESS, "mL/kg/min"),
+        "ActiveCaloriesBurnedRecord": ("wellness", "active_energy", DataCategory.ENERGY, "kcal"),
         "ExerciseSessionRecord.running": ("activity", "running", DataCategory.ACTIVITY, "m"),
     },
     NativePlatform.SAMSUNG_HEALTH: {
@@ -100,6 +118,13 @@ TYPE_MAP: dict[NativePlatform, dict[str, tuple[str, str, DataCategory, str]]] = 
         "exercise.running": ("activity", "running", DataCategory.ACTIVITY, "m"),
     },
 }
+
+#: Calculation methods fixed by the platform's own type definition (never inferred).
+_METHOD = {
+    "HKQuantityTypeIdentifierHeartRateVariabilitySDNN": "sdnn",
+    "HeartRateVariabilityRmssdRecord": "rmssd",
+}
+_SUMMED = frozenset({WellnessMetric.STEPS, WellnessMetric.ACTIVE_ENERGY})
 
 _Label = Annotated[str, StringConstraints(min_length=1, max_length=128)]
 
@@ -118,6 +143,8 @@ class NativeRecord(ContractModel):
     value: float | None = None
     unit: str | None = None
     duration_seconds: float | None = Field(default=None, ge=0)
+    #: Bundle ID or package name of the app that wrote the record to the device store.
+    source_origin: Annotated[str, StringConstraints(max_length=240)] | None = None
 
 
 class NativeHandoffEnvelope(ContractModel):
@@ -193,9 +220,19 @@ class NativeHandoffReceiver:
         replay_guard: HandoffReplayGuard | None = None,
         max_age: timedelta = timedelta(minutes=10),
         max_clock_skew: timedelta = timedelta(minutes=2),
+        allowed_origins: Iterable[str] = (),
     ) -> None:
         if len(key) < 32:
             raise ValueError("handoff key must be at least 32 bytes")
+        if isinstance(allowed_origins, str):  # a bare string would silently become a set of characters
+            raise ConfigurationError("allowed_origins must be a collection of origin identifiers.")
+        origins: set[str] = set()
+        for raw in allowed_origins:
+            origin = canonical_origin(raw)
+            if origin is None or is_held_origin(raw):
+                raise ConfigurationError("allowed_origins contains an invalid or policy-held origin.")
+            origins.add(origin)
+        self._origins = frozenset(origins)
         self._sdk = sdk
         self._key = key
         self._replay = replay_guard or InMemoryReplayGuard()
@@ -205,13 +242,15 @@ class NativeHandoffReceiver:
     def receive(self, ctx: RequestContext, payload: bytes, signature: str) -> HandoffResult:
         if len(payload) > self.MAX_BYTES:
             raise ContractValidationError("Handoff payload too large.", code="HC-VAL-002")
-        if not isinstance(signature, str) or not hmac.compare_digest(sign_envelope(payload, self._key), signature):
+        expected = sign_envelope(payload, self._key).encode()
+        if not isinstance(signature, str) or not hmac.compare_digest(expected, signature.encode("utf-8", "replace")):
             raise AuthorizationError(code="HC-AUTH-003", details={"reason": "bad_handoff_signature"})
         try:
             env = NativeHandoffEnvelope.model_validate(json.loads(payload.decode("utf-8")))
-        except (UnicodeDecodeError, ValueError, ValidationError) as exc:
-            raise ContractValidationError("Handoff envelope failed validation.") from exc
-        if env.handoff_version != HANDOFF_VERSION:
+        except (UnicodeDecodeError, ValueError, ValidationError, RecursionError):
+            # Not chained: a validation error prints its input, which is health data here.
+            raise ContractValidationError("Handoff envelope failed validation.") from None
+        if env.handoff_version not in SUPPORTED_HANDOFF_VERSIONS:
             raise ContractValidationError("Unsupported handoff version.", code="HC-VAL-003")
         if SOURCE_FOR_PLATFORM[env.platform] != ctx.source_id or (env.tenant_id, env.subject_id) != (
             ctx.tenant_id,
@@ -241,6 +280,8 @@ class NativeHandoffReceiver:
                 issues.append(HandoffIssue(code="TYPE_NOT_AUTHORIZED", index=i))  # revoked or never granted: no export
             elif spec is None:
                 issues.append(HandoffIssue(code="TYPE_UNSUPPORTED", index=i))
+            elif (origin_issue := self._origin_issue(rec.source_origin)) is not None:
+                issues.append(HandoffIssue(code=origin_issue, index=i))
             else:
                 accepted.append((i, rec, spec))
         cats = {spec[2] for _, _, spec in accepted}
@@ -277,6 +318,14 @@ class NativeHandoffReceiver:
             next_page_token=env.next_page_token,
         )
 
+    def _origin_issue(self, origin: str | None) -> str | None:
+        """Why a record's originating app is refused, or None. The origin itself is never echoed back."""
+        if origin is None or not origin.strip():
+            return "ORIGIN_MISSING"
+        if is_held_origin(origin):
+            return "ORIGIN_POLICY_HOLD"
+        return None if canonical_origin(origin) in self._origins else "ORIGIN_NOT_ALLOWED"
+
     def _map(
         self,
         ctx: RequestContext,
@@ -299,7 +348,12 @@ class NativeHandoffReceiver:
             ingested_at=self._sdk.clock.now(),
             consent_grant_id=env.consent_grant_id,
             lineage=(
-                TransformationStep(step="native.handoff", component="mobile.handoff", component_version=__version__),
+                TransformationStep(
+                    step="native.handoff",
+                    component="mobile.handoff",
+                    component_version=__version__,
+                    note=f"origin:{canonical_origin(rec.source_origin or '')}",
+                ),
             ),
         )
         interval = TimeInterval(start=from_aware(rec.start), end=from_aware(rec.end) if rec.end else None)
@@ -326,10 +380,10 @@ class NativeHandoffReceiver:
             source_metric_name=rec.native_type,
             kind=ObservationKind.AGGREGATE if aggregate else ObservationKind.SAMPLE,
             aggregation=Aggregation.SUM
-            if metric is WellnessMetric.STEPS and aggregate
+            if metric in _SUMMED and aggregate
             else Aggregation.POINT
             if not aggregate
             else Aggregation.UNKNOWN,
             value=measure(rec.value, unit),
-            method="device" if metric is WellnessMetric.RESTING_HEART_RATE else None,
+            method="device" if metric is WellnessMetric.RESTING_HEART_RATE else _METHOD.get(rec.native_type),
         )

@@ -11,4 +11,7 @@ Every operation takes an explicit `RequestContext` (tenant, subject, source, opt
 - **The policy engine** (`sdk.engine.decide`) requires both. Any missing input, unknown value or internal error denies.
   ALLOW decisions are sealed, scoped to the context, short-lived and re-checkable (`recheck`) for revocation.
 
+An allowed AI disclosure covers passing the listed fields to an assistant for that request. It is never permission to
+train, embed or index ([ADR-015](../implementation/adr/ADR-015-record-origin-policy.md)).
+
 Policy-hold sources (`strava`, `oura`, and any ID in their family) cannot be registered, enabled or widened.
