@@ -1,0 +1,1242 @@
+{
+  "info": {
+    "_postman_id": "1631e72d-74ef-58c1-8b59-f51f9c2ab58e",
+    "name": "KORAS Provider Onboarding",
+    "description": "Registration and connectivity templates for every outstanding provider feature (HC-SDK-001 to HC-SDK-012). Gated templates are **skipped by their pre-request script** until a recorded approval reference is set. Held and native providers are documentation only. Nothing here activates an SDK feature, and a successful request is not provider authorization or feature completion.\n\nSee CAPABILITY-MATRIX.md, PROVIDER-REGISTRATION.md, VAULT-SETUP.md and ONBOARDING-STATUS.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "id": "2db7d60f-a0bb-5efc-830c-cf84391ce51d",
+      "name": "Garmin Connect Developer Program (HC-SDK-001) gated",
+      "description": "Business program only. OAuth 2.0 PKCE endpoints and the two account endpoints below are from Garmin's public *OAuth2.0 PKCE Specification*. Summary and backfill endpoints (`/wellness-api/rest/dailies`, sleeps, hrv, stressDetails, userMetrics, activities) are documented only in the partner portal, so they are **not** templated here. Add them after approval, from the issued reference. Not included: deregistration `DELETE /wellness-api/rest/user/registration` (a write; mandatory when the app offers Disconnect). **The Garmin Personal API is a different, noncommercial product and must never be used for this feature.**",
+      "item": [
+        {
+          "id": "26361a84-158a-5c5e-b819-7a89184dbd7b",
+          "name": "User ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "86003ce5-6570-54af-92e7-be558041bbb9",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('user id has the required fields', () => {",
+                  "  const o = body; pm.expect(o, 'object').to.be.an('object');",
+                  "  ['userId'].forEach(k => pm.expect(o, 'field ' + k).to.have.property(k)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{garmin_business_base_url}}/wellness-api/rest/user/id",
+              "host": [
+                "{{garmin_business_base_url}}"
+              ],
+              "path": [
+                "wellness-api",
+                "rest",
+                "user",
+                "id"
+              ]
+            },
+            "description": "Returns `userId`. Never printed.\n\nFeatures: HC-SDK-001"
+          },
+          "response": []
+        },
+        {
+          "id": "1ef9fdca-50e9-5e7a-b2d0-17f20002554c",
+          "name": "User permissions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "2cd95d41-4c0a-550a-bb4f-9a68aa0bce7c",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('permissions is an array', () => pm.expect(body).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{garmin_business_base_url}}/wellness-api/rest/user/permissions",
+              "host": [
+                "{{garmin_business_base_url}}"
+              ],
+              "path": [
+                "wellness-api",
+                "rest",
+                "user",
+                "permissions"
+              ]
+            },
+            "description": "Permissions granted by the user (for example HEALTH_EXPORT, ACTIVITY_EXPORT).\n\nFeatures: HC-SDK-001"
+          },
+          "response": []
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "id": "0c02637a-6cf0-596b-88d6-0168bb367b9c",
+            "type": "text/javascript",
+            "exec": [
+              "// Activation gate for Garmin business program: rights and approval must be recorded first (PROVIDER-REGISTRATION.md).",
+              "const ref = pm.environment.get('garmin_business_activation_approval_ref') || '';",
+              "if (!/^APPROVAL-[A-Za-z0-9._-]{3,}$/.test(ref)) {",
+              "  pm.execution.skipRequest(); // Garmin business program is not authorized: request intentionally not sent",
+              "}"
+            ]
+          }
+        }
+      ],
+      "auth": {
+        "type": "oauth2",
+        "oauth2": [
+          {
+            "key": "grant_type",
+            "value": "authorization_code_with_pkce",
+            "type": "string"
+          },
+          {
+            "key": "authUrl",
+            "value": "{{garmin_business_oauth_auth_url}}",
+            "type": "string"
+          },
+          {
+            "key": "accessTokenUrl",
+            "value": "{{garmin_business_oauth_token_url}}",
+            "type": "string"
+          },
+          {
+            "key": "clientId",
+            "value": "{{vault:garmin-business-client-id}}",
+            "type": "string"
+          },
+          {
+            "key": "clientSecret",
+            "value": "{{vault:garmin-business-client-secret}}",
+            "type": "string"
+          },
+          {
+            "key": "scope",
+            "value": "{{garmin_business_scopes}}",
+            "type": "string"
+          },
+          {
+            "key": "redirect_uri",
+            "value": "{{garmin_business_redirect_uri}}",
+            "type": "string"
+          },
+          {
+            "key": "useBrowser",
+            "value": true,
+            "type": "boolean"
+          },
+          {
+            "key": "client_authentication",
+            "value": "body",
+            "type": "string"
+          },
+          {
+            "key": "addTokenTo",
+            "value": "header",
+            "type": "string"
+          },
+          {
+            "key": "tokenName",
+            "value": "garmin-business-local",
+            "type": "string"
+          },
+          {
+            "key": "challengeAlgorithm",
+            "value": "S256",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "id": "40361d65-d957-5a37-bc36-2b92f87d0047",
+      "name": "WHOOP (HC-SDK-006) gated",
+      "description": "Templates from WHOOP's public v2 API reference. **Skipped** until `whoop_activation_approval_ref` holds a recorded approval (`APPROVAL-...`). Rate limits: 100 requests/min and 10,000/day (headers X-RateLimit-*). Not included: `DELETE /v2/user/access` (revocation, a write) and `/v2/partner/*` (Trusted Partner only). Revoke from the WHOOP app or developer dashboard instead.",
+      "item": [
+        {
+          "id": "e2f6dc54-2165-5dd8-b0d5-b56a2d85b11f",
+          "name": "Basic profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "32d3140d-f604-5374-878f-3f3bb6346aa0",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('profile has the required fields', () => {",
+                  "  const o = body; pm.expect(o, 'object').to.be.an('object');",
+                  "  ['user_id'].forEach(k => pm.expect(o, 'field ' + k).to.have.property(k)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{whoop_base_url}}/v2/user/profile/basic",
+              "host": [
+                "{{whoop_base_url}}"
+              ],
+              "path": [
+                "v2",
+                "user",
+                "profile",
+                "basic"
+              ]
+            },
+            "description": "Scope read:profile.\n\nFeatures: HC-SDK-006"
+          },
+          "response": []
+        },
+        {
+          "id": "1636a30f-b4d1-51e0-be70-0f0237c9fcbc",
+          "name": "Body measurement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "a2b69b6e-0758-559d-8b3a-106e6d721be5",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{whoop_base_url}}/v2/user/measurement/body",
+              "host": [
+                "{{whoop_base_url}}"
+              ],
+              "path": [
+                "v2",
+                "user",
+                "measurement",
+                "body"
+              ]
+            },
+            "description": "Scope read:body_measurement.\n\nFeatures: HC-SDK-006"
+          },
+          "response": []
+        },
+        {
+          "id": "fb87a584-b114-5c42-8a8f-6368e64f90c3",
+          "name": "Cycles (strain, calories)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "eaee7da3-17a2-542f-8144-e8b55d6dc74b",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('records: array, possibly empty', () => {",
+                  "  const a = (body && body['records'] !== undefined) ? body['records'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "});",
+                  "if (code === 200) {",
+                  "  const next = body ? body['next_token'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('whoop_next_token', next); else pm.environment.unset('whoop_next_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{whoop_base_url}}/v2/cycle?limit={{whoop_page_limit}}&start={{sync_start_time}}&end={{sync_end_time}}",
+              "host": [
+                "{{whoop_base_url}}"
+              ],
+              "path": [
+                "v2",
+                "cycle"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "{{whoop_page_limit}}",
+                  "description": "Max 25"
+                },
+                {
+                  "key": "start",
+                  "value": "{{sync_start_time}}",
+                  "description": "Inclusive, ISO 8601"
+                },
+                {
+                  "key": "end",
+                  "value": "{{sync_end_time}}",
+                  "description": "Exclusive, ISO 8601"
+                }
+              ]
+            },
+            "description": "Scope read:cycles.\n\nFeatures: HC-SDK-006"
+          },
+          "response": []
+        },
+        {
+          "id": "8eec49f3-ad8c-5ab6-8606-f6e2f7547e29",
+          "name": "Recovery (recovery score, resting HR, HRV)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "3862c082-8b1e-5215-9d37-9c3ad681b05f",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('records: array, possibly empty', () => {",
+                  "  const a = (body && body['records'] !== undefined) ? body['records'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "});",
+                  "if (code === 200) {",
+                  "  const next = body ? body['next_token'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('whoop_next_token', next); else pm.environment.unset('whoop_next_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{whoop_base_url}}/v2/recovery?limit={{whoop_page_limit}}&start={{sync_start_time}}&end={{sync_end_time}}",
+              "host": [
+                "{{whoop_base_url}}"
+              ],
+              "path": [
+                "v2",
+                "recovery"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "{{whoop_page_limit}}",
+                  "description": "Max 25"
+                },
+                {
+                  "key": "start",
+                  "value": "{{sync_start_time}}",
+                  "description": "Inclusive, ISO 8601"
+                },
+                {
+                  "key": "end",
+                  "value": "{{sync_end_time}}",
+                  "description": "Exclusive, ISO 8601"
+                }
+              ]
+            },
+            "description": "Scope read:recovery.\n\nFeatures: HC-SDK-006"
+          },
+          "response": []
+        },
+        {
+          "id": "1b185355-16e6-58a1-a03a-c4c589b7c53c",
+          "name": "Sleep",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "a8dad989-8ddc-55d9-bc05-7a67a2756caf",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('records: array, possibly empty', () => {",
+                  "  const a = (body && body['records'] !== undefined) ? body['records'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "});",
+                  "if (code === 200) {",
+                  "  const next = body ? body['next_token'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('whoop_next_token', next); else pm.environment.unset('whoop_next_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{whoop_base_url}}/v2/activity/sleep?limit={{whoop_page_limit}}&start={{sync_start_time}}&end={{sync_end_time}}",
+              "host": [
+                "{{whoop_base_url}}"
+              ],
+              "path": [
+                "v2",
+                "activity",
+                "sleep"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "{{whoop_page_limit}}",
+                  "description": "Max 25"
+                },
+                {
+                  "key": "start",
+                  "value": "{{sync_start_time}}",
+                  "description": "Inclusive, ISO 8601"
+                },
+                {
+                  "key": "end",
+                  "value": "{{sync_end_time}}",
+                  "description": "Exclusive, ISO 8601"
+                }
+              ]
+            },
+            "description": "Scope read:sleep.\n\nFeatures: HC-SDK-006"
+          },
+          "response": []
+        },
+        {
+          "id": "435741c0-5f6a-556b-a8e4-ff82d01ffcc4",
+          "name": "Workouts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "652f824f-0442-53ad-906c-4b04ae4432ab",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('records: array, possibly empty', () => {",
+                  "  const a = (body && body['records'] !== undefined) ? body['records'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "});",
+                  "if (code === 200) {",
+                  "  const next = body ? body['next_token'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('whoop_next_token', next); else pm.environment.unset('whoop_next_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{whoop_base_url}}/v2/activity/workout?limit={{whoop_page_limit}}&start={{sync_start_time}}&end={{sync_end_time}}",
+              "host": [
+                "{{whoop_base_url}}"
+              ],
+              "path": [
+                "v2",
+                "activity",
+                "workout"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "{{whoop_page_limit}}",
+                  "description": "Max 25"
+                },
+                {
+                  "key": "start",
+                  "value": "{{sync_start_time}}",
+                  "description": "Inclusive, ISO 8601"
+                },
+                {
+                  "key": "end",
+                  "value": "{{sync_end_time}}",
+                  "description": "Exclusive, ISO 8601"
+                }
+              ]
+            },
+            "description": "Scope read:workout.\n\nFeatures: HC-SDK-006"
+          },
+          "response": []
+        },
+        {
+          "id": "2905989a-0c43-5ced-a03d-84462e8ff5b7",
+          "name": "Workouts, next page",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "734b283f-3e8b-5c7b-86ce-d00dd6b215bb",
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('whoop_next_token')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "330abb89-08cf-59ba-af96-e24ab3b4aaf2",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code === 200) pm.test('records: array, possibly empty', () => {",
+                  "  const a = (body && body['records'] !== undefined) ? body['records'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "});",
+                  "if (code === 200) {",
+                  "  const next = body ? body['next_token'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('whoop_next_token', next); else pm.environment.unset('whoop_next_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{whoop_base_url}}/v2/activity/workout?limit={{whoop_page_limit}}&start={{sync_start_time}}&end={{sync_end_time}}&nextToken={{whoop_next_token}}",
+              "host": [
+                "{{whoop_base_url}}"
+              ],
+              "path": [
+                "v2",
+                "activity",
+                "workout"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "{{whoop_page_limit}}",
+                  "description": "Max 25"
+                },
+                {
+                  "key": "start",
+                  "value": "{{sync_start_time}}",
+                  "description": "Inclusive, ISO 8601"
+                },
+                {
+                  "key": "end",
+                  "value": "{{sync_end_time}}",
+                  "description": "Exclusive, ISO 8601"
+                },
+                {
+                  "key": "nextToken",
+                  "value": "{{whoop_next_token}}",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Uses `whoop_next_token` from the previous collection response; skipped without one.\n\nFeatures: HC-SDK-006"
+          },
+          "response": []
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "id": "f5a2c6aa-6696-5f53-9719-215a46ef9921",
+            "type": "text/javascript",
+            "exec": [
+              "// Activation gate for WHOOP: rights and approval must be recorded first (PROVIDER-REGISTRATION.md).",
+              "const ref = pm.environment.get('whoop_activation_approval_ref') || '';",
+              "if (!/^APPROVAL-[A-Za-z0-9._-]{3,}$/.test(ref)) {",
+              "  pm.execution.skipRequest(); // WHOOP is not authorized: request intentionally not sent",
+              "}"
+            ]
+          }
+        }
+      ],
+      "auth": {
+        "type": "oauth2",
+        "oauth2": [
+          {
+            "key": "grant_type",
+            "value": "authorization_code",
+            "type": "string"
+          },
+          {
+            "key": "authUrl",
+            "value": "{{whoop_oauth_auth_url}}",
+            "type": "string"
+          },
+          {
+            "key": "accessTokenUrl",
+            "value": "{{whoop_oauth_token_url}}",
+            "type": "string"
+          },
+          {
+            "key": "clientId",
+            "value": "{{vault:whoop-client-id}}",
+            "type": "string"
+          },
+          {
+            "key": "clientSecret",
+            "value": "{{vault:whoop-client-secret}}",
+            "type": "string"
+          },
+          {
+            "key": "scope",
+            "value": "{{whoop_scopes}}",
+            "type": "string"
+          },
+          {
+            "key": "redirect_uri",
+            "value": "{{whoop_redirect_uri}}",
+            "type": "string"
+          },
+          {
+            "key": "useBrowser",
+            "value": true,
+            "type": "boolean"
+          },
+          {
+            "key": "client_authentication",
+            "value": "body",
+            "type": "string"
+          },
+          {
+            "key": "addTokenTo",
+            "value": "header",
+            "type": "string"
+          },
+          {
+            "key": "tokenName",
+            "value": "whoop-local",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "id": "449643e5-0dbe-5de0-b779-bb69b3665fdc",
+      "name": "Polar AccessLink v3 (HC-SDK-008) gated",
+      "description": "Read-only templates from the public AccessLink v3 reference (non-transactional endpoints). **Skipped** until `polar_activation_approval_ref` holds a recorded approval. Polar needs a one-time user registration (`POST /v3/users`, a write) after consent. It is deliberately not included; do it once, by hand, only after approval. Not included: deregistration `DELETE /v3/users/{user-id}`, the deprecated transactional endpoints (their commit deletes queued data) and webhook management (writes). Polar tokens do not expire. Delete them on member request (licence §3.3).",
+      "item": [
+        {
+          "id": "bd54525d-772a-554d-a6ae-18ab57374f03",
+          "name": "Exercises (last 30 days)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "0b5d708a-daad-5738-92e7-69b9317434d3",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{polar_base_url}}/v3/exercises",
+              "host": [
+                "{{polar_base_url}}"
+              ],
+              "path": [
+                "v3",
+                "exercises"
+              ]
+            },
+            "description": "Non-transactional exercise list.\n\nFeatures: HC-SDK-008"
+          },
+          "response": []
+        },
+        {
+          "id": "7a1fd4ac-79f1-56e2-be25-6df41cc2f413",
+          "name": "Daily activity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "5f1cd3d5-4c97-52d1-aead-7d103c7b5b1d",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{polar_base_url}}/v3/users/activities",
+              "host": [
+                "{{polar_base_url}}"
+              ],
+              "path": [
+                "v3",
+                "users",
+                "activities"
+              ]
+            },
+            "description": "Daily activity summaries.\n\nFeatures: HC-SDK-008"
+          },
+          "response": []
+        },
+        {
+          "id": "7998c38c-3525-5356-be24-c13cc3d3f8ec",
+          "name": "Continuous heart rate (range)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "b98aeb44-0384-5dbd-8846-4673a2983485",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{polar_base_url}}/v3/users/continuous-heart-rate?from={{sync_start_date}}&to={{sync_end_date}}",
+              "host": [
+                "{{polar_base_url}}"
+              ],
+              "path": [
+                "v3",
+                "users",
+                "continuous-heart-rate"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{sync_start_date}}",
+                  "description": ""
+                },
+                {
+                  "key": "to",
+                  "value": "{{sync_end_date}}",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Date range query.\n\nFeatures: HC-SDK-008"
+          },
+          "response": []
+        },
+        {
+          "id": "6c37dea2-f70f-5146-9d9e-adb85a24ee0d",
+          "name": "Sleep",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "abf90624-00b6-5fa2-9e27-206c4a6c2d6d",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{polar_base_url}}/v3/users/sleep",
+              "host": [
+                "{{polar_base_url}}"
+              ],
+              "path": [
+                "v3",
+                "users",
+                "sleep"
+              ]
+            },
+            "description": "Sleep (Sleep Plus Stages).\n\nFeatures: HC-SDK-008"
+          },
+          "response": []
+        },
+        {
+          "id": "0c840c50-ef40-54a5-ab8c-e063bb248713",
+          "name": "Nightly Recharge (HRV / ANS recovery)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "ea3173fa-21f4-5333-83a6-d83b418404f0",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{polar_base_url}}/v3/users/nightly-recharge",
+              "host": [
+                "{{polar_base_url}}"
+              ],
+              "path": [
+                "v3",
+                "users",
+                "nightly-recharge"
+              ]
+            },
+            "description": "Recovery equivalent.\n\nFeatures: HC-SDK-008"
+          },
+          "response": []
+        },
+        {
+          "id": "c7a618d5-cad7-569a-9a80-03847f7e759c",
+          "name": "Cardio load (range)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "7ec2e8bf-f753-58f6-b4d8-c753856594d9",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{polar_base_url}}/v3/users/cardio-load/date?from={{sync_start_date}}&to={{sync_end_date}}",
+              "host": [
+                "{{polar_base_url}}"
+              ],
+              "path": [
+                "v3",
+                "users",
+                "cardio-load",
+                "date"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{sync_start_date}}",
+                  "description": ""
+                },
+                {
+                  "key": "to",
+                  "value": "{{sync_end_date}}",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Date range query.\n\nFeatures: HC-SDK-008"
+          },
+          "response": []
+        },
+        {
+          "id": "aa3b3e92-6a90-56bb-86ac-cf07619fb2d0",
+          "name": "Physical info",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "66e73df4-4d34-5203-b186-d1a4f110f607",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{polar_base_url}}/v3/users/physical-info",
+              "host": [
+                "{{polar_base_url}}"
+              ],
+              "path": [
+                "v3",
+                "users",
+                "physical-info"
+              ]
+            },
+            "description": "Profile-type physical information.\n\nFeatures: HC-SDK-008"
+          },
+          "response": []
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "id": "1e69fd2e-5088-5c81-acb2-531f2ed79d42",
+            "type": "text/javascript",
+            "exec": [
+              "// Activation gate for Polar: rights and approval must be recorded first (PROVIDER-REGISTRATION.md).",
+              "const ref = pm.environment.get('polar_activation_approval_ref') || '';",
+              "if (!/^APPROVAL-[A-Za-z0-9._-]{3,}$/.test(ref)) {",
+              "  pm.execution.skipRequest(); // Polar is not authorized: request intentionally not sent",
+              "}"
+            ]
+          }
+        }
+      ],
+      "auth": {
+        "type": "oauth2",
+        "oauth2": [
+          {
+            "key": "grant_type",
+            "value": "authorization_code",
+            "type": "string"
+          },
+          {
+            "key": "authUrl",
+            "value": "{{polar_oauth_auth_url}}",
+            "type": "string"
+          },
+          {
+            "key": "accessTokenUrl",
+            "value": "{{polar_oauth_token_url}}",
+            "type": "string"
+          },
+          {
+            "key": "clientId",
+            "value": "{{vault:polar-client-id}}",
+            "type": "string"
+          },
+          {
+            "key": "clientSecret",
+            "value": "{{vault:polar-client-secret}}",
+            "type": "string"
+          },
+          {
+            "key": "scope",
+            "value": "{{polar_scopes}}",
+            "type": "string"
+          },
+          {
+            "key": "redirect_uri",
+            "value": "{{polar_redirect_uri}}",
+            "type": "string"
+          },
+          {
+            "key": "useBrowser",
+            "value": true,
+            "type": "boolean"
+          },
+          {
+            "key": "client_authentication",
+            "value": "header",
+            "type": "string"
+          },
+          {
+            "key": "addTokenTo",
+            "value": "header",
+            "type": "string"
+          },
+          {
+            "key": "tokenName",
+            "value": "polar-local",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "id": "af29a298-a243-5214-81f2-1ef9c2dc2ec0",
+      "name": "Suunto (HC-SDK-011) gated",
+      "description": "Partner-only. The public pages show the OAuth endpoints, the `Ocp-Apim-Subscription-Key` header and one endpoint (`/v2/workouts`). The full reference is behind the API Zone sign-in, so no other endpoint is templated. **Skipped** until `suunto_activation_approval_ref` holds a recorded approval. Use the primary subscription key; keep the secondary key for rotation only.",
+      "item": [
+        {
+          "id": "3d155369-8bd9-510f-a69b-c04d27a0d504",
+          "name": "Workouts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "a86ca721-c7aa-5fee-b228-3a8dab64c698",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Ocp-Apim-Subscription-Key",
+                "value": "{{vault:suunto-subscription-key-primary}}",
+                "description": ""
+              }
+            ],
+            "url": {
+              "raw": "{{suunto_base_url}}/v2/workouts",
+              "host": [
+                "{{suunto_base_url}}"
+              ],
+              "path": [
+                "v2",
+                "workouts"
+              ]
+            },
+            "description": "Two-part authentication: user OAuth bearer token plus subscription key from Local Vault.\n\nFeatures: HC-SDK-011"
+          },
+          "response": []
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "id": "81876db7-d2db-5a9a-82fd-ccb43345552d",
+            "type": "text/javascript",
+            "exec": [
+              "// Activation gate for Suunto: rights and approval must be recorded first (PROVIDER-REGISTRATION.md).",
+              "const ref = pm.environment.get('suunto_activation_approval_ref') || '';",
+              "if (!/^APPROVAL-[A-Za-z0-9._-]{3,}$/.test(ref)) {",
+              "  pm.execution.skipRequest(); // Suunto is not authorized: request intentionally not sent",
+              "}"
+            ]
+          }
+        }
+      ],
+      "auth": {
+        "type": "oauth2",
+        "oauth2": [
+          {
+            "key": "grant_type",
+            "value": "authorization_code",
+            "type": "string"
+          },
+          {
+            "key": "authUrl",
+            "value": "{{suunto_oauth_auth_url}}",
+            "type": "string"
+          },
+          {
+            "key": "accessTokenUrl",
+            "value": "{{suunto_oauth_token_url}}",
+            "type": "string"
+          },
+          {
+            "key": "clientId",
+            "value": "{{vault:suunto-client-id}}",
+            "type": "string"
+          },
+          {
+            "key": "clientSecret",
+            "value": "{{vault:suunto-client-secret}}",
+            "type": "string"
+          },
+          {
+            "key": "scope",
+            "value": "{{suunto_scopes}}",
+            "type": "string"
+          },
+          {
+            "key": "redirect_uri",
+            "value": "{{suunto_redirect_uri}}",
+            "type": "string"
+          },
+          {
+            "key": "useBrowser",
+            "value": true,
+            "type": "boolean"
+          },
+          {
+            "key": "client_authentication",
+            "value": "header",
+            "type": "string"
+          },
+          {
+            "key": "addTokenTo",
+            "value": "header",
+            "type": "string"
+          },
+          {
+            "key": "tokenName",
+            "value": "suunto-local",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "id": "25db36a8-c8e0-5371-a5f2-fa5e52a59709",
+      "name": "Google Health API (HC-SDK-005): see separate collection",
+      "description": "Use the **KORAS Google Health Development** collection. A Google OAuth development client exists (External, Testing, read-only scopes). Production use needs OAuth verification and an annual CASA assessment for restricted scopes. Unverified apps are capped at 100 users.",
+      "item": []
+    },
+    {
+      "id": "cac495e2-b736-5a89-a8fd-3e9acf7e3d0e",
+      "name": "Garmin Personal API: private collection only",
+      "description": "The owner's personal, noncommercial Garmin Connect Personal API experiment lives in a **private** collection that is not published. It does not validate, unblock or substitute for HC-SDK-001.",
+      "item": []
+    },
+    {
+      "id": "a9c02e41-b415-5cf7-8d1d-8f5fee34fd13",
+      "name": "COROS (HC-SDK-009) documentation only",
+      "description": "COROS partner API documentation and endpoints are shared only after partner approval. No public endpoint reference exists, so no request is templated. Apply via the official *Submit an API Application* article (support.coros.com) and email the API team address given there. The COROS MCP route is not a substitute for partner authorization.",
+      "item": []
+    },
+    {
+      "id": "7c36ba9c-0e00-5f0c-9695-058382b29267",
+      "name": "Strava (HC-SDK-002) POLICY HOLD",
+      "description": "**POLICY HOLD. No request exists in this folder and none may be added.** Do not create a developer app, personal token, MCP connection or aggregator route to work around the hold. The hold is lifted only by a recorded, legitimate resolution that covers the actual use, plus a separately reviewed code change.\n\nReason: Strava API Policy §5.3 (no AI use) and §5.4.",
+      "item": []
+    },
+    {
+      "id": "fbb445b4-0b1b-58df-9e5e-0c9d0ee5bf50",
+      "name": "Oura (HC-SDK-007) POLICY HOLD",
+      "description": "**POLICY HOLD. No request exists in this folder and none may be added.** Do not create a developer app, personal token, MCP connection or aggregator route to work around the hold. The hold is lifted only by a recorded, legitimate resolution that covers the actual use, plus a separately reviewed code change.\n\nReason: Oura API Agreement §2(c), §4, §6(g).",
+      "item": []
+    },
+    {
+      "id": "e42fbbbc-4231-5512-8e27-0e0c0f233c16",
+      "name": "Apple HealthKit (HC-SDK-003) native device testing",
+      "description": "HealthKit is an on-device framework; there is **no REST endpoint** and no Postman request. Test on a physical iPhone with the `mobile/ios` bridge: HealthKit capability, `NSHealthShareUsageDescription`, per-type read authorization, and granted, partial, denied and revoked states. Envelopes are verified by `NativeHandoffReceiver`. See PROVIDER-REGISTRATION.md.",
+      "item": []
+    },
+    {
+      "id": "bf2c97e5-2bf6-53fb-94b2-88a008b6afb1",
+      "name": "Android Health Connect (HC-SDK-004) native device testing",
+      "description": "On-device Jetpack API; **no REST endpoint**. Test with the `mobile/android` bridge on a physical device: manifest `android.permission.health.READ_*` permissions, permission rationale activity, `PermissionController` request contract, 30-day history limit without `READ_HEALTH_DATA_HISTORY`, change-token expiry.",
+      "item": []
+    },
+    {
+      "id": "4a57a407-d367-59a6-baa0-40f11c0f7fbb",
+      "name": "Samsung Health Data SDK (HC-SDK-010) native device testing",
+      "description": "On-device SDK; **no REST endpoint**. Physical Galaxy device only (no emulator). Developer mode allows read-only testing and is not partner approval. Partner registration (package name plus release SHA-256) is required for distribution. Never request the write-access code. The SDK binary is never redistributed here.",
+      "item": []
+    },
+    {
+      "id": "0697f0a6-13cb-56dd-8c80-75c0d4365139",
+      "name": "FIT import (HC-SDK-012) licensing dependency",
+      "description": "No provider request. FIT decoding is excluded from the public SDK until Garmin answers the written FIT licence clarification (SDK-D11). Garmin Personal API activity file downloads are not used or included.",
+      "item": []
+    }
+  ],
+  "variable": [],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "id": "46fa7472-c923-503b-8421-bf8a6bf73f03",
+        "type": "text/javascript",
+        "exec": [
+          "const code = pm.response.code;",
+          "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+          "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+          "if (code === 401) pm.test('401: authentication failed (token missing, expired or revoked)', () =>",
+          "  pm.expect(code).to.eql(401));",
+          "if (code === 403) pm.test('403: permission denied (consent, scope or program access missing)', () =>",
+          "  pm.expect(code).to.eql(403));",
+          "if (code === 429) pm.test('429: rate limited; Retry-After honoured before any manual retry', () => {",
+          "  const ra = pm.response.headers.get('Retry-After');",
+          "  if (ra) pm.expect(Number(ra) >= 0 || !isNaN(Date.parse(ra)),",
+          "    'Retry-After is seconds or a date').to.be.true; });",
+          "if (code >= 500) pm.test('5xx: provider-side failure; do not retry in a loop', () =>",
+          "  pm.expect(code).to.be.at.least(500));"
+        ]
+      }
+    }
+  ]
+}

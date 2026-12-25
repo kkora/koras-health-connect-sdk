@@ -1,0 +1,1496 @@
+{
+  "info": {
+    "_postman_id": "65481350-e128-5027-a269-53176d70588d",
+    "name": "KORAS Google Health Development",
+    "description": "Owner-run, read-only development requests for the **Google Health API v4** (successor of the retired Fitbit Web API), for HC-SDK-005 onboarding. Run requests manually, one by one. A successful request is connectivity evidence only. It is not provider authorization, verification, CASA clearance or feature completion.\n\nSecrets come only from Postman Local Vault (`google-health-client-id`, `google-health-client-secret`). Non-secret settings come from the environment. No project ID, account identifier or health record is stored in this file.\n\nSee VAULT-SETUP.md and PROVIDER-REGISTRATION.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "id": "18b8872e-efd9-5eb3-8133-00341edd56f3",
+      "name": "01 Authentication and authorization",
+      "description": "Postman's OAuth 2.0 helper does the authorization-code + PKCE flow. Open the collection's **Authorization** tab,\npress **Get New Access Token**, sign in with the *test user* (a personal Google Account added under Audience),\nconsent, then **Use Token**.\n\n* Callback: `https://oauth.pstmn.io/v1/browser-callback` (\"Authorize using browser\"). Register exactly this URI on\n  the development OAuth client.\n* `access_type=offline` and `prompt=consent` are sent so a refresh token is issued.\n* Leave **Share token** off. Tokens stay in this Postman app only.\n* **Testing mode:** with External user type and Testing publishing status, Google issues refresh tokens that expire\n  after **7 days**. Re-authorize weekly. Google also limits each account to 100 refresh tokens per client.\n",
+      "item": [
+        {
+          "id": "32ff058d-7884-51d2-b57d-b0f474a86843",
+          "name": "Reject request without a token (expect 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "196c542e-c1aa-57c5-aaca-92cac1b6af8e",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/identity",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "identity"
+              ]
+            },
+            "description": "Sends no Authorization header to confirm the API rejects anonymous calls (401 UNAUTHENTICATED).\n\nFeatures: HC-SDK-005",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "e1de324f-8fec-5d07-847c-83bc267298b7",
+      "name": "02 Token generation",
+      "description": "No request is needed: use **Get New Access Token** on the collection Authorization tab (see folder 01). The helper exchanges the code at `{{google_oauth_token_url}}` with the PKCE verifier.",
+      "item": []
+    },
+    {
+      "id": "c4fa78d6-b333-58f4-8d01-05af2cf91466",
+      "name": "03 Token refresh",
+      "description": "Keep **Auto-refresh token** on in the OAuth 2.0 helper; Postman refreshes with the stored refresh token. The manual request below is optional: it needs the refresh token saved in Local Vault as `google-health-refresh-token`. Delete that vault entry after the test.",
+      "item": [
+        {
+          "id": "1ea27797-1efb-5ed5-9944-77b4ed2862bf",
+          "name": "Refresh access token (manual, optional)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "2b3a20ba-4886-50e1-bcd5-39939651c4f0",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('refresh returns a bearer access token with a lifetime', () => {",
+                  "  pm.expect(body.access_token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(Number(body.expires_in)).to.be.above(0);",
+                  "  pm.expect(String(body.token_type).toLowerCase()).to.eql('bearer'); });",
+                  "if (code === 400)",
+                  "  pm.test('400 invalid_grant: refresh token expired (7 days in Testing) or revoked', () =>",
+                  "  pm.expect(body && body.error).to.eql('invalid_grant'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{google_oauth_token_url}}",
+            "description": "grant_type=refresh_token at Google's token endpoint. The new token is checked, never printed.\n\nFeatures: HC-SDK-005",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "refresh_token",
+                  "description": "",
+                  "type": "text"
+                },
+                {
+                  "key": "refresh_token",
+                  "value": "{{vault:google-health-refresh-token}}",
+                  "description": "",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{vault:google-health-client-id}}",
+                  "description": "",
+                  "type": "text"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{vault:google-health-client-secret}}",
+                  "description": "",
+                  "type": "text"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "75ecafd4-4fe6-52f6-ad4f-55fb6884faa3",
+      "name": "04 Token revocation",
+      "description": "Revokes the refresh token kept in Local Vault (and every access token derived from it). Run only when you deliberately end a test session. Users can also remove access at myaccount.google.com/permissions.",
+      "item": [
+        {
+          "id": "3cd2b8b4-617c-535a-96af-c61190e46274",
+          "name": "Revoke token (manual)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "bb61af38-b953-5843-8728-aa6dbab897f8",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{google_oauth_revoke_url}}",
+            "description": "Google OAuth 2.0 revocation endpoint. Revokes your own test grant; it deletes no health data.\n\nFeatures: HC-SDK-005",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "token",
+                  "value": "{{vault:google-health-refresh-token}}",
+                  "description": "",
+                  "type": "text"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "771e8a33-a7ef-56e9-ae72-703d85757aa7",
+      "name": "05 Account identity",
+      "description": "",
+      "item": [
+        {
+          "id": "0958e578-5235-5ca0-8348-fec4e6dbcb1d",
+          "name": "Get identity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "d9405663-8d08-5e84-a058-a750452f2113",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('identity has the required fields', () => {",
+                  "  const o = body; pm.expect(o, 'object').to.be.an('object');",
+                  "  ['name', 'healthUserId'].forEach(k => pm.expect(o, 'field ' + k).to.have.property(k)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/identity",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "identity"
+              ]
+            },
+            "description": "users.getIdentity. Returns `name`, `healthUserId` and, for migrated Fitbit accounts, `legacyUserId`. Values are checked for presence only and are never stored or printed. 400 FAILED_PRECONDITION / ACCOUNT_NOT_LINKED means the Google account has no Google Health link.\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "99beb4df-aed0-5f79-92b5-9059d133c06a",
+      "name": "06 User profile",
+      "description": "",
+      "item": [
+        {
+          "id": "db0139e6-349e-5a6c-b683-96c8a7d0d342",
+          "name": "Get profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "b0bc9a7b-af43-509a-8728-2ad37a76a723",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('profile has the required fields', () => {",
+                  "  const o = body; pm.expect(o, 'object').to.be.an('object');",
+                  "  ['name'].forEach(k => pm.expect(o, 'field ' + k).to.have.property(k)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/profile",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "profile"
+              ]
+            },
+            "description": "users.getProfile (scope googlehealth.profile.readonly).\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "3c5e63ff-d0ec-5fd1-a9c9-9012643a0378",
+      "name": "07 Device information",
+      "description": "`GET /v4/users/me/pairedDevices` needs `googlehealth.settings.readonly`, which is **not** in the approved scope set. No request is included. Add the scope only after you decide you need it and the consent screen and verification records are updated.",
+      "item": []
+    },
+    {
+      "id": "7700f640-1346-521d-8a0d-53d4d1461c59",
+      "name": "08 Activities",
+      "description": "",
+      "item": [
+        {
+          "id": "387ec9d5-a37b-53da-84d3-66083ede28af",
+          "name": "Exercise sessions (historical)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "c7134056-854c-5d22-ad77-1aff1d0768fd",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('dataPoints: array, possibly empty', () => {",
+                  "  const a = (body && body['dataPoints'] !== undefined) ? body['dataPoints'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "  if (a.length) ['name', 'dataSource'].forEach(k => pm.expect(a[0], 'first item field ' + k).to.have.property(k));",
+                  "});",
+                  "if (code === 200 && (body.dataPoints || []).length) pm.test('data points carry the exercise union field', () =>",
+                  "  pm.expect(body.dataPoints[0]).to.have.property('exercise'));",
+                  "if (code === 200) {",
+                  "  const next = body ? body['nextPageToken'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('google_next_page_token', next); else pm.environment.unset('google_next_page_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/exercise/dataPoints?pageSize=25&filter=exercise.interval.start_time >= \"{{sync_start_time}}\" AND exercise.interval.start_time < \"{{sync_end_time}}\"",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "exercise",
+                "dataPoints"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "25",
+                  "description": "Max 10000 (exercise and sleep: max 25)"
+                },
+                {
+                  "key": "filter",
+                  "value": "exercise.interval.start_time >= \"{{sync_start_time}}\" AND exercise.interval.start_time < \"{{sync_end_time}}\"",
+                  "description": "AIP-160 filter; time window from the environment"
+                }
+              ]
+            },
+            "description": "`dataTypes/exercise/dataPoints` list. Page size max 25. Filter field INFERRED from the documented `steps.interval.start_time` pattern.\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "52357b9b-198b-59c3-8475-d82d10b07504",
+      "name": "09 Steps and movement",
+      "description": "",
+      "item": [
+        {
+          "id": "f32931c1-a358-5a10-9d36-248f6e829b0e",
+          "name": "Steps",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "eb7ff4e2-6378-530b-b6e0-3a22ba710162",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('dataPoints: array, possibly empty', () => {",
+                  "  const a = (body && body['dataPoints'] !== undefined) ? body['dataPoints'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "  if (a.length) ['name', 'dataSource'].forEach(k => pm.expect(a[0], 'first item field ' + k).to.have.property(k));",
+                  "});",
+                  "if (code === 200 && (body.dataPoints || []).length) pm.test('data points carry the steps union field', () =>",
+                  "  pm.expect(body.dataPoints[0]).to.have.property('steps'));",
+                  "if (code === 200) {",
+                  "  const next = body ? body['nextPageToken'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('google_next_page_token', next); else pm.environment.unset('google_next_page_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/steps/dataPoints?pageSize={{google_page_size}}&filter=steps.interval.start_time >= \"{{sync_start_time}}\" AND steps.interval.start_time < \"{{sync_end_time}}\"",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "steps",
+                "dataPoints"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "{{google_page_size}}",
+                  "description": "Max 10000 (exercise and sleep: max 25)"
+                },
+                {
+                  "key": "filter",
+                  "value": "steps.interval.start_time >= \"{{sync_start_time}}\" AND steps.interval.start_time < \"{{sync_end_time}}\"",
+                  "description": "AIP-160 filter; time window from the environment"
+                }
+              ]
+            },
+            "description": "`dataTypes/steps/dataPoints` list. Filter as documented by Google.\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        },
+        {
+          "id": "dc8c5ca2-19d7-5fbe-8d30-30bacfc6da25",
+          "name": "Distance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "672b16e0-e0e0-56bb-b7ab-65220e96a1e2",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('dataPoints: array, possibly empty', () => {",
+                  "  const a = (body && body['dataPoints'] !== undefined) ? body['dataPoints'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "  if (a.length) ['name', 'dataSource'].forEach(k => pm.expect(a[0], 'first item field ' + k).to.have.property(k));",
+                  "});",
+                  "if (code === 200 && (body.dataPoints || []).length) pm.test('data points carry the distance union field', () =>",
+                  "  pm.expect(body.dataPoints[0]).to.have.property('distance'));",
+                  "if (code === 200) {",
+                  "  const next = body ? body['nextPageToken'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('google_next_page_token', next); else pm.environment.unset('google_next_page_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/distance/dataPoints?pageSize={{google_page_size}}&filter=distance.interval.start_time >= \"{{sync_start_time}}\" AND distance.interval.start_time < \"{{sync_end_time}}\"",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "distance",
+                "dataPoints"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "{{google_page_size}}",
+                  "description": "Max 10000 (exercise and sleep: max 25)"
+                },
+                {
+                  "key": "filter",
+                  "value": "distance.interval.start_time >= \"{{sync_start_time}}\" AND distance.interval.start_time < \"{{sync_end_time}}\"",
+                  "description": "AIP-160 filter; time window from the environment"
+                }
+              ]
+            },
+            "description": "`dataTypes/distance/dataPoints` list. Filter field INFERRED from the steps pattern.\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "1881ab43-3390-58a7-b622-6fc2216650dd",
+      "name": "10 Heart rate",
+      "description": "",
+      "item": [
+        {
+          "id": "82116eaa-3fa7-5ea9-851d-cda1f4232480",
+          "name": "Heart rate samples",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "4d253d2a-2ae2-53f7-8b90-a6e55a1390c5",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('dataPoints: array, possibly empty', () => {",
+                  "  const a = (body && body['dataPoints'] !== undefined) ? body['dataPoints'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "  if (a.length) ['name', 'dataSource'].forEach(k => pm.expect(a[0], 'first item field ' + k).to.have.property(k));",
+                  "});",
+                  "if (code === 200 && (body.dataPoints || []).length) pm.test('data points carry the heartRate union field', () =>",
+                  "  pm.expect(body.dataPoints[0]).to.have.property('heartRate'));",
+                  "if (code === 200) {",
+                  "  const next = body ? body['nextPageToken'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('google_next_page_token', next); else pm.environment.unset('google_next_page_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/heart-rate/dataPoints?pageSize={{google_page_size}}&filter=heart_rate.sample_time.physical_time >= \"{{sync_start_time}}\" AND heart_rate.sample_time.physical_time < \"{{sync_end_time}}\"",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "heart-rate",
+                "dataPoints"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "{{google_page_size}}",
+                  "description": "Max 10000 (exercise and sleep: max 25)"
+                },
+                {
+                  "key": "filter",
+                  "value": "heart_rate.sample_time.physical_time >= \"{{sync_start_time}}\" AND heart_rate.sample_time.physical_time < \"{{sync_end_time}}\"",
+                  "description": "AIP-160 filter; time window from the environment"
+                }
+              ]
+            },
+            "description": "`dataTypes/heart-rate/dataPoints` list. Filter field INFERRED from the documented `weight.sample_time.physical_time` pattern.\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "f86411e4-518e-5604-9915-d7d466b52371",
+      "name": "11 Resting heart rate",
+      "description": "",
+      "item": [
+        {
+          "id": "3cd45a55-c025-5a72-90b9-74325b185c5c",
+          "name": "Daily resting heart rate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "6171692f-2118-587d-a4fc-ec8852d29ccb",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('dataPoints: array, possibly empty', () => {",
+                  "  const a = (body && body['dataPoints'] !== undefined) ? body['dataPoints'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "  if (a.length) ['name', 'dataSource'].forEach(k => pm.expect(a[0], 'first item field ' + k).to.have.property(k));",
+                  "});",
+                  "if (code === 200 && (body.dataPoints || []).length) pm.test('data points carry the dailyRestingHeartRate union field', () =>",
+                  "  pm.expect(body.dataPoints[0]).to.have.property('dailyRestingHeartRate'));",
+                  "if (code === 200) {",
+                  "  const next = body ? body['nextPageToken'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('google_next_page_token', next); else pm.environment.unset('google_next_page_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/daily-resting-heart-rate/dataPoints?pageSize={{google_page_size}}&filter=dailyRestingHeartRate.date >= \"{{sync_start_date}}\" AND dailyRestingHeartRate.date < \"{{sync_end_date}}\"",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "daily-resting-heart-rate",
+                "dataPoints"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "{{google_page_size}}",
+                  "description": "Max 10000 (exercise and sleep: max 25)"
+                },
+                {
+                  "key": "filter",
+                  "value": "dailyRestingHeartRate.date >= \"{{sync_start_date}}\" AND dailyRestingHeartRate.date < \"{{sync_end_date}}\"",
+                  "description": "AIP-160 filter; time window from the environment"
+                }
+              ]
+            },
+            "description": "`dataTypes/daily-resting-heart-rate/dataPoints` list. Filter field INFERRED from the documented `dailyHeartRateVariability.date` pattern.\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "928a6c32-db81-57b4-b6c5-824000389f92",
+      "name": "12 Sleep",
+      "description": "",
+      "item": [
+        {
+          "id": "8d2c41ee-ea13-57bd-bd85-e2031b5907d7",
+          "name": "Sleep sessions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "df23c654-09a1-50ac-a544-eea2548a5637",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('dataPoints: array, possibly empty', () => {",
+                  "  const a = (body && body['dataPoints'] !== undefined) ? body['dataPoints'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "  if (a.length) ['name', 'dataSource'].forEach(k => pm.expect(a[0], 'first item field ' + k).to.have.property(k));",
+                  "});",
+                  "if (code === 200 && (body.dataPoints || []).length) pm.test('data points carry the sleep union field', () =>",
+                  "  pm.expect(body.dataPoints[0]).to.have.property('sleep'));",
+                  "if (code === 200) {",
+                  "  const next = body ? body['nextPageToken'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('google_next_page_token', next); else pm.environment.unset('google_next_page_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/sleep/dataPoints?pageSize=25&filter=sleep.interval.end_time >= \"{{sync_start_time}}\" AND sleep.interval.end_time < \"{{sync_end_time}}\"",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "sleep",
+                "dataPoints"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "25",
+                  "description": "Max 10000 (exercise and sleep: max 25)"
+                },
+                {
+                  "key": "filter",
+                  "value": "sleep.interval.end_time >= \"{{sync_start_time}}\" AND sleep.interval.end_time < \"{{sync_end_time}}\"",
+                  "description": "AIP-160 filter; time window from the environment"
+                }
+              ]
+            },
+            "description": "`dataTypes/sleep/dataPoints` list. Page size max 25. `sleep.interval.end_time` is documented. `dataSourceFamily` is not supported for sleep.\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "72a1319a-7dcf-539e-b8df-2a4965f38db3",
+      "name": "13 HRV",
+      "description": "",
+      "item": [
+        {
+          "id": "032c24dd-59d6-5300-bca5-d99f1861cb20",
+          "name": "Daily heart rate variability",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "0ba8e83a-e346-5b37-8e2d-7df285751f50",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('dataPoints: array, possibly empty', () => {",
+                  "  const a = (body && body['dataPoints'] !== undefined) ? body['dataPoints'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "  if (a.length) ['name', 'dataSource'].forEach(k => pm.expect(a[0], 'first item field ' + k).to.have.property(k));",
+                  "});",
+                  "if (code === 200 && (body.dataPoints || []).length) pm.test('data points carry the dailyHeartRateVariability union field', () =>",
+                  "  pm.expect(body.dataPoints[0]).to.have.property('dailyHeartRateVariability'));",
+                  "if (code === 200) {",
+                  "  const next = body ? body['nextPageToken'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('google_next_page_token', next); else pm.environment.unset('google_next_page_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/daily-heart-rate-variability/dataPoints?pageSize={{google_page_size}}&filter=dailyHeartRateVariability.date >= \"{{sync_start_date}}\" AND dailyHeartRateVariability.date < \"{{sync_end_date}}\"",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "daily-heart-rate-variability",
+                "dataPoints"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "{{google_page_size}}",
+                  "description": "Max 10000 (exercise and sleep: max 25)"
+                },
+                {
+                  "key": "filter",
+                  "value": "dailyHeartRateVariability.date >= \"{{sync_start_date}}\" AND dailyHeartRateVariability.date < \"{{sync_end_date}}\"",
+                  "description": "AIP-160 filter; time window from the environment"
+                }
+              ]
+            },
+            "description": "`dataTypes/daily-heart-rate-variability/dataPoints` list. Filter as documented by Google.\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "bc7b2115-8aee-53b0-89cb-631db39d8cbe",
+      "name": "14 VO2 max",
+      "description": "",
+      "item": [
+        {
+          "id": "37aca5db-7cea-5781-bc0f-544b19d96d5f",
+          "name": "Daily VO2 max",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "e6793418-cfaa-5bce-a1d1-4d627ed76479",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('dataPoints: array, possibly empty', () => {",
+                  "  const a = (body && body['dataPoints'] !== undefined) ? body['dataPoints'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "  if (a.length) ['name', 'dataSource'].forEach(k => pm.expect(a[0], 'first item field ' + k).to.have.property(k));",
+                  "});",
+                  "if (code === 200 && (body.dataPoints || []).length) pm.test('data points carry the dailyVo2Max union field', () =>",
+                  "  pm.expect(body.dataPoints[0]).to.have.property('dailyVo2Max'));",
+                  "if (code === 200) {",
+                  "  const next = body ? body['nextPageToken'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('google_next_page_token', next); else pm.environment.unset('google_next_page_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/daily-vo2-max/dataPoints?pageSize={{google_page_size}}&filter=dailyVo2Max.date >= \"{{sync_start_date}}\" AND dailyVo2Max.date < \"{{sync_end_date}}\"",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "daily-vo2-max",
+                "dataPoints"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "{{google_page_size}}",
+                  "description": "Max 10000 (exercise and sleep: max 25)"
+                },
+                {
+                  "key": "filter",
+                  "value": "dailyVo2Max.date >= \"{{sync_start_date}}\" AND dailyVo2Max.date < \"{{sync_end_date}}\"",
+                  "description": "AIP-160 filter; time window from the environment"
+                }
+              ]
+            },
+            "description": "`dataTypes/daily-vo2-max/dataPoints` list. Filter field INFERRED from the daily HRV pattern.\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "4fe68cbd-c68e-595b-b98e-fd6ffaa34fc6",
+      "name": "15 Recovery, stress and Body Battery",
+      "description": "The Google Health API v4 publishes no recovery score, stress score or Body Battery equivalent. No request is included; see CAPABILITY-MATRIX.md. (HRV and resting heart rate are the nearest documented signals.)",
+      "item": []
+    },
+    {
+      "id": "bdc0dcba-adbb-5f85-a28d-012a4016733f",
+      "name": "16 Calories",
+      "description": "`total-calories` supports only rollUp and dailyRollUp. Maximum range for rollUp is 14 days for this type.",
+      "item": [
+        {
+          "id": "953e86c5-f87d-59c0-8335-2da5c78c17f8",
+          "name": "Total calories, hourly roll-up",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "2a61f29a-fe0c-5e9b-99ff-7a61dc8a2db7",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('rollupDataPoints: array, possibly empty', () => {",
+                  "  const a = (body && body['rollupDataPoints'] !== undefined) ? body['rollupDataPoints'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "});",
+                  "if (code === 200) {",
+                  "  const next = body ? body['nextPageToken'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('google_next_page_token', next); else pm.environment.unset('google_next_page_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": ""
+              }
+            ],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/total-calories/dataPoints:rollUp",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "total-calories",
+                "dataPoints:rollUp"
+              ]
+            },
+            "description": "dataPoints:rollUp is a read-only aggregation sent as POST. Body fields (range.startTime/endTime, windowSize) are verbatim from the v4 discovery document.\n\nFeatures: HC-SDK-005",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"range\": {\"startTime\": \"{{sync_start_time}}\", \"endTime\": \"{{sync_end_time}}\"},\n  \"windowSize\": \"3600s\",\n  \"pageSize\": 168\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "7c9c2ea2-1f9e-5ebe-9c6d-4c7134cb6db7",
+      "name": "17 Pagination",
+      "description": "Every list request stores `nextPageToken` in the environment current value `google_next_page_token`. Run a list request, then this one. It is skipped when there is no next page.",
+      "item": [
+        {
+          "id": "5e94c2a1-9a2f-53f6-868a-1bdaa41288a6",
+          "name": "Steps, next page",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "960e7c67-5f5e-5001-9e6b-c22a92d96e1a",
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('google_next_page_token')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "c598d950-237d-5644-8aec-388bf0afa49b",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code === 200) pm.test('dataPoints: array, possibly empty', () => {",
+                  "  const a = (body && body['dataPoints'] !== undefined) ? body['dataPoints'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "});",
+                  "if (code === 200) {",
+                  "  const next = body ? body['nextPageToken'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('google_next_page_token', next); else pm.environment.unset('google_next_page_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/steps/dataPoints?pageSize={{google_page_size}}&filter=steps.interval.start_time >= \"{{sync_start_time}}\" AND steps.interval.start_time < \"{{sync_end_time}}\"&pageToken={{google_next_page_token}}",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "steps",
+                "dataPoints"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "{{google_page_size}}",
+                  "description": ""
+                },
+                {
+                  "key": "filter",
+                  "value": "steps.interval.start_time >= \"{{sync_start_time}}\" AND steps.interval.start_time < \"{{sync_end_time}}\"",
+                  "description": ""
+                },
+                {
+                  "key": "pageToken",
+                  "value": "{{google_next_page_token}}",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Uses the stored page token with the same filter. 400 INVALID_PAGE_TOKEN means the filter changed.\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "b680dd08-003a-53e4-8b5c-3e2cc0ae83c4",
+      "name": "18 Date-range filtering and empty responses",
+      "description": "",
+      "item": [
+        {
+          "id": "e3fa8b85-f45f-5d7c-8ebe-75beaf617b76",
+          "name": "Steps, empty future window (expect empty result)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "d44364fe-be3f-50c7-8070-b3ae7553613c",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('empty window returns no data points', () =>",
+                  "  pm.expect((body && body.dataPoints) || []).to.have.length(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/steps/dataPoints?pageSize=10&filter=steps.interval.start_time >= \"2099-01-01T00:00:00Z\" AND steps.interval.start_time < \"2099-01-02T00:00:00Z\"",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "steps",
+                "dataPoints"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "10",
+                  "description": ""
+                },
+                {
+                  "key": "filter",
+                  "value": "steps.interval.start_time >= \"2099-01-01T00:00:00Z\" AND steps.interval.start_time < \"2099-01-02T00:00:00Z\"",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "A window in 2099 must return 200 with no data points (the array may be omitted).\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "f0560307-b1fb-563a-a0fd-5564ca6627f3",
+      "name": "19 Historical synchronization and reconciliation",
+      "description": "Manual, bounded windows only; there is no bulk download. Widen `sync_start_time` step by step. `dataPoints:reconcile` returns de-duplicated points across sources.",
+      "item": [
+        {
+          "id": "e4c22ecb-aa4a-5d45-855c-00a66b30664f",
+          "name": "Steps, reconciled across sources",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "e519cd31-50e4-5c25-98e6-87550b5db9ab",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code === 200) pm.test('dataPoints: array, possibly empty', () => {",
+                  "  const a = (body && body['dataPoints'] !== undefined) ? body['dataPoints'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "});",
+                  "if (code === 200) {",
+                  "  const next = body ? body['nextPageToken'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('google_next_page_token', next); else pm.environment.unset('google_next_page_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/steps/dataPoints:reconcile?pageSize={{google_page_size}}&filter=steps.interval.start_time >= \"{{sync_start_time}}\" AND steps.interval.start_time < \"{{sync_end_time}}\"",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "steps",
+                "dataPoints:reconcile"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "{{google_page_size}}",
+                  "description": ""
+                },
+                {
+                  "key": "filter",
+                  "value": "steps.interval.start_time >= \"{{sync_start_time}}\" AND steps.interval.start_time < \"{{sync_end_time}}\"",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "dataPoints:reconcile with the same filter as the list request.\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        },
+        {
+          "id": "ce21e2bd-f1f0-5109-89c0-e3a39e0cea9c",
+          "name": "Steps from all sources (historical Fitbit origin check)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "18a6c23e-de8b-59fe-84cb-ac2e5b3ea737",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code < 300) pm.test('response is JSON', () => pm.expect(ctype).to.include('application/json'));",
+                  "if (code === 200) pm.test('dataPoints: array, possibly empty', () => {",
+                  "  const a = (body && body['dataPoints'] !== undefined) ? body['dataPoints'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "  if (a.length) ['name', 'dataSource'].forEach(k => pm.expect(a[0], 'first item field ' + k).to.have.property(k));",
+                  "});",
+                  "if (code === 200 && (body.dataPoints || []).length) pm.test('data points carry the steps union field', () =>",
+                  "  pm.expect(body.dataPoints[0]).to.have.property('steps'));",
+                  "if (code === 200) {",
+                  "  const next = body ? body['nextPageToken'] : undefined;",
+                  "  pm.test('pagination cursor is absent or a non-empty string', () => {",
+                  "    if (next !== undefined && next !== null) pm.expect(next).to.be.a('string').and.not.empty; });",
+                  "  if (next) pm.environment.set('google_next_page_token', next); else pm.environment.unset('google_next_page_token');",
+                  "}",
+                  "const PLATFORMS = ['FITBIT', 'FITBIT_WEB_API', 'HEALTH_CONNECT', 'HEALTH_KIT', 'FIT', 'NEST', 'GOOGLE_WEB_API',",
+                  "  'GOOGLE_PARTNER_INTEGRATION', 'PLATFORM_UNSPECIFIED'];",
+                  "if (code === 200)",
+                  "  pm.test('every dataSource.platform is a documented value (legacy Fitbit origins included)', () =>",
+                  "  (body.dataPoints || []).forEach(p => { if (p.dataSource && p.dataSource.platform)",
+                  "    pm.expect(PLATFORMS).to.include(p.dataSource.platform); }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/steps/dataPoints?pageSize={{google_page_size}}&filter=steps.interval.start_time >= \"{{sync_start_time}}\" AND steps.interval.start_time < \"{{sync_end_time}}\"&dataSourceFamily={{google_data_source_family}}",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "steps",
+                "dataPoints"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "{{google_page_size}}",
+                  "description": "Max 10000 (exercise and sleep: max 25)"
+                },
+                {
+                  "key": "filter",
+                  "value": "steps.interval.start_time >= \"{{sync_start_time}}\" AND steps.interval.start_time < \"{{sync_end_time}}\"",
+                  "description": "AIP-160 filter; time window from the environment"
+                },
+                {
+                  "key": "dataSourceFamily",
+                  "value": "{{google_data_source_family}}",
+                  "description": "all-sources includes legacy Fitbit"
+                }
+              ]
+            },
+            "description": "`dataTypes/steps/dataPoints` list. `dataSourceFamily=users/me/dataSourceFamilies/all-sources`. Checks that `dataSource.platform` uses documented values, including FITBIT and FITBIT_WEB_API for migrated history.\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        },
+        {
+          "id": "10d70b3c-7eac-5500-8903-fc26416ca381",
+          "name": "Daily steps roll-up",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "b65b8f9f-8aae-5c68-9ea4-04d32c037f8a",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+                  "if (code === 200) pm.test('rollupDataPoints: array, possibly empty', () => {",
+                  "  const a = (body && body['rollupDataPoints'] !== undefined) ? body['rollupDataPoints'] : [];",
+                  "  pm.expect(a).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": ""
+              }
+            ],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/steps/dataPoints:dailyRollUp",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "steps",
+                "dataPoints:dailyRollUp"
+              ]
+            },
+            "description": "Read-only aggregation sent as POST. `range` is a CivilTimeInterval (`start`/`end`, verbatim); the nested `date` {year, month, day} shape is from the discovery summary, so verify before use.\n\nFeatures: HC-SDK-005",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"range\": {\n    \"start\": {\"date\": {\"year\": {{sync_start_year}}, \"month\": {{sync_start_month}}, \"day\": {{sync_start_day}}}},\n    \"end\": {\"date\": {\"year\": {{sync_end_year}}, \"month\": {{sync_end_month}}, \"day\": {{sync_end_day}}}}\n  },\n  \"windowSizeDays\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "e0f37260-d983-5024-a052-36698072ac39",
+      "name": "20 Webhooks",
+      "description": "Google Health webhooks need a project-level subscriber (`POST /v4/projects/{projectNumber}/subscribers`) with a public HTTPS endpoint and a verification handshake. That is a write and needs your project number, so no request is included. Configure it only in the private service after approval.",
+      "item": []
+    },
+    {
+      "id": "7e8c5c6f-38df-539a-8e38-99239910334b",
+      "name": "21 API error handling",
+      "description": "The collection-level test script classifies every 4xx/5xx with the google.rpc.Status model: 401 UNAUTHENTICATED, 403 PERMISSION_DENIED (MISSING_OAUTH_SCOPE, DATA_ACCESS_DENIED), 429 RESOURCE_EXHAUSTED (per-user limit 300/min; unverified apps 100 users).",
+      "item": [
+        {
+          "id": "0744a434-4250-558a-8c3f-30bd1fc1ba7e",
+          "name": "Invalid filter (expect 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "988b9e03-86d0-531d-aea8-78f8e8f23ef2",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/steps/dataPoints?filter=steps.interval.start_time >>> not-a-time",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "steps",
+                "dataPoints"
+              ],
+              "query": [
+                {
+                  "key": "filter",
+                  "value": "steps.interval.start_time >>> not-a-time",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "A malformed filter must be rejected with 400 INVALID_ARGUMENT.\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        },
+        {
+          "id": "6c5ecf9f-ef84-58c6-ba71-8a66c8856fe2",
+          "name": "Invalid page token (expect 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "5fdb3bd2-1f90-5973-ab6e-66bb755dfef4",
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+                  "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+                  "pm.test('HTTP status is 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{google_health_base_url}}/{{google_health_api_version}}/users/me/dataTypes/steps/dataPoints?pageToken=not-a-real-page-token",
+              "host": [
+                "{{google_health_base_url}}"
+              ],
+              "path": [
+                "{{google_health_api_version}}",
+                "users",
+                "me",
+                "dataTypes",
+                "steps",
+                "dataPoints"
+              ],
+              "query": [
+                {
+                  "key": "pageToken",
+                  "value": "not-a-real-page-token",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "A forged page token must be rejected (reason INVALID_PAGE_TOKEN).\n\nFeatures: HC-SDK-005"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [],
+  "auth": {
+    "type": "oauth2",
+    "oauth2": [
+      {
+        "key": "grant_type",
+        "value": "authorization_code_with_pkce",
+        "type": "string"
+      },
+      {
+        "key": "challengeAlgorithm",
+        "value": "S256",
+        "type": "string"
+      },
+      {
+        "key": "authUrl",
+        "value": "{{google_oauth_auth_url}}",
+        "type": "string"
+      },
+      {
+        "key": "accessTokenUrl",
+        "value": "{{google_oauth_token_url}}",
+        "type": "string"
+      },
+      {
+        "key": "clientId",
+        "value": "{{vault:google-health-client-id}}",
+        "type": "string"
+      },
+      {
+        "key": "clientSecret",
+        "value": "{{vault:google-health-client-secret}}",
+        "type": "string"
+      },
+      {
+        "key": "scope",
+        "value": "{{google_health_scopes}}",
+        "type": "string"
+      },
+      {
+        "key": "redirect_uri",
+        "value": "{{google_health_redirect_uri}}",
+        "type": "string"
+      },
+      {
+        "key": "useBrowser",
+        "value": true,
+        "type": "boolean"
+      },
+      {
+        "key": "client_authentication",
+        "value": "body",
+        "type": "string"
+      },
+      {
+        "key": "addTokenTo",
+        "value": "header",
+        "type": "string"
+      },
+      {
+        "key": "tokenName",
+        "value": "google-health-dev-local",
+        "type": "string"
+      },
+      {
+        "key": "authRequestParams",
+        "value": [
+          {
+            "key": "access_type",
+            "value": "offline",
+            "enabled": true,
+            "send_as": "request_url"
+          },
+          {
+            "key": "prompt",
+            "value": "consent",
+            "enabled": true,
+            "send_as": "request_url"
+          }
+        ],
+        "type": "any"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "id": "924b19ca-ed21-553a-b7c8-d33e99995ac2",
+        "type": "text/javascript",
+        "exec": [
+          "const code = pm.response.code;",
+          "const ctype = (pm.response.headers.get('Content-Type') || '').toLowerCase();",
+          "let body; try { body = pm.response.json(); } catch (e) { body = undefined; }",
+          "if (code >= 400) {",
+          "  pm.test('error follows the google.rpc.Status model (error.code, error.message, error.status)', () => {",
+          "    pm.expect(ctype).to.include('application/json');",
+          "    pm.expect(body).to.have.property('error');",
+          "    pm.expect(body.error.code).to.eql(code);",
+          "    pm.expect(body.error.status).to.be.a('string'); });",
+          "  const st = body && body.error ? body.error.status : '';",
+          "  if (code === 401)",
+          "    pm.test('401 UNAUTHENTICATED: token missing, expired or revoked; get a new token', () =>",
+          "    pm.expect(st).to.eql('UNAUTHENTICATED'));",
+          "  if (code === 403)",
+          "    pm.test('403 PERMISSION_DENIED: scope not granted, user not a test user, or API not enabled', () =>",
+          "    pm.expect(st).to.eql('PERMISSION_DENIED'));",
+          "  if (code === 429)",
+          "    pm.test('429 RESOURCE_EXHAUSTED: quota or rate limit; wait before retrying manually', () =>",
+          "    pm.expect(st).to.eql('RESOURCE_EXHAUSTED'));",
+          "}"
+        ]
+      }
+    }
+  ]
+}
