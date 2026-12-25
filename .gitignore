@@ -15,6 +15,14 @@ node_modules/
 postman/reports/*.tmp.json
 .tmp/
 
+# Native build output and machine-local settings
+.gradle/
+.kotlin/
+.swiftpm/
+DerivedData/
+xcuserdata/
+local.properties
+
 # Credentials must never be committed or packaged
 .env
 .env.*
@@ -22,6 +30,9 @@ postman/reports/*.tmp.json
 *.key
 *.p12
 *.pfx
+*.jks
+*.keystore
+*.mobileprovision
 credentials*.json
 client_secret*.json
 

@@ -1,0 +1,35 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		4B4F52415300000000000001 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; TargetAttributes = {4B4F52415300000000000002 = {TestTargetID = 4B4F52415300000000000003; }; }; }; buildConfigurationList = 4B4F52415300000000000004; compatibilityVersion = "Xcode 16.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = 4B4F52415300000000000005; productRefGroup = 4B4F52415300000000000006; projectDirPath = ""; projectRoot = ""; packageReferences = (4B4F52415300000000000007); targets = (4B4F52415300000000000003, 4B4F52415300000000000002); };
+		4B4F52415300000000000008 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; ENABLE_USER_SCRIPT_SANDBOXING = YES; }; };
+		4B4F52415300000000000004 = {isa = XCConfigurationList; buildConfigurations = (4B4F52415300000000000008); defaultConfigurationName = Debug; };
+		4B4F52415300000000000005 = {isa = PBXGroup; children = (4B4F52415300000000000009, 4B4F5241530000000000000A, 4B4F52415300000000000006); sourceTree = "<group>"; };
+		4B4F52415300000000000006 = {isa = PBXGroup; name = Products; children = (4B4F5241530000000000000B, 4B4F5241530000000000000C); sourceTree = "<group>"; };
+		4B4F52415300000000000007 = {isa = XCLocalSwiftPackageReference; relativePath = ..; };
+		4B4F5241530000000000000D = {isa = XCSwiftPackageProductDependency; productName = KorasHealthConnectBridge; };
+		4B4F5241530000000000000E = {isa = PBXBuildFile; productRef = 4B4F5241530000000000000D; };
+		4B4F52415300000000000003 = {isa = PBXNativeTarget; name = KorasBridgeTestApp; productName = KorasBridgeTestApp; productType = "com.apple.product-type.application"; productReference = 4B4F5241530000000000000B; buildConfigurationList = 4B4F5241530000000000000F; buildPhases = (4B4F52415300000000000010, 4B4F52415300000000000011, 4B4F52415300000000000012); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (4B4F52415300000000000009); packageProductDependencies = (4B4F5241530000000000000D); };
+		4B4F5241530000000000000B = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KorasBridgeTestApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4B4F52415300000000000009 = {isa = PBXFileSystemSynchronizedRootGroup; path = KorasBridgeTestApp; sourceTree = "<group>"; };
+		4B4F52415300000000000010 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4B4F52415300000000000012 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4B4F52415300000000000011 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (4B4F5241530000000000000E); runOnlyForDeploymentPostprocessing = 0; };
+		4B4F52415300000000000013 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 0.2.0; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; GENERATE_INFOPLIST_FILE = YES; SWIFT_TREAT_WARNINGS_AS_ERRORS = YES; PRODUCT_NAME = "$(TARGET_NAME)"; ASSETCATALOG_COMPILER_APPICON_NAME = ""; CODE_SIGN_ENTITLEMENTS = KorasBridgeTestApp/KorasBridgeTestApp.entitlements; PRODUCT_BUNDLE_IDENTIFIER = com.koras.healthconnect.bridgetestapp; INFOPLIST_KEY_CFBundleDisplayName = "Bridge Test"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_NSHealthShareUsageDescription = "This developer test app counts the health records you select, on this device only, to check the KORAS bridge. Nothing is stored or sent."; "INFOPLIST_KEY_NSHealthUpdateUsageDescription[sdk=iphonesimulator*]" = "Simulator only: writes three synthetic samples for the test."; ENABLE_USER_SCRIPT_SANDBOXING = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ENABLE_TESTABILITY = YES; }; };
+		4B4F5241530000000000000F = {isa = XCConfigurationList; buildConfigurations = (4B4F52415300000000000013); defaultConfigurationName = Debug; };
+		4B4F52415300000000000002 = {isa = PBXNativeTarget; name = KorasBridgeTestAppUITests; productName = KorasBridgeTestAppUITests; productType = "com.apple.product-type.bundle.ui-testing"; productReference = 4B4F5241530000000000000C; buildConfigurationList = 4B4F52415300000000000015; buildPhases = (4B4F52415300000000000016, 4B4F52415300000000000017, 4B4F52415300000000000018); buildRules = (); dependencies = (4B4F52415300000000000014); fileSystemSynchronizedGroups = (4B4F5241530000000000000A); };
+		4B4F5241530000000000000C = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KorasBridgeTestAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4B4F5241530000000000000A = {isa = PBXFileSystemSynchronizedRootGroup; path = KorasBridgeTestAppUITests; sourceTree = "<group>"; };
+		4B4F52415300000000000016 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4B4F52415300000000000018 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4B4F52415300000000000017 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4B4F52415300000000000019 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 0.2.0; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; GENERATE_INFOPLIST_FILE = YES; SWIFT_TREAT_WARNINGS_AS_ERRORS = YES; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.koras.healthconnect.bridgetestapp.uitests; TEST_TARGET_NAME = KorasBridgeTestApp; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ENABLE_TESTABILITY = YES; }; };
+		4B4F52415300000000000015 = {isa = XCConfigurationList; buildConfigurations = (4B4F52415300000000000019); defaultConfigurationName = Debug; };
+		4B4F5241530000000000001A = {isa = PBXContainerItemProxy; containerPortal = 4B4F52415300000000000001; proxyType = 1; remoteGlobalIDString = 4B4F52415300000000000003; remoteInfo = KorasBridgeTestApp; };
+		4B4F52415300000000000014 = {isa = PBXTargetDependency; target = 4B4F52415300000000000003; targetProxy = 4B4F5241530000000000001A; };
+	};
+	rootObject = 4B4F52415300000000000001;
+}

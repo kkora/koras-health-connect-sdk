@@ -1,6 +1,6 @@
 // swift-tools-version:5.9
-// Contract package — not built in this repository (no Swift toolchain). Requires the HealthKit capability
-// and entitlement in the consuming app; HealthKit is a system framework (nothing vendored).
+// Requires the HealthKit capability and entitlement in the consuming app. HealthKit is a system framework;
+// nothing is vendored. Build and test through Xcode's toolchain: see ../README.md.
 import PackageDescription
 
 let package = Package(
