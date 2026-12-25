@@ -22,6 +22,10 @@ in the feature's tracker log. Never record a secret value.
   checklist. A hold is lifted only by a recorded legitimate resolution and a separately reviewed code change.
 - [ ] **A7 FIT (where relevant).** FIT decoding stays excluded until SDK-D11 is resolved
   ([fit-licensing.md](../../implementation/fit-licensing.md)).
+- [ ] **A8 Privacy policy.** The [privacy policy](../../legal/privacy-policy.md) is published at its public
+  URL, owner-verified and in effect; it accurately describes this provider's data use; and the provider's
+  privacy obligations in [provider privacy requirements](../../legal/provider-privacy-requirements.md) are
+  met. A published policy alone does not activate anything.
 
 ## Gate B: technical readiness
 

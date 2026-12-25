@@ -14,5 +14,6 @@
 | [API reference](api-reference.md) | Every public name (generated) |
 | [Versioning](versioning.md) | Version numbers and compatibility rules |
 | [Adoption](adoption.md) | Integrating the SDK into a consuming product, MCP boundary |
+| [Privacy policy and data governance](../legal/README.md) | Draft privacy policy for KORAS Health Connect Dev, data handling, retention and deletion, provider privacy requirements |
 
 The SDK provides no medical diagnosis, coaching, predictions or derived scores, and makes no regulatory compliance claims.

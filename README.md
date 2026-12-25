@@ -72,7 +72,9 @@ python tooling/release_check.py              # build, clean install, smoke test,
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and [SECURITY.md](SECURITY.md) for reporting
-vulnerabilities. CI is defined in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and has read-only
+vulnerabilities. The [privacy policy](docs/legal/privacy-policy.md) (draft, not yet in effect) covers the
+owner-operated KORAS Health Connect Dev application; the SDK itself sends no data to Koras Technologies LLC.
+CI is defined in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and has read-only
 permissions and no publish step.
 
 ## Implementation records
@@ -86,6 +88,7 @@ permissions and no publish step.
 | Review findings and dispositions | [review-log.md](docs/implementation/review-log.md) |
 | Postman/Newman run | [postman-report.md](docs/implementation/postman-report.md) |
 | Known limitations and risks | [known-limitations.md](docs/implementation/known-limitations.md) · [risk-register.md](docs/implementation/risk-register.md) |
+| Privacy policy and data governance (draft, pending owner verification) | [privacy policy](docs/legal/privacy-policy.md) · [docs/legal/](docs/legal/README.md) |
 
 ## Planning baseline
 
