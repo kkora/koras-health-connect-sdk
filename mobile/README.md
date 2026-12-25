@@ -1,20 +1,127 @@
-# Native bridge contracts (HC-SDK-003, HC-SDK-004, HC-SDK-010)
+# Native bridges (HC-SDK-003, HC-SDK-004, HC-SDK-010)
 
-**Status: BLOCKED_ENVIRONMENT and BLOCKED_EXTERNAL_PERMISSION.** These sources define the bridge contract.
-They have **not been compiled or run**: no Swift, Kotlin or Gradle toolchain and no test devices were available, and
-no platform entitlement (HealthKit), Play health-apps declaration (Health Connect) or Samsung partnership exists.
+**Status: BLOCKED_ENVIRONMENT.** The Swift and Kotlin bridges compile and pass their tests on a simulator, an
+emulator and the JVM. They have **not been tested on a physical device**, and no platform approval exists (HealthKit
+provisioning and App Review, the Play health-apps declaration, Samsung partnership).
 
-| Path | Contents |
-|---|---|
-| `ios/` | Swift package `KorasHealthConnectBridge`: HealthKit authorization checks, paged reads, envelope signing |
-| `android/` | Kotlin library: Health Connect availability/permission checks, change-token handling, envelope signing |
-| `android/.../samsung/` | Samsung Health interface only. **The Samsung Health Data SDK is not bundled**; redistribution rights are unverified |
+| Path | Contents | Checked so far |
+|---|---|---|
+| `ios/` | Swift package `KorasHealthConnectBridge`: HealthKit authorization, paged reads with anchors, origin policy, envelope signing | Unit tests and a full permission-and-read flow in the iOS simulator; unsigned device build |
+| `android/` | Kotlin library: Health Connect availability, permissions, paged reads, change tokens, origin policy, envelope signing | JVM tests, Android lint, one end-to-end test against the real Health Connect service on an emulator |
+| `android/.../samsung/` | Vendor-neutral rules behind a `SamsungHealthReader` interface | JVM tests with a fake reader. **The Samsung Health Data SDK is not bundled, and nothing here has run against it** |
 
-All bridges emit a `NativeHandoffEnvelope` (`schemas/v1/native-handoff.schema.json`) signed with HMAC-SHA256 using a
-key provisioned by the consuming app's backend. The Python receiver (`koras_health_connect.mobile`) validates it and is
-fully tested. Bridges never upload data on their own and never assume background or history permissions.
+All tests use synthetic data.
 
-Each envelope carries a unique `envelope_id` and a timezone-aware `created_at`. The receiver rejects replays and
-envelopes older than 10 minutes or more than 2 minutes in the future (both configurable). It uses an in-memory replay
-guard by default; deployments with several processes must supply a shared, durable `HandoffReplayGuard`. Deletion
-notices, resync flags and page tokens are returned only after the same policy and consent check as records.
+## How a bridge works
+
+1. Your app asks for read permission, for the types it needs.
+2. The bridge reads a page and drops records whose writing app is not on your **origin allowlist**. The list starts
+   empty, and Strava and Oura can never be added (see [ADR-015](../docs/implementation/adr/ADR-015-record-origin-policy.md)).
+3. Your app puts the page in a `NativeHandoffEnvelope`
+   ([schema](../schemas/v1/native-handoff.schema.json)) and signs it with HMAC-SHA256.
+4. Your app sends the exact signed bytes to your backend, where `NativeHandoffReceiver` checks the signature,
+   freshness, replay, permissions, origin, source policy and consent.
+5. Once the backend accepts the page, your app stores the anchor or change token on the device.
+
+The bridges are read-only and never upload anything. They do not request background or history access. The library
+manifest declares no permissions, so your app must declare the ones it uses.
+
+**Your responsibilities:**
+
+- Issue the handoff key from your backend and keep it in the Keychain or Android Keystore. Never ship it in the app.
+- Provide a shared, durable `HandoffReplayGuard` if the backend has several processes or restarts. The default guard
+  is in memory only.
+- Create a new envelope, with a new `envelope_id`, for every attempt. Envelopes older than 10 minutes are refused.
+- Treat `<id>` and `<id>/<index>` as one Health Connect record. A heart-rate series is split into one record per
+  sample. When a deletion **or an update** arrives for `<id>`, first delete everything you stored under `<id>` and
+  `<id>/…`, whatever its version. Otherwise samples from the old version remain.
+- Start a sync in this order: get a change token, read the window, then follow the token. The other way round loses
+  changes made in between. Do the same when the bridge reports `resyncRequired`.
+- On iOS, keep one anchor per type, window start and allowlist, and start without an anchor when one of them changes.
+
+## Data types
+
+| Metric | HealthKit | Health Connect | Samsung interface |
+|---|---|---|---|
+| Heart rate, steps, running | yes | yes | yes |
+| Resting heart rate, blood oxygen, VO2 max, active energy | yes | yes | no |
+| Heart rate variability | SDNN | RMSSD | no |
+
+SDNN and RMSSD are different measures. The receiver labels the method and they must not be compared directly.
+
+## What the platforms do not tell you
+
+- **HealthKit never reveals a read denial.** No samples can mean empty, denied or revoked. In an iOS envelope,
+  `granted` means only that the user answered the request.
+- **iOS users can share a limited period**, such as the past 30 days. An app cannot see that choice, so never treat
+  the first record as the start of someone's history.
+- **Health Connect serves 30 days before the first grant** unless the history permission is granted. The bridge reports
+  `historyMayBeTruncated`.
+- **A missing distance is reported as unknown**, never as zero. On Android the distance is the sum of the app's distance
+  records inside the run. It is unknown if they overlap or cross the start or end of the run. If the app recorded
+  distance for only part of the run, the sum covers only that part.
+- **A deletion does not say which app wrote the record.** Deletion notices can therefore contain the opaque IDs of
+  records that were never exported, including ones from refused apps.
+
+## Build and test
+
+Run these from the repository root with the development dependencies installed:
+
+```bash
+python tooling/native_checks.py ios        # needs macOS and Xcode
+python tooling/native_checks.py ios-ui     # needs macOS and Xcode; creates and deletes its own simulator
+python tooling/native_checks.py android    # needs the Android SDK and JDK 17 or later
+python tooling/native_checks.py emulator   # needs one running emulator and the android step first
+```
+
+Checked with Xcode 27.3 and Swift 6.4.4, and with Gradle 9.6.0, Android Gradle Plugin 9.5.3 and JDK 17. Set
+`JAVA_HOME` if your default Java is older. The script downloads the Gradle version pinned in
+`android/gradle/wrapper/gradle-wrapper.properties` and checks its SHA-256; no wrapper JAR is committed. Results are
+written to `build/native/evidence/`.
+
+These steps are not part of hosted CI. CI tests the Python receiver against envelopes the native tests produced
+(`tests/fixtures/native_handoff/`). Refresh those after a change to either bridge with
+`python tooling/native_checks.py ios android --update-golden`.
+
+## iOS test app
+
+`ios/TestApp/KorasBridgeTestApp.xcodeproj` shows the number of records per type, never values. In a simulator it
+can add synthetic samples; that code is left out of device builds.
+
+To run it on an iPhone:
+
+1. Open the project in Xcode, select the app target, and choose your team under **Signing & Capabilities**.
+2. Change the bundle identifier to one you control. Xcode then registers an App ID with HealthKit in that Apple
+   account.
+3. Run the app, answer the Health permission sheet, and read one type at a time.
+4. Repeat after refusing one type, and after revoking access in the Health app.
+
+Do not commit the team ID, a provisioning profile, or screenshots that show health data.
+
+## Android test app
+
+`android/testapp` declares read permissions only and has no internet permission. It shows availability, granted
+permissions and record counts.
+
+To run it on a phone:
+
+1. Turn on developer options and USB debugging, connect the phone and accept the prompt.
+2. Open `android/` in Android Studio, select `testapp` and run it on the phone.
+3. Grant only some of the permissions first, then all, then revoke them in Health Connect settings.
+
+Do not run the instrumentation test on a personal phone: it writes and deletes synthetic records. The `emulator` step
+refuses physical devices.
+
+## Samsung Health
+
+Samsung's library stays a private dependency of your app. To connect it:
+
+1. Read and accept Samsung's licence yourself, then download the Samsung Health Data SDK from Samsung's developer site.
+2. Put the library in your private app project, never in this repository or in a public artifact or cache.
+3. Implement `SamsungHealthReader` in that project and pass it to `SamsungHealthBridge`.
+4. Test on a physical Galaxy phone with Samsung Health developer mode set to data read. Samsung does not support
+   emulators.
+5. Register as a Samsung partner before you distribute the app. Developer mode is not an approval.
+
+Each record must name the app that wrote it. We have not confirmed that Samsung's SDK provides this. If it does not,
+the bridge refuses the records.

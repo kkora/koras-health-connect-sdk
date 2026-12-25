@@ -1,15 +1,15 @@
 {
  "environment": {
-  "python": "3.13.7",
-  "platform": "Windows-11-10.0.26200-SP0",
-  "generated_at": "2026-12-24T22:59:04+00:00",
-  "git_head": "39a7c042c446",
+  "python": "3.12.10",
+  "platform": "macOS-27.0-arm64-arm-64bit",
+  "generated_at": "2026-12-25T23:27:02+00:00",
+  "git_head": "483614274446",
   "junit": {
-   "timestamp": "2026-12-24T17:39:26.619143-05:00",
+   "timestamp": "2026-12-25T18:26:58.603329-05:00",
    "totals": {
-    "passed": 826
+    "passed": 938
    },
-   "file": "build\\test-results\\junit.xml"
+   "file": "junit.xml"
   }
  },
  "features": [
@@ -47,7 +47,7 @@
    "technical_implementation": "BLOCKED_ENVIRONMENT",
    "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_ENVIRONMENT",
-   "external_reason": "No Swift toolchain/devices; HealthKit entitlement and app review",
+   "external_reason": "Compiled and simulator-tested; no iPhone test, HealthKit provisioning or app review",
    "formal_acceptance": "NOT_ACCEPTED",
    "distribution_readiness": "NOT_READY",
    "final_status": "BLOCKED_ENVIRONMENT"
@@ -60,7 +60,7 @@
    "technical_implementation": "BLOCKED_ENVIRONMENT",
    "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_ENVIRONMENT",
-   "external_reason": "No Kotlin/Gradle toolchain/devices; Play health-apps declaration",
+   "external_reason": "Compiled and emulator-tested; no physical-device test or Play health-apps declaration",
    "formal_acceptance": "NOT_ACCEPTED",
    "distribution_readiness": "NOT_READY",
    "final_status": "BLOCKED_ENVIRONMENT"
@@ -86,7 +86,7 @@
    "technical_implementation": "BLOCKED_EXTERNAL_PERMISSION",
    "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_EXTERNAL_PERMISSION",
-   "external_reason": "Owner review of WHOOP API terms; credentials need membership",
+   "external_reason": "Written rights for a public WHOOP adapter; app is Sandbox only",
    "formal_acceptance": "NOT_ACCEPTED",
    "distribution_readiness": "NOT_READY",
    "final_status": "BLOCKED_EXTERNAL_PERMISSION"
@@ -112,7 +112,7 @@
    "technical_implementation": "BLOCKED_EXTERNAL_PERMISSION",
    "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_EXTERNAL_PERMISSION",
-   "external_reason": "Owner review of Polar AccessLink licence terms",
+   "external_reason": "Written rights for source distribution of a Polar adapter",
    "formal_acceptance": "NOT_ACCEPTED",
    "distribution_readiness": "NOT_READY",
    "final_status": "BLOCKED_EXTERNAL_PERMISSION"
@@ -138,7 +138,7 @@
    "technical_implementation": "BLOCKED_ENVIRONMENT",
    "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_ENVIRONMENT",
-   "external_reason": "No Android toolchain/devices; Samsung partnership and SDK licence",
+   "external_reason": "Interface tested with a fake only; Samsung SDK licence, Galaxy device test and partnership",
    "formal_acceptance": "NOT_ACCEPTED",
    "distribution_readiness": "NOT_READY",
    "final_status": "BLOCKED_ENVIRONMENT"

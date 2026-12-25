@@ -1,5 +1,8 @@
 # Final implementation report (pre-push)
 
+> This report covers the first implementation branch, as of 2026-12-24. For the native bridges and provider review that
+> followed, see the [provider integration report](provider-integration-report.md).
+
 Date: 2026-12-24. Every figure below comes from a command that was run; nothing was estimated.
 
 The branch was pushed only after the pre-push remediation described in §2. No package was published, nothing
@@ -97,7 +100,7 @@ contains documentation, so its checksum changes with any repository edit. Rebuil
 ## 8. Providers and mobile
 
 See the [provider compliance matrix](provider-compliance-matrix.md) and [providers guide](../guide/providers.md).
-Nothing can be activated until an approval is recorded. The native bridge sources are uncompiled.
+Nothing can be activated until an approval is recorded. The native bridge sources had not been compiled at the time of this report.
 
 ## 9. Outstanding limitations
 
@@ -105,7 +108,7 @@ See [known-limitations.md](known-limitations.md), entries L-01 to L-15. The main
 
 - the FIT licence decision is pending (L-04);
 - TCX and Garmin extension schema names are awaiting owner review (L-15);
-- native bridges are untested (L-03);
+- native bridges were untested at the time (L-03);
 - storage, encryption, deletion and audit compliance are consumer responsibilities (L-06);
 - the replay guards and dedup index are in memory (L-10);
 - incremental sync relies on a lookback window (L-09);

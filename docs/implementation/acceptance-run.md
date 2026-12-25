@@ -78,7 +78,7 @@ after revocation: allowed=False disclosed=0
 
 - That any provider permits integration. All 11 provider features are blocked or on hold; see the [provider compliance matrix](provider-compliance-matrix.md).
 - FIT import, which is excluded pending the licence decision (SDK-D11).
-- Native bridge behaviour on devices. No toolchain is available (L-03).
+- Native bridge behaviour on physical devices (L-03).
 - Hosted CI, macOS or Linux results (L-05, L-12, L-13).
 - Consumer infrastructure compliance. Encryption, deletion and audit storage are the consumer's responsibility (L-06).
 - Formal acceptance, which only the owner can give.

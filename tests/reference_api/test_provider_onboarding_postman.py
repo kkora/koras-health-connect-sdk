@@ -115,6 +115,8 @@ def test_google_collection_uses_pkce_browser_callback_vault_and_exact_readonly_s
     env = {v["key"]: v["value"] for v in load(TEMPLATE)["values"]}
     assert set(env["google_health_scopes"].split()) == GOOGLE_SCOPES
     assert env["google_health_redirect_uri"] == "https://oauth.pstmn.io/v1/browser-callback"
+    for key in ("whoop_redirect_uri", "polar_redirect_uri"):  # as registered by the owner
+        assert env[key] == "https://oauth.pstmn.io/v1/callback"
     assert env["google_health_api_version"] == "v4"
     for _, req in requests(col):
         assert req["request"]["method"] == "GET" or validate.ALLOWED_POST.search(raw_url(req)), req["name"]
@@ -151,6 +153,8 @@ def test_public_package_contains_no_garmin_personal_or_fit_material():
         assert "personalapitoken" not in text
         assert "download-service" not in text
     assert not list(ROOT.glob("samples/**/*garmin-personal*"))
+    if not (ROOT / ".git").exists():  # unpacked source distribution: nothing can be staged from it
+        return
     ignored = subprocess.run(["git", "check-ignore", "-q", "private/postman/out/x.json"], cwd=ROOT, check=False)
     assert ignored.returncode == 0  # private artifacts can never be staged by accident
 

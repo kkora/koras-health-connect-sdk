@@ -17,6 +17,7 @@ Extends [SDK-GOV-003](../governance/risk-register.md). Baseline risks R01–R18 
 | R11 | Clinical claims | No derived scores; docs and code review | — |
 | R12 | Supply chain | Pinned lock for dev, pip-audit, SBOM, checksums | No signing/trusted publishing configured (D16) |
 | R15 | Identity | `kkora` verified locally; no trailers | Hosted identity verification at push time |
-| R17 | Mobile entitlement | Native bridges not built | BLOCKED_ENVIRONMENT |
+| R17 | Mobile entitlement | Bridges compiled and tested in simulator and emulator; read-only; no approval claimed | Open: device tests, HealthKit provisioning, Play declaration, Samsung partnership |
 | R19 (new) | Evidence drift between code and registers | Registers generated from JUnit + git; conformance validator | — |
-| R20 (new) | Hosted CI unverified | Workflows validated locally only | Verify after authorized push |
+| R20 (new) | Hosted CI unverified | Ran green on PRs #1 to #4; native builds run locally only | Re-check on every authorized push |
+| R21 (new) | Held or uncleared provider data arrives through a phone's health store | Origin allowlist, empty by default, enforced on the device and in the receiver; held families refused (ADR-015) | Copied data written under another app's name cannot be detected (L-17) |

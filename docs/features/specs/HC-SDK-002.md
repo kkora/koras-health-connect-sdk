@@ -52,7 +52,7 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Formal acceptance | NOT_ACCEPTED |
 | Distribution readiness | NOT_READY |
 | Final status | POLICY_HOLD |
-| Mapped tests (executed) | 18 (18 passed) |
-| Commits | `dd878d2b993f`, `293d5517c302` |
-| Implementation paths | `src/koras_health_connect/authentication/transport.py`, `src/koras_health_connect/connections/manager.py`, `src/koras_health_connect/privacy/engine.py`, `src/koras_health_connect/privacy/source_policy.py`, `src/koras_health_connect/providers/catalog.py` |
+| Mapped tests (executed) | 31 (31 passed) |
+| Commits | `dd878d2b993f`, `293d5517c302`, `31dced25a31d`, `0a8756b17541`, `9f62533b7b79`, `c690cb192ee9` |
+| Implementation paths | `samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json`, `src/koras_health_connect/authentication/transport.py`, `src/koras_health_connect/connections/manager.py`, `src/koras_health_connect/privacy/engine.py`, `src/koras_health_connect/privacy/source_policy.py`, `src/koras_health_connect/providers/catalog.py`, `tooling/provider_onboarding/build_package.py`, `tooling/provider_onboarding/spec_onboarding.py`, `tooling/render_onboarding_guide.py` |
 

@@ -48,11 +48,11 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Technical implementation | BLOCKED_ENVIRONMENT |
 | Test execution | TESTED_LOCAL |
 | External permission | BLOCKED_ENVIRONMENT |
-| External reason | No Android toolchain/devices; Samsung partnership and SDK licence |
+| External reason | Interface tested with a fake only; Samsung SDK licence, Galaxy device test and partnership |
 | Formal acceptance | NOT_ACCEPTED |
 | Distribution readiness | NOT_READY |
 | Final status | BLOCKED_ENVIRONMENT |
-| Mapped tests (executed) | 9 (9 passed) |
-| Commits | `dd878d2b993f`, `46ab804e1c97`, `e31ae4c73567` |
-| Implementation paths | `mobile/README.md`, `mobile/android/build.gradle.kts`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectBridge.kt`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/samsung/SamsungHealthBridge.kt`, `mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HandoffSignerTest.kt`, `mobile/ios/Package.swift`, `mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift`, `mobile/ios/Sources/KorasHealthConnectBridge/HealthKitBridge.swift`, `mobile/ios/Tests/KorasHealthConnectBridgeTests/HandoffSignerTests.swift` |
+| Mapped tests (executed) | 26 (26 passed) |
+| Commits | `dd878d2b993f`, `46ab804e1c97`, `e31ae4c73567`, `31dced25a31d`, `0a8756b17541`, `9f62533b7b79`, `28b3729e8388`, `5d3dce8ce613`, `6c34c2ae53d3`, `8a005411cf9c` |
+| Implementation paths | `mobile/README.md`, `mobile/android/build.gradle.kts`, `mobile/android/gradle.properties`, `mobile/android/gradle/wrapper/gradle-wrapper.properties`, `mobile/android/settings.gradle.kts`, `mobile/android/src/androidTest/AndroidManifest.xml`, `mobile/android/src/androidTest/kotlin/com/koras/healthconnect/bridge/HealthConnectDeviceTest.kt`, `mobile/android/src/main/AndroidManifest.xml`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectBridge.kt` |
 

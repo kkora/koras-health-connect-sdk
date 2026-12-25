@@ -15,8 +15,17 @@ Where a fact could not be confirmed publicly, it is marked **UNVERIFIED**.
 - a real website, privacy policy and terms;
 - an owned HTTPS callback host for the private service.
 
-For **Postman testing**, register the Postman browser callback `https://oauth.pstmn.io/v1/browser-callback` as
-an *additional* redirect URI on development clients. Remove it before production. Describe the use truthfully:
+For **Postman testing**, register the matching Postman callback as an *additional* redirect URI on development
+clients, and remove it before production. Postman has two, and the registered URI must match exactly:
+
+| Callback | When Postman uses it | Used here for |
+|---|---|---|
+| `https://oauth.pstmn.io/v1/browser-callback` | **Authorize using browser** is on | Google Health |
+| `https://oauth.pstmn.io/v1/callback` | **Authorize using browser** is off | WHOOP and Polar, as registered by the owner |
+
+Both belong to Postman. Neither meets the activation requirement for an owned HTTPS callback host.
+
+Describe the use truthfully:
 an independent open-source SDK plus the private KORAS Health Connect service, read-only, and any analytics or
 AI/MCP use. Never present estimated users as current users.
 
@@ -295,17 +304,18 @@ The full endpoint reference is behind the sign-in (**UNVERIFIED** publicly), so 
 
 **App fields:** name, organization, website, description of the use case, redirect URIs, scopes.
 
-**Callback:** the Postman callback for development.
+**Callback:** `https://oauth.pstmn.io/v1/callback` for development, with **Authorize using browser** off.
 
 **Credentials:** `whoop-client-id`, `whoop-client-secret`.
 
 **Scopes:** `read:profile read:body_measurement read:cycles read:recovery read:sleep read:workout offline`.
-`offline` yields a refresh token. Each refresh invalidates the previous access and refresh tokens.
+The owner's app lists the six `read:` scopes; `offline` is requested in addition and yields a refresh token. Remove it
+from `whoop_scopes` if WHOOP refuses it. Each refresh invalidates the previous access and refresh tokens.
 
 **Approval:**
 
 - the launch or app review before distribution;
-- terms constraints: §4.2(3) no LLM training, §4.2(2) no permanent copies beyond cache headers, §3.1(16) no
+- terms constraints: §4.2(3) no use for creating, testing, training or improving any AI or ML system, §4.2(2) no permanent copies beyond cache headers, §3.1(16) no
   competing, §5.2 public statements;
 - rate limits: 100 requests/min and 10,000/day.
 
@@ -380,7 +390,7 @@ US$99/year), a Mac with Xcode, and a physical iPhone with synthetic or test Heal
 
 **Testing:**
 
-- build `mobile/ios`;
+- run the test app as described in the [native guide](../../../../mobile/README.md#ios-test-app);
 - request per-type read authorization;
 - test granted, partial, denied and revoked states;
 - verify envelopes with `NativeHandoffReceiver`.
@@ -409,6 +419,7 @@ Play Console organization account (Google lists a US$25 one-time fee).
 
 **Testing:**
 
+- run the test app as described in the [native guide](../../../../mobile/README.md#android-test-app);
 - the `PermissionController` request contract;
 - grant, partial and revoke;
 - the 30-day history limit without `READ_HEALTH_DATA_HISTORY`;
@@ -435,6 +446,8 @@ passed.
 - partner registration with the package name and release SHA-256 fingerprint;
 - **never** request the write-access code;
 - confirm the SDK licence before any binary enters a repository.
+
+**Setup:** see the [native guide](../../../../mobile/README.md#samsung-health).
 
 **Testing:** `HealthDataStore.getGrantedPermissions()` and `requestPermissions()`, plus grant, partial and revoke.
 

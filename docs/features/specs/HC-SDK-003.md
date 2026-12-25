@@ -48,11 +48,11 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Technical implementation | BLOCKED_ENVIRONMENT |
 | Test execution | TESTED_LOCAL |
 | External permission | BLOCKED_ENVIRONMENT |
-| External reason | No Swift toolchain/devices; HealthKit entitlement and app review |
+| External reason | Compiled and simulator-tested; no iPhone test, HealthKit provisioning or app review |
 | Formal acceptance | NOT_ACCEPTED |
 | Distribution readiness | NOT_READY |
 | Final status | BLOCKED_ENVIRONMENT |
-| Mapped tests (executed) | 9 (9 passed) |
-| Commits | `dd878d2b993f`, `46ab804e1c97`, `e31ae4c73567` |
-| Implementation paths | `mobile/README.md`, `mobile/android/build.gradle.kts`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectBridge.kt`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/samsung/SamsungHealthBridge.kt`, `mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HandoffSignerTest.kt`, `mobile/ios/Package.swift`, `mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift`, `mobile/ios/Sources/KorasHealthConnectBridge/HealthKitBridge.swift`, `mobile/ios/Tests/KorasHealthConnectBridgeTests/HandoffSignerTests.swift` |
+| Mapped tests (executed) | 31 (31 passed) |
+| Commits | `dd878d2b993f`, `46ab804e1c97`, `e31ae4c73567`, `31dced25a31d`, `0a8756b17541`, `9f62533b7b79`, `28b3729e8388`, `48fd9ae58f43`, `6c34c2ae53d3`, `8a005411cf9c` |
+| Implementation paths | `mobile/README.md`, `mobile/android/build.gradle.kts`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectBridge.kt`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/samsung/SamsungHealthBridge.kt`, `mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HandoffSignerTest.kt`, `mobile/ios/Package.swift`, `mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift`, `mobile/ios/Sources/KorasHealthConnectBridge/HealthKitBridge.swift`, `mobile/ios/Sources/KorasHealthConnectBridge/HealthKitMapper.swift` |
 

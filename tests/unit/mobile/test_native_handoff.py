@@ -1,4 +1,4 @@
-"""HC-SDK-003/004/010: Python side of the native bridge contract (native code is not built here)."""
+"""HC-SDK-003/004/010: Python side of the native bridge contract."""
 
 import json
 import uuid
@@ -9,7 +9,12 @@ import pytest
 from koras_health_connect.abstractions.contracts import DataCategory, Destination, Purpose
 from koras_health_connect.core.client import HealthConnect
 from koras_health_connect.core.clock import FixedClock
-from koras_health_connect.core.errors import AuthorizationError, ContractValidationError, PolicyDeniedError
+from koras_health_connect.core.errors import (
+    AuthorizationError,
+    ConfigurationError,
+    ContractValidationError,
+    PolicyDeniedError,
+)
 from koras_health_connect.mobile import NativeHandoffReceiver, sign_envelope
 from koras_health_connect.models import ActivityRecord, WellnessObservation
 from koras_health_connect.privacy.consent import ConsentGrant
@@ -17,6 +22,7 @@ from koras_health_connect.privacy.source_policy import PolicyRegistry, SourcePol
 from tests.support.factories import T0, ctx
 
 KEY = b"h" * 32
+ORIGIN = "com.example.synthetic.tracker"
 VERIFIERS = {}
 
 
@@ -91,12 +97,12 @@ def env(source, approved=True, consent=True):
                 )
             )
         )
-    return sdk, NativeHandoffReceiver(sdk, KEY)
+    return sdk, NativeHandoffReceiver(sdk, KEY, allowed_origins=[ORIGIN])
 
 
 def envelope(platform, hr, steps, run, **kw):
     base = {
-        "handoff_version": "1.0",
+        "handoff_version": "1.1",
         "envelope_id": uuid.uuid4().hex,
         "platform": platform,
         "tenant_id": "tenant-a",
@@ -117,6 +123,7 @@ def envelope(platform, hr, steps, run, **kw):
                 "start": "2026-05-31T08:00:00+00:00",
                 "value": 62,
                 "unit": "bpm",
+                "source_origin": ORIGIN,
             },
             {
                 "native_type": steps,
@@ -125,6 +132,7 @@ def envelope(platform, hr, steps, run, **kw):
                 "end": "2026-06-01T00:00:00+02:00",
                 "value": 8200,
                 "unit": "count",
+                "source_origin": ORIGIN,
             },
             {
                 "native_type": run,
@@ -134,6 +142,7 @@ def envelope(platform, hr, steps, run, **kw):
                 "value": 5000,
                 "unit": "m",
                 "duration_seconds": 1800,
+                "source_origin": ORIGIN,
             },
         ],
     }
@@ -209,7 +218,14 @@ def test_unknown_types_and_wrong_units_rejected_per_record(platform, source, hr,
     _, rx = env(source)
     recs = [
         {"native_type": "VendorSecretType", "source_record_id": "x", "start": "2026-05-31T08:00:00+00:00"},
-        {"native_type": hr, "source_record_id": "y", "start": "2026-05-31T08:00:00+00:00", "value": 1, "unit": "kg"},
+        {
+            "native_type": hr,
+            "source_record_id": "y",
+            "start": "2026-05-31T08:00:00+00:00",
+            "value": 1,
+            "unit": "kg",
+            "source_origin": ORIGIN,
+        },
     ]
     perms = [{"native_type": "VendorSecretType", "granted": True}, {"native_type": hr, "granted": True}]
     out = send(rx, source, envelope(platform, hr, steps, run, records=recs, permissions=perms))
@@ -220,10 +236,12 @@ def test_native_sources_never_bundle_vendor_binaries():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[3] / "mobile"
-    files = [p for p in root.rglob("*") if p.is_file()]
+    # Local build output (never committed or packaged) holds compiled copies of our own code.
+    generated = {"build", ".gradle", ".kotlin", ".build", ".swiftpm"}
+    files = [p for p in root.rglob("*") if p.is_file() and not generated & set(p.relative_to(root).parts)]
     assert files and not any(p.suffix in (".aar", ".jar", ".so", ".framework", ".xcframework", ".a") for p in files)
     readme = (root / "README.md").read_text(encoding="utf-8")
-    assert "not been compiled" in readme and "not bundled" in readme
+    assert "not been tested on a physical device" in " ".join(readme.split()) and "not bundled" in readme
 
 
 # --- automated review regressions: freshness, replay, gating of non-record content, per-category grant ---
@@ -333,3 +351,217 @@ def test_full_replay_guard_refuses_instead_of_evicting():
         guard.first_use("b", now=T0, horizon=T0 + timedelta(minutes=5))
     assert not guard.first_use("a", now=T0, horizon=T0 + timedelta(minutes=5))
     assert guard.first_use("b", now=T0 + timedelta(minutes=6), horizon=T0 + timedelta(minutes=11))
+
+
+# --- originating-app policy (ADR-015): a device health store is not a route around a provider hold ---
+def _with_origin(platform, hr, origin):
+    rec = {
+        "native_type": hr,
+        "source_record_id": "o1",
+        "start": "2026-05-31T08:00:00+00:00",
+        "value": 60,
+        "unit": "bpm",
+    }
+    if origin is not None:
+        rec["source_origin"] = origin
+    return envelope(platform, hr, "x", "y", records=[rec], permissions=[{"native_type": hr, "granted": True}])
+
+
+@pytest.mark.parametrize(("platform", "source", "hr", "steps", "run"), PLATFORMS)
+@pytest.mark.parametrize(
+    ("origin", "code"),
+    [
+        (None, "ORIGIN_MISSING"),
+        ("  ", "ORIGIN_MISSING"),
+        ("com.strava", "ORIGIN_POLICY_HOLD"),
+        ("COM.STRAVA.stravaride", "ORIGIN_POLICY_HOLD"),
+        ("com.ouraring.oura", "ORIGIN_POLICY_HOLD"),
+        ("com.\uff53trava", "ORIGIN_POLICY_HOLD"),  # full-width s
+        ("com.unknown.app", "ORIGIN_NOT_ALLOWED"),
+        (ORIGIN + ".evil", "ORIGIN_NOT_ALLOWED"),
+    ],
+)
+def test_held_unknown_and_missing_origins_are_refused(platform, source, hr, steps, run, origin, code):
+    _, rx = env(source)
+    out = send(rx, source, _with_origin(platform, hr, origin))
+    assert out.records == () and [i.code for i in out.issues] == [code]
+    assert not (origin or "").strip() or origin not in out.model_dump_json()
+
+
+@pytest.mark.parametrize(("platform", "source", "hr", "steps", "run"), PLATFORMS)
+def test_origin_allowlist_is_empty_by_default_and_origin_is_kept_in_lineage(platform, source, hr, steps, run):
+    sdk, rx = env(source)
+    default = NativeHandoffReceiver(sdk, KEY)
+    assert send(default, source, _with_origin(platform, hr, ORIGIN)).issues[0].code == "ORIGIN_NOT_ALLOWED"
+    (rec,) = send(rx, source, _with_origin(platform, hr, ORIGIN.upper())).records
+    assert rec.provenance.lineage[0].note == f"origin:{ORIGIN}"  # one spelling, whatever was sent
+
+
+@pytest.mark.feature("HC-SDK-002", "HC-SDK-007", "HC-SDK-074")
+@pytest.mark.parametrize(
+    "bad",
+    [["com.strava"], ["com.ouraring.oura"], ["ok.app", "x.oura_v2"], [""], "com.example"]
+    + [
+        [o]
+        for o in ("com.s.trava", "com.mystrava", "o-ura", "com.\u0455trava", "com.str\u200bava", "com.a\n", " com.a")
+    ],
+)
+def test_held_origins_can_never_be_allowlisted(bad):
+    sdk, _ = env("android_health_connect")
+    with pytest.raises(ConfigurationError):
+        NativeHandoffReceiver(sdk, KEY, allowed_origins=bad)
+
+
+@pytest.mark.feature("HC-SDK-004")
+def test_version_1_0_envelopes_parse_but_their_originless_records_fail_closed():
+    platform, source, hr, _steps, _run = HR_ONLY.values
+    _, rx = env(source)
+    body = json.loads(_with_origin(platform, hr, None)) | {"handoff_version": "1.0"}
+    out = send(rx, source, json.dumps(body).encode())
+    assert out.records == () and out.issues[0].code == "ORIGIN_MISSING"
+
+
+@pytest.mark.parametrize(
+    ("platform", "source", "native_type", "unit", "value", "metric", "method"),
+    [
+        pytest.param(*case, marks=pytest.mark.feature(fid))
+        for fid, case in [
+            (
+                "HC-SDK-003",
+                (
+                    "ios_healthkit",
+                    "apple_healthkit",
+                    "HKQuantityTypeIdentifierHeartRateVariabilitySDNN",
+                    "hrv_ms",
+                    48.5,
+                    "hrv",
+                    "sdnn",
+                ),
+            ),
+            (
+                "HC-SDK-003",
+                (
+                    "ios_healthkit",
+                    "apple_healthkit",
+                    "HKQuantityTypeIdentifierVO2Max",
+                    "mL/kg/min",
+                    47.2,
+                    "vo2_max",
+                    None,
+                ),
+            ),
+            (
+                "HC-SDK-004",
+                (
+                    "android_health_connect",
+                    "android_health_connect",
+                    "HeartRateVariabilityRmssdRecord",
+                    "hrv_ms",
+                    41.0,
+                    "hrv",
+                    "rmssd",
+                ),
+            ),
+            (
+                "HC-SDK-004",
+                (
+                    "android_health_connect",
+                    "android_health_connect",
+                    "Vo2MaxRecord",
+                    "mL/kg/min",
+                    45.0,
+                    "vo2_max",
+                    None,
+                ),
+            ),
+        ]
+    ],
+)
+def test_hrv_method_is_fixed_by_platform_type_and_vo2_method_stays_unknown(
+    platform, source, native_type, unit, value, metric, method
+):
+    _, rx = env(source)
+    rec = {
+        "native_type": native_type,
+        "source_record_id": "m1",
+        "start": "2026-05-31T08:00:00+00:00",
+        "value": value,
+        "unit": unit,
+        "source_origin": ORIGIN,
+    }
+    payload = envelope(
+        platform, "a", "b", "c", records=[rec], permissions=[{"native_type": native_type, "granted": True}]
+    )
+    (out,) = send(rx, source, payload).records
+    assert (out.metric.value, out.value.value, out.method) == (metric, value, method)
+
+
+@pytest.mark.feature("HC-SDK-003", "HC-SDK-004")
+def test_active_energy_needs_its_own_consent_category():
+    platform, source, *_ = HR_ONLY.values
+    _, rx = env(source)  # policy and grant cover heart rate, wellness and activity, not energy
+    rec = {
+        "native_type": "ActiveCaloriesBurnedRecord",
+        "source_record_id": "e1",
+        "start": "2026-05-31T08:00:00+00:00",
+        "end": "2026-05-31T09:00:00+00:00",
+        "value": 210.0,
+        "unit": "kcal",
+        "source_origin": ORIGIN,
+    }
+    perms = [{"native_type": "ActiveCaloriesBurnedRecord", "granted": True}]
+    with pytest.raises(PolicyDeniedError):
+        send(rx, source, envelope(platform, "a", "b", "c", records=[rec], permissions=perms))
+
+
+@pytest.mark.feature("HC-SDK-003", "HC-SDK-004", "HC-SDK-010")
+def test_tampered_oversized_and_non_finite_payloads_are_rejected():
+    platform, source, hr, _steps, _run = HR_ONLY.values
+    _, rx = env(source)
+    good = _with_origin(platform, hr, ORIGIN)
+    with pytest.raises(AuthorizationError):  # one digit changed after signing
+        rx.receive(ctx(source=source), good.replace(b'"value": 60', b'"value": 61'), sign_envelope(good, KEY))
+    with pytest.raises(ContractValidationError):
+        send(rx, source, b" " * (NativeHandoffReceiver.MAX_BYTES + 1))
+    for constant in (b"NaN", b"Infinity"):
+        out = send(rx, source, _with_origin(platform, hr, ORIGIN).replace(b'"value": 60', b'"value": ' + constant))
+        assert out.records == () and out.issues[0].code == "RECORD_INVALID"
+
+
+@pytest.mark.feature("HC-SDK-003", "HC-SDK-074")
+def test_apple_device_uuid_is_dropped_and_odd_spellings_are_refused():
+    sdk, _ = env("apple_healthkit")
+    platform, _, hr = PLATFORMS[0].values[:3]
+    rx = NativeHandoffReceiver(sdk, KEY, allowed_origins=["com.apple.health", ORIGIN])
+    device = "com.apple.health.00000000-0000-4000-8000-000000000001"
+    (rec,) = send(rx, "apple_healthkit", _with_origin(platform, hr, device)).records
+    assert rec.provenance.lineage[0].note == "origin:com.apple.health"
+    for odd in (ORIGIN + "\n", "\t" + ORIGIN, ORIGIN.replace("k", "\u212a")):
+        out = send(rx, "apple_healthkit", _with_origin(platform, hr, odd))
+        assert out.records == () and out.issues[0].code == "ORIGIN_NOT_ALLOWED"
+
+
+@pytest.mark.feature("HC-SDK-003", "HC-SDK-004", "HC-SDK-010", "HC-SDK-074")
+@pytest.mark.parametrize("platform,source,hr,steps,run", PLATFORMS)
+def test_refused_input_never_reaches_tracebacks_or_logs(platform, source, hr, steps, run, caplog, capfd):
+    import traceback
+
+    _, rx = env(source)
+    caplog.set_level("DEBUG")
+    assert send(rx, source, _with_origin(platform, hr, "com.strava")).records == ()
+    record = {"native_type": hr, "source_record_id": "r", "value": "7777", "source_origin": "com.strava", "zz": 1}
+    with pytest.raises(ContractValidationError) as err:
+        send(rx, source, envelope(platform, hr, steps, run, records=[record]))
+    seen = "".join(traceback.format_exception(err.value)) + caplog.text + "".join(capfd.readouterr())
+    assert "strava" not in seen and "7777" not in seen
+
+
+@pytest.mark.feature("HC-SDK-004")
+def test_odd_signatures_and_deep_nesting_raise_typed_errors():
+    _, rx = env("android_health_connect")
+    for signature in ("\xe9", "\ud800", ""):
+        with pytest.raises(AuthorizationError):
+            rx.receive(ctx(source="android_health_connect"), b"{}", signature)
+    deep = b"[" * 200_000
+    with pytest.raises(ContractValidationError):
+        rx.receive(ctx(source="android_health_connect"), deep, sign_envelope(deep, KEY))

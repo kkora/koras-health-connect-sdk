@@ -10,8 +10,8 @@ runs fully offline by default.
 >   CI (Windows, Linux, macOS; Python 3.12 and 3.13).
 > - 83 of the 95 planned features are COMPLETE_LOCAL: implemented, with passing tests.
 > - Seven features are blocked pending external permission: six provider integrations and FIT import
->   (HC-SDK-012, licence). Three native bridges are blocked because no Swift/Kotlin toolchain or devices are
->   available.
+>   (HC-SDK-012, licence). Three native bridges are blocked until they are tested on physical devices and the
+>   platforms approve them.
 > - **Strava (HC-SDK-002) and Oura (HC-SDK-007) are on policy hold** and cannot be activated by configuration.
 > - Nothing is published and live provider access is off. Provider onboarding is owner-led; see
 >   [provider onboarding](docs/guide/provider-onboarding/README.md).
@@ -38,7 +38,8 @@ runs fully offline by default.
   network access. Tokens live in an encrypted store with compare-and-set rotation. Reconnection and upstream
   revocation are policy-gated.
 - **Native bridge contract**: a signed, replay-protected handoff envelope for HealthKit, Health Connect and
-  Samsung Health, with a Python receiver. The Swift and Kotlin sources are not compiled here.
+  Samsung Health, with a Python receiver. The [Swift and Kotlin bridges](mobile/README.md) are tested in a simulator
+  and an emulator, not on physical devices. The Samsung part has never run against Samsung's SDK.
 
 **Out of scope:** diagnosis, treatment or coaching algorithms; hosted storage, schedulers or billing; writing to
 provider platforms; MCP or AI-SDK dependencies in the core package. Your product owns storage, consent issuance,

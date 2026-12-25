@@ -41,14 +41,23 @@ MARK_START = "\n## Implementation record (local)\n"
 EXTERNAL: dict[str, tuple[str, str]] = {
     "HC-SDK-001": ("BLOCKED_EXTERNAL_PERMISSION", "Garmin partner access, written authorization and field reference"),
     "HC-SDK-002": ("POLICY_HOLD", "Strava policy hold (SDK-D09); API Policy bars AI use and data combination"),
-    "HC-SDK-003": ("BLOCKED_ENVIRONMENT", "No Swift toolchain/devices; HealthKit entitlement and app review"),
-    "HC-SDK-004": ("BLOCKED_ENVIRONMENT", "No Kotlin/Gradle toolchain/devices; Play health-apps declaration"),
+    "HC-SDK-003": (
+        "BLOCKED_ENVIRONMENT",
+        "Compiled and simulator-tested; no iPhone test, HealthKit provisioning or app review",
+    ),
+    "HC-SDK-004": (
+        "BLOCKED_ENVIRONMENT",
+        "Compiled and emulator-tested; no physical-device test or Play health-apps declaration",
+    ),
     "HC-SDK-005": ("BLOCKED_EXTERNAL_PERMISSION", "Google Health API restricted-scope verification and CASA"),
-    "HC-SDK-006": ("BLOCKED_EXTERNAL_PERMISSION", "Owner review of WHOOP API terms; credentials need membership"),
+    "HC-SDK-006": ("BLOCKED_EXTERNAL_PERMISSION", "Written rights for a public WHOOP adapter; app is Sandbox only"),
     "HC-SDK-007": ("POLICY_HOLD", "Oura policy hold (SDK-D09); agreement restricts AI relay"),
-    "HC-SDK-008": ("BLOCKED_EXTERNAL_PERMISSION", "Owner review of Polar AccessLink licence terms"),
+    "HC-SDK-008": ("BLOCKED_EXTERNAL_PERMISSION", "Written rights for source distribution of a Polar adapter"),
     "HC-SDK-009": ("BLOCKED_EXTERNAL_PERMISSION", "COROS partner programme access and non-public terms"),
-    "HC-SDK-010": ("BLOCKED_ENVIRONMENT", "No Android toolchain/devices; Samsung partnership and SDK licence"),
+    "HC-SDK-010": (
+        "BLOCKED_ENVIRONMENT",
+        "Interface tested with a fake only; Samsung SDK licence, Galaxy device test and partnership",
+    ),
     "HC-SDK-011": ("BLOCKED_EXTERNAL_PERMISSION", "Suunto partner application and agreement"),
     "HC-SDK-012": (
         "BLOCKED_EXTERNAL_PERMISSION",

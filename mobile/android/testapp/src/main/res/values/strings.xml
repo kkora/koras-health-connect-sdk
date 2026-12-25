@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KORAS Bridge Test</string>
+    <string name="intro">Developer test app. Reads the last 7 days, read-only, and shows counts only. Nothing is stored or sent.</string>
+    <string name="origin_hint">Allowed writing app (package name)</string>
+    <string name="request">Request selected permissions</string>
+    <string name="read">Read selected types</string>
+    <string name="seal">Sign a synthetic envelope</string>
+    <string name="cleanup">Cleanup: Health Connect &gt; App permissions &gt; KORAS Bridge Test &gt; Remove all, then uninstall this app.</string>
+    <string name="rationale">This developer test app reads the health types you select, on this device only, to check that the KORAS bridge converts them correctly. It shows counts, never values. It has no network access, stores nothing and writes nothing to Health Connect. You can remove access at any time in Health Connect.</string>
+</resources>

@@ -72,8 +72,8 @@ send it anywhere else.
 ### 5. Register each provider application
 
 Follow [PROVIDER-REGISTRATION.md](PROVIDER-REGISTRATION.md) in its recommended order. For every OAuth provider,
-register the Postman browser callback `https://oauth.pstmn.io/v1/browser-callback` (or your own owned HTTPS
-callback) exactly. Record progress in [ONBOARDING-STATUS.md](ONBOARDING-STATUS.md).
+the redirect URI in the environment must match the registered one exactly. See the callback table in
+[PROVIDER-REGISTRATION.md](PROVIDER-REGISTRATION.md). Record progress in [ONBOARDING-STATUS.md](ONBOARDING-STATUS.md).
 
 ### 6. Run authorized requests manually
 

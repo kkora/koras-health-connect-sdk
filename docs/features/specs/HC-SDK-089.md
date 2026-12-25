@@ -52,7 +52,7 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Formal acceptance | NOT_ACCEPTED |
 | Distribution readiness | READY_LOCAL_CANDIDATE |
 | Final status | COMPLETE_LOCAL |
-| Mapped tests (executed) | 6 (6 passed) |
-| Commits | `57060500d9b3`, `5561ba619485`, `a82873e52960` |
-| Implementation paths | `tooling/gen_api_reference.py` |
+| Mapped tests (executed) | 42 (42 passed) |
+| Commits | `57060500d9b3`, `5561ba619485`, `a82873e52960`, `31dced25a31d`, `1235deb7c3c0`, `9f62533b7b79`, `a5e739d19b99`, `474e6e3d3321`, `8a005411cf9c`, `483614274446` |
+| Implementation paths | `src/koras_health_connect/providers/catalog.py`, `tooling/build_registers.py`, `tooling/gen_api_reference.py`, `tooling/render_onboarding_guide.py` |
 

@@ -144,7 +144,8 @@ not sufficient.
 
 ## Apple HealthKit
 
-- On-device framework; no Koras server receives HealthKit data in the current design.
+- On-device framework; no Koras server receives HealthKit data in the current design. An app that adopts the
+  SDK may send signed records to its own backend, and is responsible for disclosing that.
 - App Store Review Guidelines (last updated 2026-10-16): 5.1.1 (privacy policy linked in App Store Connect
   and in the app, covering retention, deletion and consent withdrawal; consent with easy withdrawal; in-app
   account deletion), 5.1.2(i) (explicit permission before sharing with third parties, including third-party

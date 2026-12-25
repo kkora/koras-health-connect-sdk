@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 import threading
+import unicodedata
 from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -47,6 +48,32 @@ def is_held(source_id: str) -> bool:
     """
     normalized = re.sub(r"[^a-z0-9]", "", source_id.lower())
     return any(normalized.startswith(name) for name in HELD_SOURCES)
+
+
+def is_held_origin(origin: str) -> bool:
+    """True if an app identifier (bundle ID or package name) belongs to a held provider's family.
+
+    Every dot-, dash-, underscore- or colon-separated part is checked with ``is_held``, so ``com.strava`` and
+    ``com.ouraring.oura`` are held. ``strava`` is held anywhere in the identifier; ``oura`` is not, because it occurs
+    inside ordinary words. An app that copies held data and rewrites it under its own identifier cannot be detected
+    here, which is why origins also need an explicit allowlist (ADR-015).
+    """
+    folded = unicodedata.normalize("NFKC", origin).casefold()
+    if "strava" in re.sub(r"[^a-z0-9]", "", folded):
+        return True
+    return is_held(folded) or any(is_held(part) for part in re.split(r"[^a-z0-9]+", folded) if part)
+
+
+def canonical_origin(origin: str) -> str | None:
+    """The one spelling under which an app identifier is compared and stored, or None if it is not a valid one.
+
+    Only plain ASCII identifiers are valid, so look-alike letters and invisible characters are refused. Apple's
+    per-device ``com.apple.health.<device UUID>`` loses the UUID, because it identifies a device.
+    """
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", origin):
+        return None
+    lowered = origin.lower()
+    return "com.apple.health" if lowered.startswith("com.apple.health.") else lowered
 
 
 _Namespace = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,31}\.[a-z][a-z0-9_.]{1,63}$")]
