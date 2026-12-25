@@ -95,3 +95,30 @@ No HIGH findings.
 | L3 | One historical commit message described FIT code that is not in its diff; FIT sport-label strings remained in history | LOW | Fixed by rewording the message and removing the labels from the unpushed history |
 | L4 | Validator regex missed `httpx2` and stdlib network clients | LOW | Fixed |
 | L5 | CI checkout persisted credentials | LOW | Fixed: `persist-credentials: false` |
+
+## Provider integration branch (from 3dc3c11)
+
+Three separate reviewer agents read the diff: native bridges and tooling; Python policy, privacy and security; documentation,
+licensing and disclosure. No CRITICAL findings and no route for Strava or Oura data past an allowlist. Provider adapters
+and OAuth code were not changed on this branch.
+
+| Finding | Severity | Disposition |
+| --- | --- | --- |
+| Emulator evidence had been overwritten by a parallel run | HIGH | Fixed: one evidence file per step; all native checks run again |
+| The integration report cited a missing entry in this log, and the registers were out of date | HIGH | Fixed: this entry; registers regenerated |
+| A rejected envelope could print health data and the writing app in a traceback | MEDIUM | Fixed: validation errors are no longer chained; tested with full tracebacks and logs |
+| Health Connect rate-limit and internal errors left the bridge with the platform's message | MEDIUM | Fixed: every failure maps to a reason; cancellation still passes through |
+| A run's distance could be too low when distance records cross its start or end | MEDIUM | Fixed: reported as unknown |
+| An updated heart-rate series can leave old samples in the consumer's store | MEDIUM | Documented: consumers replace everything stored under the record ID ([native guide](../../mobile/README.md)) |
+| The Samsung interface could cut off a page without saying so | MEDIUM | Fixed: the reader returns a page token |
+| iOS paging, origin filtering and deletions were untested against HealthKit | MEDIUM | Fixed: covered by the simulator flow |
+| A failed native check could leave an older "passed" result behind | MEDIUM | Fixed: old results are removed first, and any error is recorded as a failure |
+| Provider terms, prerequisites and owner details were imprecise, stale or unnecessary in public documents | MEDIUM | Fixed |
+| Look-alike letters, invisible characters and embedded names were accepted in the allowlist | LOW | Fixed for ASCII form and for `strava` anywhere; the limit for `oura` is recorded in ADR-015 |
+| The receiver stored the origin as sent, and could keep an Apple device UUID | LOW | Fixed: one canonical spelling without the UUID |
+| Odd signatures and deeply nested JSON raised untyped errors (predates this branch) | LOW | Fixed |
+| Permission lost between pages looked like the end; Android origin matching differed between reads and changes; unsupported devices could not be reported | LOW | Fixed |
+| Golden files could come from an older run; a run without tests could count as passed | LOW | Fixed |
+| The order of token, read and resync, and the scope of an iOS anchor, were not documented | LOW | Documented |
+| The iOS timeout depends on HealthKit reacting to cancellation | LOW | Documented in the code; not proven either way |
+| Deletion notices can contain IDs of records from refused apps | INFO | Documented in ADR-015: platforms do not name the app |

@@ -13,6 +13,6 @@ States: DRAFT, READY_FOR_REVIEW, BLOCKED, APPROVED, APPROVED_WITH_LIMITS, REJECT
 | SDK-G5 | READY_FOR_REVIEW | Security/privacy suite, pip-audit, bandit, licence scan, secret scan | Qualified privacy review |
 | SDK-G6 | READY_FOR_REVIEW | Local wheel/sdist, clean-venv install, checksums, SBOM | Owner release decision |
 | SDK-G7 | BLOCKED | Generic OAuth/connection/sync framework with mock transport | Per-provider agreement, entitlement, sandbox, legal review; 002/007 held |
-| SDK-G8 | BLOCKED | Swift/Kotlin contract sources, Python handoff receiver tests | Toolchains, devices, platform entitlements, vendor redistribution rights |
+| SDK-G8 | BLOCKED | Swift and Kotlin bridges compiled and tested in simulator, emulator and JVM; Python receiver tested against their envelopes | Physical-device tests, platform entitlements, vendor redistribution rights |
 | SDK-G9 | BLOCKED | Release procedure documented, no publication | Owner authorization, registry identity |
 | SDK-G10 | BLOCKED | Adoption guide, synthetic consumer example | SDK release, private product gates |

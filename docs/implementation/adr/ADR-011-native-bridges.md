@@ -1,9 +1,12 @@
 # ADR-011 — Native bridge contracts
 
-Status: Accepted (local engineering); native builds BLOCKED_ENVIRONMENT.
+Status: Accepted (local engineering); physical-device testing and platform approval outstanding (BLOCKED_ENVIRONMENT).
+Updated 2026-12-25: the bridges now compile and are tested; [ADR-015](ADR-015-record-origin-policy.md) adds the origin policy.
 
 Native bridges hand data to the Python SDK as a versioned `NativeHandoffEnvelope` (JSON Schema `schemas/v1/native-handoff.schema.json`).
 The Swift package (`mobile/ios`) and Kotlin library (`mobile/android`) define the bridge protocols, authorization
 checks and envelope encoding. The Python receiver (`koras_health_connect.mobile`) validates envelopes, platform
-permission declarations and consent binding, and is fully tested. Swift/Kotlin sources are not compiled or device-tested
-here because no Swift, Kotlin or Gradle toolchain is available. No Samsung or Apple binaries are included.
+permission declarations and consent binding, and is fully tested. The Swift and Kotlin code is compiled and tested in a
+simulator, an emulator and the JVM (`python tooling/native_checks.py`), not on physical devices. The receiver is also
+tested against envelopes those native tests produced. The Samsung code is a vendor-neutral interface and has never run
+against Samsung's SDK. No Samsung or Apple binaries are included.

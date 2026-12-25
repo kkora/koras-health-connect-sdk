@@ -25,7 +25,9 @@ and how evidence is captured. Authority for local execution: [standing-authoriza
 | Review findings and dispositions | [review-log.md](review-log.md) | manual |
 | Postman / Newman run | [postman-report.md](postman-report.md) | captured run output |
 | End-to-end acceptance run | [acceptance-run.md](acceptance-run.md) | captured command output |
-| Final implementation report | [final-report.md](final-report.md) | manual, from captured evidence |
+| Final implementation report (first branch) | [final-report.md](final-report.md) | manual, from captured evidence |
+| Provider integration report: native bridges, blockers and next steps | [provider-integration-report.md](provider-integration-report.md) | manual, from captured evidence |
+| Strava and Oura policy review | [strava-oura-policy-decision.md](strava-oura-policy-decision.md) | manual; decision belongs to the owner |
 
 The baseline `planning/features.json`, `planning/traceability.csv` and every specification's original text are kept
 unchanged. Implementation status lives in the separate register so the baseline remains verifiable.
