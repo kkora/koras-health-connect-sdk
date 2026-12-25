@@ -27,6 +27,10 @@ Related records:
 - [provider compliance matrix](../../implementation/provider-compliance-matrix.md) (terms review per provider);
 - [FIT licensing review](../../implementation/fit-licensing.md);
 - [known limitations](../../implementation/known-limitations.md);
+- [privacy policy](../../legal/privacy-policy.md) (draft, pending publication) and
+  [provider privacy requirements](../../legal/provider-privacy-requirements.md). Use the proposed policy URL in
+  provider forms only after the policy is published; see the
+  [privacy compliance checklist](../../legal/privacy-compliance-checklist.md);
 - [feature register](../../implementation/feature-register.md) (generated from executed tests).
 
 ## Correction notice (owner edition 1.0 → public edition 1.1)

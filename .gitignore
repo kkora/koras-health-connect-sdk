@@ -24,3 +24,6 @@ postman/reports/*.tmp.json
 *.pfx
 credentials*.json
 client_secret*.json
+
+# Private, owner-only Postman artifacts (for example the Garmin Personal collection): never committed or pushed
+private/
