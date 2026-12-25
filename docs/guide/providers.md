@@ -26,3 +26,9 @@ No live provider is enabled in this SDK. Status labels:
 
 Provider names identify interoperability targets only and imply no partnership or endorsement. See
 [the compliance matrix](../implementation/provider-compliance-matrix.md) for the review behind these labels.
+
+## Onboarding a provider
+
+Provider accounts, approvals and credentials are handled by the owner outside the codebase. See
+[provider onboarding](provider-onboarding/README.md) for the tracker, credential requirements and the
+activation checklist. No provider can be activated until its rights are verified and recorded.

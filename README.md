@@ -6,12 +6,15 @@ runs fully offline by default.
 
 > **Status: local implementation, not released.**
 >
-> - The code builds and installs from the locally built wheel, and the test suite passes locally.
-> - 84 of the 95 planned features are COMPLETE_LOCAL: implemented, with passing tests, on this machine.
-> - Six provider integrations are blocked pending external permission, and three native bridges are blocked
->   because no Swift/Kotlin toolchain or devices are available.
+> - The code builds and installs from the locally built wheel, and the test suite passes locally and in hosted
+>   CI (Windows, Linux, macOS; Python 3.12 and 3.13).
+> - 83 of the 95 planned features are COMPLETE_LOCAL: implemented, with passing tests.
+> - Seven features are blocked pending external permission: six provider integrations and FIT import
+>   (HC-SDK-012, licence). Three native bridges are blocked because no Swift/Kotlin toolchain or devices are
+>   available.
 > - **Strava (HC-SDK-002) and Oura (HC-SDK-007) are on policy hold** and cannot be activated by configuration.
-> - Nothing is published, live provider access is off, and hosted CI has not yet run.
+> - Nothing is published and live provider access is off. Provider onboarding is owner-led; see
+>   [provider onboarding](docs/guide/provider-onboarding/README.md).
 >
 > COMPLETE_LOCAL is not provider authorization, legal compliance, production readiness or formal acceptance.
 > See the [feature register](docs/implementation/feature-register.md) and [known limitations](docs/implementation/known-limitations.md).
@@ -79,6 +82,7 @@ permissions and no publish step.
 | Implementation plan, status vocabulary, ADRs | [docs/implementation/](docs/implementation/README.md) |
 | Feature register (generated from executed tests) | [feature-register.md](docs/implementation/feature-register.md) · [feature-status.json](planning/implementation/feature-status.json) |
 | Provider compliance matrix | [provider-compliance-matrix.md](docs/implementation/provider-compliance-matrix.md) |
+| Provider onboarding (owner-led, for the 12 outstanding features) | [docs/guide/provider-onboarding/](docs/guide/provider-onboarding/README.md) |
 | Review findings and dispositions | [review-log.md](docs/implementation/review-log.md) |
 | Postman/Newman run | [postman-report.md](docs/implementation/postman-report.md) |
 | Known limitations and risks | [known-limitations.md](docs/implementation/known-limitations.md) · [risk-register.md](docs/implementation/risk-register.md) |
