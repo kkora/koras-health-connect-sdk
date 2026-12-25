@@ -21,6 +21,7 @@ implementation work starts. It also says how each step is recorded.
 | [provider-onboarding-tracker.md](provider-onboarding-tracker.md) | Status of each outstanding feature: prerequisites, owner actions, approvals, technical dependencies, acceptance criteria, risks |
 | [credential-requirements.md](credential-requirements.md) | Credential types, scopes, SDK configuration placeholders and secure storage rules |
 | [provider-activation-checklist.md](provider-activation-checklist.md) | Technical, security, compliance and acceptance gates a feature must pass before it changes status |
+| [postman/](postman/IMPORT-GUIDE.md) | Postman onboarding package: import guide, Local Vault setup, registration walkthrough, capability matrix and five-dimension status tracker. Collections are generated into `samples/provider_onboarding/postman/` by `python tooling/provider_onboarding/build_package.py`. |
 
 Related records:
 

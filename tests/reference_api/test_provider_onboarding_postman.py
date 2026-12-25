@@ -14,6 +14,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "samples" / "provider_onboarding" / "postman"
+DOCS = ROOT / "docs" / "guide" / "provider-onboarding" / "postman"
 sys.path.insert(0, str(ROOT / "tooling" / "provider_onboarding"))
 
 import validate  # noqa: E402
@@ -164,3 +165,49 @@ def test_environment_template_holds_no_secrets_or_personal_identifiers():
     for v in env["values"]:
         if v["key"].endswith(("_activation_approval_ref", "_next_page_token", "_next_token")):
             assert v["value"] == ""
+
+
+@pytest.mark.feature("HC-SDK-089")
+def test_vault_setup_documents_every_vault_reference_used():
+    refs = set()
+    for p in (ONBOARDING, GOOGLE):
+        refs |= set(re.findall(r"\{\{vault:([a-z0-9-]+)\}\}", p.read_text(encoding="utf-8")))
+    vault_doc = (DOCS / "VAULT-SETUP.md").read_text(encoding="utf-8")
+    assert refs and all(f"`{r}`" in vault_doc for r in refs), refs
+    assert "`garmin-personal-api-key`" in vault_doc
+
+
+@pytest.mark.feature("HC-SDK-089")
+def test_registration_and_status_docs_cover_every_outstanding_feature():
+    reg = (DOCS / "PROVIDER-REGISTRATION.md").read_text(encoding="utf-8")
+    status = (DOCS / "ONBOARDING-STATUS.md").read_text(encoding="utf-8")
+    for n in range(1, 13):
+        fid = f"HC-SDK-{n:03d}"
+        assert fid in reg and fid in status, fid
+    for header in (
+        "Account registration",
+        "Connectivity",
+        "Provider authorization",
+        "Implementation",
+        "Formal acceptance",
+    ):
+        assert header in status
+    rows = [ln for ln in status.splitlines() if ln.startswith("| HC-SDK-")]
+    assert len(rows) == 12 and all(ln.rstrip().endswith("| NOT_ACCEPTED |") for ln in rows)
+    assert "POLICY HOLD" in reg
+
+
+@pytest.mark.feature("HC-SDK-089")
+def test_import_guide_lists_the_seven_steps_in_order():
+    guide = (DOCS / "IMPORT-GUIDE.md").read_text(encoding="utf-8")
+    steps = [
+        "### 1. Import collections",
+        "### 2. Import environments",
+        "### 3. Select the private development environment",
+        "### 4. Populate Postman Local Vault",
+        "### 5. Register each provider application",
+        "### 6. Run authorized requests manually",
+        "### 7. Record non-sensitive test results",
+    ]
+    positions = [guide.index(s) for s in steps]
+    assert positions == sorted(positions)

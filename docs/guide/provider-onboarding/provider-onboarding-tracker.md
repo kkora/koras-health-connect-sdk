@@ -1,6 +1,6 @@
 # Provider onboarding tracker
 
-Last updated: 2026-12-24 (documentation phase; no owner actions recorded yet).
+Last updated: 2026-12-24 (Google Health development client recorded; see the HC-SDK-005 log).
 
 There are two separate status columns:
 
@@ -36,7 +36,7 @@ Account creation or credentials alone never move a feature past DEV_ACCESS_GRANT
 | HC-SDK-002 | Strava | **POLICY_HOLD** | ON_HOLD | API Policy §5.3 (no AI use) and §5.4 (no combining data) | 12 |
 | HC-SDK-003 | Apple HealthKit | BLOCKED_ENVIRONMENT | NOT_STARTED | Mac, Xcode, iPhone, Apple Developer Program, HealthKit entitlement | 9 |
 | HC-SDK-004 | Android Health Connect | BLOCKED_ENVIRONMENT | NOT_STARTED | Android toolchain, physical device, Play health-apps declaration | 10 |
-| HC-SDK-005 | Fitbit / Google Health API | BLOCKED_EXTERNAL_PERMISSION | NOT_STARTED | OAuth verification and CASA for restricted scopes; migration to the Google Health API | 4 |
+| HC-SDK-005 | Fitbit / Google Health API | BLOCKED_EXTERNAL_PERMISSION | DEV_ACCESS_GRANTED (Testing only) | OAuth verification and CASA for restricted scopes; migration to the Google Health API | 4 |
 | HC-SDK-006 | WHOOP | BLOCKED_EXTERNAL_PERMISSION | NOT_STARTED | Terms review (§4.2 AI and copies; §3.1(16) no competing); launch review | 5 |
 | HC-SDK-007 | Oura | **POLICY_HOLD** | ON_HOLD | API Agreement AI-relay restrictions (§2(c), §4, §6(g)); 72 h deletion | 13 |
 | HC-SDK-008 | Polar | BLOCKED_EXTERNAL_PERMISSION | NOT_STARTED | Licence review (§2.2); distribution rights; API version v3 or v4 | 6 |
@@ -206,7 +206,11 @@ Never record secret values or quote confidential provider correspondence. Record
   - restricted-scope verification and annual CASA;
   - the user cap during verification (unverified);
   - the user-data policy limits AI use.
-- **Log:** none yet.
+- **Log:**
+  - 2026-12-24: Owner reports a Google OAuth development client (External audience, Testing mode, read-only
+    scopes) and 6/6 initial connectivity tests passed (OAuth, identity, historical exercise, steps, heart rate,
+    sleep). Onboarding status → DEV_ACCESS_GRANTED (Testing only). SDK status unchanged:
+    BLOCKED_EXTERNAL_PERMISSION until verification, CASA, policy review and contract mapping are recorded.
 
 ## HC-SDK-006 WHOOP
 
