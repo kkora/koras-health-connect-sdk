@@ -10,7 +10,11 @@ from __future__ import annotations
 from postman_lib import EnvVar
 from spec_google_health import SCOPES as GOOGLE_SCOPES
 
-PM_CALLBACK = "https://oauth.pstmn.io/v1/browser-callback"
+#: Used with "Authorize using browser". Registered on the Google development client.
+PM_BROWSER_CALLBACK = "https://oauth.pstmn.io/v1/browser-callback"
+#: Used by Postman's built-in window. The owner registered this one with WHOOP and Polar. A redirect URI must match the
+#: registration exactly. Neither is an owned host, so neither meets the callback requirement for activation.
+PM_CALLBACK = "https://oauth.pstmn.io/v1/callback"
 GATE = "Empty = blocked. Set locally to APPROVAL-<reference> only after the approval is recorded."
 
 TEMPLATE_NAME = "KORAS Provider Onboarding (template)"
@@ -35,7 +39,9 @@ VALUES: list[EnvVar] = [
     EnvVar("google_oauth_auth_url", "https://accounts.google.com/o/oauth2/v2/auth", "Google authorization endpoint"),
     EnvVar("google_oauth_token_url", "https://oauth2.googleapis.com/token", "Google token endpoint"),
     EnvVar("google_oauth_revoke_url", "https://oauth2.googleapis.com/revoke", "Google revocation endpoint"),
-    EnvVar("google_health_redirect_uri", PM_CALLBACK, "Postman browser callback; register it on the dev client"),
+    EnvVar(
+        "google_health_redirect_uri", PM_BROWSER_CALLBACK, "Postman browser callback; register it on the dev client"
+    ),
     EnvVar("google_health_scopes", GOOGLE_SCOPES, "The four approved read-only scopes (full URIs)"),
     EnvVar("google_page_size", "100", "pageSize for list calls (exercise and sleep are capped at 25)"),
     EnvVar("google_data_source_family", "users/me/dataSourceFamilies/all-sources", "dataSourceFamily filter"),
@@ -56,7 +62,7 @@ VALUES: list[EnvVar] = [
     EnvVar("whoop_base_url", "https://api.prod.whoop.com/developer", "WHOOP API base"),
     EnvVar("whoop_oauth_auth_url", "https://api.prod.whoop.com/oauth/oauth2/auth", "WHOOP authorize"),
     EnvVar("whoop_oauth_token_url", "https://api.prod.whoop.com/oauth/oauth2/token", "WHOOP token"),
-    EnvVar("whoop_redirect_uri", PM_CALLBACK, "Register exactly on the WHOOP app"),
+    EnvVar("whoop_redirect_uri", PM_CALLBACK, "Postman callback; must match the WHOOP app exactly"),
     EnvVar(
         "whoop_scopes",
         "read:profile read:body_measurement read:cycles read:recovery read:sleep read:workout offline",
@@ -69,7 +75,7 @@ VALUES: list[EnvVar] = [
     EnvVar("polar_base_url", "https://www.polaraccesslink.com", "AccessLink base"),
     EnvVar("polar_oauth_auth_url", "https://flow.polar.com/oauth2/authorization", "Polar authorize"),
     EnvVar("polar_oauth_token_url", "https://polarremote.com/v2/oauth2/token", "Polar token (HTTP Basic client auth)"),
-    EnvVar("polar_redirect_uri", PM_CALLBACK, "Register exactly on the AccessLink client"),
+    EnvVar("polar_redirect_uri", PM_CALLBACK, "Postman callback; must match the AccessLink client exactly"),
     EnvVar("polar_scopes", "accesslink.read_all", "AccessLink read scope"),
     # Suunto (HC-SDK-011)
     EnvVar("suunto_activation_approval_ref", "", GATE),
