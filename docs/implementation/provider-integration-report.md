@@ -36,7 +36,7 @@ Run on macOS (arm64) with `python tooling/native_checks.py`. All data is synthet
 | Swift package tests | iOS 27.3 simulator, Xcode 27.3, Swift 6.4.4 | 14 passed | not run |
 | HealthKit flow: permission sheets, read, paging, refused apps, deletion | iOS 27.3 simulator, test app | 1 passed | not run |
 | iPhone build of the test app | unsigned | builds | needs the owner's Apple account |
-| Kotlin tests (includes the Samsung interface with a fake reader) | JVM, JDK 17, Gradle 9.6.0 | 43 passed | not applicable |
+| Kotlin tests (includes the Samsung interface with a fake reader) | JVM, JDK 25, Gradle 9.6.0 | 43 passed | not applicable |
 | Android lint, library and test apps | Android Gradle Plugin 9.5.3 | clean, warnings are errors | not applicable |
 | Health Connect flow: denied, partial grant, read, origin filter, changes, deletion, a second writing app | Android API 37 emulator, real Health Connect service | 2 passed | [19 manual tests passed](android-device-test.md#phone-results); no deletions there |
 | Samsung Health Data SDK | — | not run | needs the owner to accept the licence |

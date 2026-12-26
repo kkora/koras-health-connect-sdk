@@ -138,7 +138,7 @@ python tooling/native_checks.py android    # needs the Android SDK and JDK 17 or
 python tooling/native_checks.py emulator   # needs one running emulator and the android step first
 ```
 
-Checked with Xcode 27.3 and Swift 6.4.4, and with Gradle 9.6.0, Android Gradle Plugin 9.5.3 and JDK 17. Set
+Checked with Xcode 27.3 and Swift 6.4.4, and with Gradle 9.6.0, Android Gradle Plugin 9.5.3 and JDK 25. Set
 `JAVA_HOME` if your default Java is older. The script downloads the Gradle version pinned in
 `android/gradle/wrapper/gradle-wrapper.properties` and checks its SHA-256; no wrapper JAR is committed. Results are
 written to `build/native/evidence/`.
