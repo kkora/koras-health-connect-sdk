@@ -35,7 +35,7 @@ coverage is the automated pytest suite. Counts come from the evidence ledger of 
 | HC-SDK-001 | Garmin integration | BLOCKED_EXTERNAL_PERMISSION | #3 | 5/5 | `test_provider_catalog_and_denials`, `test_provider_onboarding_postman` |
 | HC-SDK-002 | Strava integration | POLICY_HOLD | #3, #9 | 31/31 | `test_independent_review_w1_regressions`, `test_independent_review_w3w4_regressions`, `test_native_handoff` (+3) |
 | HC-SDK-003 | Apple HealthKit integration | BLOCKED_ENVIRONMENT | SDK-only | 31/31 | `test_native_bridge_interop`, `test_native_handoff`, `test_provider_catalog_and_denials` |
-| HC-SDK-004 | Android Health Connect integration | BLOCKED_ENVIRONMENT | SDK-only | 39/39 | `test_native_bridge_interop`, `test_native_handoff`, `test_provider_catalog_and_denials` |
+| HC-SDK-004 | Android Health Connect integration | BLOCKED_EXTERNAL_PERMISSION | SDK-only | 39/39 | `test_native_bridge_interop`, `test_native_handoff`, `test_provider_catalog_and_denials` |
 | HC-SDK-005 | Fitbit integration | BLOCKED_EXTERNAL_PERMISSION | SDK-only | 5/5 | `test_provider_catalog_and_denials`, `test_provider_onboarding_postman` |
 | HC-SDK-006 | WHOOP integration | BLOCKED_EXTERNAL_PERMISSION | SDK-only | 4/4 | `test_provider_catalog_and_denials` |
 | HC-SDK-007 | Oura integration | POLICY_HOLD | #3 | 31/31 | `test_independent_review_w1_regressions`, `test_independent_review_w3w4_regressions`, `test_native_handoff` (+3) |

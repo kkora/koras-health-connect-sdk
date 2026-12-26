@@ -1,15 +1,15 @@
 # SDK-IMP-REG — Feature implementation register (generated)
 
-Generated 2026-12-26T05:53:42+00:00 at `1143a11ba180` from `junit.xml` (tests: {'passed': 940}). Do not edit by hand; run `tooling/build_registers.py`.
+Generated 2026-12-26T15:39:08+00:00 at `a99d36a983ad` from `build/test-results/junit.xml` (tests: {'passed': 940}). Do not edit by hand; run `tooling/build_registers.py`.
 
-Summary: BLOCKED_ENVIRONMENT 3, BLOCKED_EXTERNAL_PERMISSION 7, COMPLETE_LOCAL 83, POLICY_HOLD 2. Formal acceptance: none (owner only).
+Summary: BLOCKED_ENVIRONMENT 2, BLOCKED_EXTERNAL_PERMISSION 8, COMPLETE_LOCAL 83, POLICY_HOLD 2. Formal acceptance: none (owner only).
 
 | ID | Name | Wave | Implementation | Tests | External | Distribution | Final |
 |---|---|---|---|---|---|---|---|
 | HC-SDK-001 | Garmin integration | W4 | BLOCKED_EXTERNAL_PERMISSION | TESTED_LOCAL (5) | BLOCKED_EXTERNAL_PERMISSION | NOT_READY | **BLOCKED_EXTERNAL_PERMISSION** |
 | HC-SDK-002 | Strava integration | W4 | POLICY_HOLD | TESTED_LOCAL (31) | POLICY_HOLD | NOT_READY | **POLICY_HOLD** |
 | HC-SDK-003 | Apple HealthKit integration | W5 | BLOCKED_ENVIRONMENT | TESTED_LOCAL (31) | BLOCKED_ENVIRONMENT | NOT_READY | **BLOCKED_ENVIRONMENT** |
-| HC-SDK-004 | Android Health Connect integration | W5 | BLOCKED_ENVIRONMENT | TESTED_LOCAL (39) | BLOCKED_ENVIRONMENT | NOT_READY | **BLOCKED_ENVIRONMENT** |
+| HC-SDK-004 | Android Health Connect integration | W5 | BLOCKED_EXTERNAL_PERMISSION | TESTED_LOCAL (39) | BLOCKED_EXTERNAL_PERMISSION | NOT_READY | **BLOCKED_EXTERNAL_PERMISSION** |
 | HC-SDK-005 | Fitbit integration | W4 | BLOCKED_EXTERNAL_PERMISSION | TESTED_LOCAL (5) | BLOCKED_EXTERNAL_PERMISSION | NOT_READY | **BLOCKED_EXTERNAL_PERMISSION** |
 | HC-SDK-006 | WHOOP integration | W4 | BLOCKED_EXTERNAL_PERMISSION | TESTED_LOCAL (4) | BLOCKED_EXTERNAL_PERMISSION | NOT_READY | **BLOCKED_EXTERNAL_PERMISSION** |
 | HC-SDK-007 | Oura integration | W4 | POLICY_HOLD | TESTED_LOCAL (31) | POLICY_HOLD | NOT_READY | **POLICY_HOLD** |
