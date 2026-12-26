@@ -1,6 +1,7 @@
 package com.koras.healthconnect.bridge
 
 import android.os.Build
+import android.os.ParcelFileDescriptor
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
@@ -20,11 +21,14 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
+import org.junit.FixMethodOrder
+import org.junit.runners.MethodSorters
 
 /**
  * Runs against the real Health Connect service, on an emulator only: it writes synthetic records and grants its own
- * test APK permissions, neither of which may happen on a person's phone.
+ * test APK permissions, neither of which may happen on a person's phone. The test of a fresh install has to run first.
  */
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class HealthConnectDeviceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
@@ -37,17 +41,68 @@ class HealthConnectDeviceTest {
         assertTrue(Build.HARDWARE == "ranchu", "emulator only")
     }
 
-    private fun grant(vararg names: String) = names.forEach {
-        instrumentation.uiAutomation.grantRuntimePermission(self, "android.permission.health.$it")
+    private fun grant(vararg names: String, to: String = self) = names.forEach {
+        instrumentation.uiAutomation.grantRuntimePermission(to, "android.permission.health.$it")
+    }
+
+    /** Has the second app add or delete its own synthetic record, and returns the record's ID. */
+    private fun writer(action: String, id: String = ""): String {
+        val command = "am broadcast -W -f 0x20 -n $WRITER/.WriterReceiver -a $action" + if (id.isEmpty()) "" else " --es id $id"
+        val output = instrumentation.uiAutomation.executeShellCommand(command)
+            .let(ParcelFileDescriptor::AutoCloseInputStream).bufferedReader().use { it.readText() }
+        return assertNotNull(Regex("result=1, data=\"([^\"]+)\"").find(output), "the writer app failed: $output").groupValues[1]
+    }
+
+    /** Another app really adds and deletes a record while this app's own records are tracked. */
+    @Test
+    fun otherAppsDeletionsNeverReachTheBridgeOutput() = runBlocking {
+        grant("READ_STEPS", "WRITE_STEPS")
+        grant("WRITE_STEPS", to = WRITER)
+        val phone = assertIs<NativePhoneResult.Available>(NativePhoneSource.resolve(context)).source
+        val me = HandoffScope("synthetic", "synthetic", "synthetic")
+        fun bridge(vararg apps: String, native: NativePhoneSource? = null) =
+            assertNotNull(HealthConnectBridge.create(context, OriginPolicy(apps.toList(), native)))
+        val filteredByService = bridge(self)
+        val filteredByBridge = bridge(self, native = phone) // the service then returns every app's changes
+        val witness = bridge(self, WRITER) // allowed to see both, to prove that the deletions took place
+        val all = listOf(filteredByService, filteredByBridge, witness)
+
+        val client = HealthConnectClient.getOrCreate(context)
+        val types = listOf(BridgeType.STEPS)
+        var states = all.map { it.startTracking(me, types) }
+        val end = start.plusSeconds(600)
+        val own = client.insertRecords(
+            listOf(StepsRecord(start, offset, end, offset, 11, Metadata.manualEntry())),
+        ).recordIdsList.single()
+        val foreign = writer("insert")
+        val added = all.zip(states) { bridge, state -> bridge.changes(me, state, BridgeType.STEPS) }
+        assertEquals(
+            listOf(setOf(own), setOf(own), setOf(own, foreign)),
+            added.map { result -> result.page.records.map { it.source_record_id }.toSet() },
+        )
+        assertEquals(listOf(0, 1, 0), added.map { it.page.excludedByOrigin }) // the bridge saw it and dropped it
+        states = added.map { it.tracking }
+
+        writer("delete", foreign)
+        client.deleteRecords(StepsRecord::class, listOf(own), emptyList())
+        val removed = all.zip(states) { bridge, state -> bridge.changes(me, state, BridgeType.STEPS).page.deletedRecordIds.toSet() }
+        assertEquals(listOf(setOf(own), setOf(own), setOf(own, foreign)), removed)
+
+        // Another user, tenant or consent grant cannot continue this connection's tracking.
+        for (other in listOf(me.copy(tenantId = "x"), me.copy(subjectId = "x"), me.copy(consentGrantId = "x"))) {
+            val page = witness.changes(other, states.last(), BridgeType.STEPS).page
+            assertEquals(BridgePage(status = ReadStatus.SELECTION_CHANGED, resyncRequired = true), page)
+        }
     }
 
     @Test
-    fun readsChangesAndDeletionsFromTheRealService() = runBlocking {
+    fun freshInstallReadsChangesAndDeletionsFromTheRealService() = runBlocking {
         assertEquals(Availability.AVAILABLE, HealthConnectBridge.availability(context))
         val bridge = assertNotNull(HealthConnectBridge.create(context, OriginPolicy(listOf(self))))
         assertTrue(bridge.permissions().none { it.granted }, "a fresh install must have no health permission")
         assertEquals(ReadStatus.PERMISSION_DENIED, bridge.readPage(BridgeType.STEPS, start, Instant.now()).status)
         assertEquals(NativePhoneResult.PermissionRequired, NativePhoneSource.resolve(context))
+        assertEquals(ReadScopes(ScopeState.NOT_GRANTED, ScopeState.NOT_GRANTED), bridge.scopes())
 
         listOf("STEPS", "HEART_RATE", "EXERCISE", "DISTANCE").forEach { grant("READ_$it", "WRITE_$it") }
         val granted = bridge.permissions().filter { it.granted }.map { it.native_type }.toSet()
@@ -138,5 +193,9 @@ class HealthConnectDeviceTest {
             client.deleteRecords(ExerciseSessionRecord::class, listOf(ids[2]), emptyList())
             client.deleteRecords(DistanceRecord::class, listOf(ids[3]), emptyList())
         }
+    }
+
+    private companion object {
+        const val WRITER = "com.koras.healthconnect.testwriter"
     }
 }
