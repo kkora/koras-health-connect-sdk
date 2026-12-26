@@ -1,7 +1,9 @@
 # Native bridges (HC-SDK-003, HC-SDK-004, HC-SDK-010)
 
 **Status: BLOCKED_ENVIRONMENT.** The Swift and Kotlin bridges compile and pass their tests on a simulator, an
-emulator and the JVM. They have **not been tested on a physical device**, and no platform approval exists (HealthKit
+emulator and the JVM. The Health Connect bridge has passed [part of its phone
+test](../docs/implementation/android-device-test.md). The other bridges have **not been tested on a physical device**. No
+platform approval exists (HealthKit
 provisioning and App Review, the Play health-apps declaration, Samsung partnership).
 
 | Path | Contents | Checked so far |
@@ -63,6 +65,22 @@ SDNN and RMSSD are different measures. The receiver labels the method and they m
 - **A deletion does not say which app wrote the record.** Deletion notices can therefore contain the opaque IDs of
   records that were never exported, including ones from refused apps.
 
+## Reading the Android phone's own records
+
+Health Connect stores steps counted by the phone under an identifier that differs per phone and per app. Look it up each
+time, and only after the user has agreed to use the phone as a source:
+
+```kotlin
+val phone = (NativePhoneSource.resolve(context) as? NativePhoneResult.Available)?.source
+val bridge = HealthConnectBridge.create(context, OriginPolicy(allowedApps, phone))
+```
+
+- The lookup needs Android 14 or later with SDK extension 22, and at least one granted read permission. Otherwise it
+  returns `Unsupported` or `PermissionRequired`. `Failed` means try again later.
+- Do not store or log the identifier. Records leave the phone with the origin `com.android.healthconnect.phone`, so add
+  that to `allowed_origins` on the receiver.
+- Check `BridgePage.status` when a page is empty. Only `READ` means there really were no records.
+
 ## Build and test
 
 Run these from the repository root with the development dependencies installed:
@@ -107,7 +125,7 @@ To run it on a phone:
 
 1. Turn on developer options and USB debugging, connect the phone and accept the prompt.
 2. Open `android/` in Android Studio, select `testapp` and run it on the phone.
-3. Grant only some of the permissions first, then all, then revoke them in Health Connect settings.
+3. Follow the [phone retest](../docs/implementation/android-device-test.md#retest-on-the-phone).
 
 Do not run the instrumentation test on a personal phone: it writes and deletes synthetic records. The `emulator` step
 refuses physical devices.

@@ -47,8 +47,10 @@ First local implementation of the SDK (version `0.1.0`, schema version `1.0.0`) 
 - **Native bridge contract:** a signed, replay-protected handoff envelope with a Python receiver, plus
   Swift and Kotlin sources.
 - **Native bridges:**
-  - the Swift and Kotlin bridges compile and read synthetic data from HealthKit (simulator) and Health Connect (emulator);
-    not tested on physical devices;
+  - the Swift and Kotlin bridges compile and read synthetic data from HealthKit (simulator) and Health Connect (emulator).
+    Health Connect is partly tested on a physical phone, the others are not;
+  - the Android bridge can read the phone's own records, such as steps, once the user chooses that, and says why a page
+    is empty (`ReadStatus`);
   - test apps for iOS and Android, and `tooling/native_checks.py` to build and test everything;
   - heart rate variability, VO2 max and active energy.
 - **Origin policy (ADR-015):** handoff version 1.1 names the app that wrote each record. The receiver refuses records

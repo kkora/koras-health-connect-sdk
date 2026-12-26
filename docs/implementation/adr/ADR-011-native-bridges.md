@@ -7,6 +7,7 @@ Native bridges hand data to the Python SDK as a versioned `NativeHandoffEnvelope
 The Swift package (`mobile/ios`) and Kotlin library (`mobile/android`) define the bridge protocols, authorization
 checks and envelope encoding. The Python receiver (`koras_health_connect.mobile`) validates envelopes, platform
 permission declarations and consent binding, and is fully tested. The Swift and Kotlin code is compiled and tested in a
-simulator, an emulator and the JVM (`python tooling/native_checks.py`), not on physical devices. The receiver is also
+simulator, an emulator and the JVM (`python tooling/native_checks.py`). Only the Health Connect
+bridge has been tried on a phone, in part ([record](../android-device-test.md)). The receiver is also
 tested against envelopes those native tests produced. The Samsung code is a vendor-neutral interface and has never run
 against Samsung's SDK. No Samsung or Apple binaries are included.

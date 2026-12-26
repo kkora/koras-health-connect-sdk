@@ -38,6 +38,9 @@ receiver = NativeHandoffReceiver(sdk, key, allowed_origins={"com.example.tracker
 
 The list is empty by default, so nothing gets in until you decide. Strava and Oura apps cannot be listed.
 
+For records the Android phone made itself, such as steps, list `com.android.healthconnect.phone`. The app must also ask
+the user first ([how to](../../mobile/README.md#reading-the-android-phones-own-records)).
+
 ## Onboarding a provider
 
 Provider accounts, approvals and credentials are handled by the owner outside the codebase. See

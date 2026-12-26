@@ -23,6 +23,15 @@ held provider data could have entered through a phone without anyone noticing.
    receiver remove it.
 7. Only plain ASCII identifiers are valid, which rules out look-alike letters and invisible characters. The receiver
    stores one lower-case spelling.
+8. The phone's own records, such as its step counter, need an explicit choice (added 2026-12-26). Android names that
+   source with an identifier that differs per phone and per app and must not be hard-coded.
+   - `NativePhoneSource.resolve()` asks Health Connect for the identifier each time. It needs Android 14 with SDK
+     extension 22 and at least one read permission. There is no fallback to unfiltered or aggregated reads.
+   - The app passes the result to `OriginPolicy` only after the user has agreed. The filter then matches the exact
+     identifier.
+   - The identifier stays on the phone. Records leave with the origin `com.android.healthconnect.phone`, which the
+     receiver must also allow. The receiver shortens the full form too, in case a bridge sends it.
+   - An empty page says why it is empty (`ReadStatus`), so a refused read cannot pass for a real zero.
 
 ## Compatibility
 
@@ -56,6 +65,10 @@ provider approves one of these uses but not another, the gate must be split befo
   you know the origin of.
 - `strava` is held anywhere in an identifier. `oura` is held only at the start of a part or of the whole identifier,
   because it occurs inside ordinary words. An app such as `net.getoura` is therefore refused only because it is unlisted.
+- Older phone steps can be stored under the origin `android`. They are not included, because that name does not say which
+  phone or component wrote them.
+- Android recommends aggregated reads for steps. The bridge reads single records, so that each one keeps its origin.
+  Totals can therefore differ from the Health Connect app.
 - Deletion notices carry only a record ID. They can include IDs of records from refused apps.
 - The writing app is reported by the operating system. The SDK cannot verify it independently.
 - `source_id` and lineage stay on normalized records, but policy cannot follow data once the consumer has stored it.
