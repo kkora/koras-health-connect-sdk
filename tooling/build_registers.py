@@ -43,7 +43,7 @@ EXTERNAL: dict[str, tuple[str, str]] = {
     "HC-SDK-002": ("POLICY_HOLD", "Strava policy hold (SDK-D09); API Policy bars AI use and data combination"),
     "HC-SDK-003": (
         "BLOCKED_ENVIRONMENT",
-        "Compiled and simulator-tested; no iPhone test, HealthKit provisioning or app review",
+        "Compiled and simulator-tested; iPhone test unfinished, no distribution entitlement or app review",
     ),
     "HC-SDK-004": (
         "BLOCKED_EXTERNAL_PERMISSION",

@@ -242,7 +242,8 @@ def test_native_sources_never_bundle_vendor_binaries():
     files = [p for p in root.rglob("*") if p.is_file() and not generated & set(p.relative_to(root).parts)]
     assert files and not any(p.suffix in (".aar", ".jar", ".so", ".framework", ".xcframework", ".a") for p in files)
     readme = (root / "README.md").read_text(encoding="utf-8")
-    assert "The other bridges have **not been tested on a physical device**" in " ".join(readme.split())
+    status = " ".join(readme.split())
+    assert "has begun but **no real record has been read yet**. The Samsung bridge has **not been tested on a" in status
     assert "not bundled" in readme
 
 
@@ -531,16 +532,32 @@ def test_tampered_oversized_and_non_finite_payloads_are_rejected():
 
 
 @pytest.mark.feature("HC-SDK-003", "HC-SDK-074")
-def test_apple_device_uuid_is_dropped_and_odd_spellings_are_refused():
+def test_apple_devices_stay_apart_and_their_identifiers_are_refused():
     sdk, _ = env("apple_healthkit")
     platform, _, hr = PLATFORMS[0].values[:3]
-    rx = NativeHandoffReceiver(sdk, KEY, allowed_origins=["com.apple.health", ORIGIN])
-    device = "com.apple.health.00000000-0000-4000-8000-000000000001"
-    (rec,) = send(rx, "apple_healthkit", _with_origin(platform, hr, device)).records
-    assert rec.provenance.lineage[0].note == "origin:com.apple.health"
+    family = "com.apple.health.source"
+    first, second = f"{family}-0123456789abcdef", f"{family}-fedcba9876543210"
+    devices = NativeHandoffReceiver(sdk, KEY, allowed_origins=[family, ORIGIN])
+    one = NativeHandoffReceiver(sdk, KEY, allowed_origins=[first])
+    health_app = NativeHandoffReceiver(sdk, KEY, allowed_origins=["com.apple.Health"])
+
+    def sent(rx, origin):
+        out = send(rx, "apple_healthkit", _with_origin(platform, hr, origin))
+        assert out.records or out.issues[0].code == "ORIGIN_NOT_ALLOWED"
+        return [r.provenance.lineage[0].note for r in out.records]
+
+    assert sent(devices, first) == [f"origin:{first}"] and sent(devices, second) == [f"origin:{second}"]
+    assert sent(one, first) == [f"origin:{first}"] and sent(one, second) == []
+    # Typed-in values and measurements are different sources: allowing one does not admit the other.
+    assert sent(health_app, "com.apple.Health") == ["origin:com.apple.health"]
+    assert sent(health_app, first) == [] and sent(devices, "com.apple.Health") == []
+    uuid = "com.apple.health.00000000-0000-4000-8000-000000000001"
+    for odd in (uuid, family, first + "0", first[:-1], family + "x", family + "-0123456789abcdeg", first + ".x"):
+        assert sent(devices, odd) == [] and sent(health_app, odd) == [], odd
     for odd in (ORIGIN + "\n", "\t" + ORIGIN, ORIGIN.replace("k", "\u212a")):
-        out = send(rx, "apple_healthkit", _with_origin(platform, hr, odd))
-        assert out.records == () and out.issues[0].code == "ORIGIN_NOT_ALLOWED"
+        assert sent(devices, odd) == []
+    with pytest.raises(ConfigurationError):  # a device identifier does not belong in a configuration either
+        NativeHandoffReceiver(sdk, KEY, allowed_origins=[uuid])
 
 
 @pytest.mark.feature("HC-SDK-003", "HC-SDK-004", "HC-SDK-010", "HC-SDK-074")

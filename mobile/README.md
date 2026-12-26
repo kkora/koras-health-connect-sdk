@@ -2,13 +2,14 @@
 
 **Status: blocked, none approved for release.** The Swift and Kotlin bridges compile and pass their tests on a simulator,
 an emulator and the JVM. The Health Connect bridge has also passed the owner's
-[manual phone test](../docs/implementation/android-device-test.md), for reading and for changes. The other bridges have
-**not been tested on a physical device**. No platform approval exists (HealthKit provisioning and App Review, the Play
+[manual phone test](../docs/implementation/android-device-test.md), for reading and for changes. The
+[iPhone test](../docs/implementation/iphone-device-test.md) has begun but **no real record has been read yet**. The Samsung bridge
+has **not been tested on a physical device**. No platform approval exists (HealthKit provisioning and App Review, the Play
 health-apps declaration, Samsung partnership).
 
 | Path | Contents | Checked so far |
 |---|---|---|
-| `ios/` | Swift package `KorasHealthConnectBridge`: HealthKit authorization, paged reads with anchors, origin policy, envelope signing | Unit tests and a full permission-and-read flow in the iOS simulator; unsigned device build |
+| `ios/` | Swift package `KorasHealthConnectBridge`: HealthKit authorization, source selection, paged reads, change tracking, envelope signing | Unit tests and a full flow with two writing apps in the iOS simulator; device build; setup and consent on an iPhone |
 | `android/` | Kotlin library: Health Connect availability, permissions, paged reads, change tokens, origin policy, envelope signing | JVM tests, Android lint, two end-to-end tests against the real Health Connect service on an emulator, one of them with a second writing app; manual phone test |
 | `android/.../samsung/` | Vendor-neutral rules behind a `SamsungHealthReader` interface | JVM tests with a fake reader. **The Samsung Health Data SDK is not bundled, and nothing here has run against it** |
 
@@ -43,7 +44,7 @@ manifest declares no permissions, so your app must declare the ones it uses.
   by the consent, the receiver refuses every envelope that contains a deletion.
 - Start a sync in this order: get a change token, read the window, then follow the token. The other way round loses
   changes made in between. Do the same when the bridge reports `resyncRequired`.
-- On iOS, keep one anchor per type, window start and allowlist, and start without an anchor when one of them changes.
+  On iOS the first pages of `changes` deliver the window themselves.
 
 ## Data types
 
@@ -59,8 +60,8 @@ SDNN and RMSSD are different measures. The receiver labels the method and they m
 
 - **HealthKit never reveals a read denial.** No samples can mean empty, denied or revoked. In an iOS envelope,
   `granted` means only that the user answered the request.
-- **iOS users can share a limited period**, such as the past 30 days. An app cannot see that choice, so never treat
-  the first record as the start of someone's history.
+- **iOS users can share a limited period**, such as the past 30 days. `HealthKitPage.readableFrom` says so if the window starts
+  earlier. Never treat the first record as the start of someone's history.
 - **Health Connect serves 30 days before the first grant** unless the history permission is granted. The bridge reports
   `historyMayBeTruncated`.
 - **Health Connect refuses reads in the background** unless the background permission is granted. The bridge then fails
@@ -69,9 +70,50 @@ SDNN and RMSSD are different measures. The receiver labels the method and they m
 - **A missing distance is reported as unknown**, never as zero. On Android the distance is the sum of the app's distance
   records inside the run. It is unknown if they overlap or cross the start or end of the run. If the app recorded
   distance for only part of the run, the sum covers only that part.
-- **A deletion does not say which app wrote the record.** The Android bridge reports only deletions of records it
-  delivered. iOS notices can also contain the opaque IDs of records that were never exported, including ones from
-  refused apps. On the backend, match both with `HandoffResult.deletes(record)`.
+- **A deletion does not say which app wrote the record.** Both bridges report only deletions of records they
+  delivered. On the backend, match them with `HandoffResult.deletes(record)`.
+
+## Choosing sources on iOS
+
+```swift
+try await setup.requestAuthorization(for: types)              // setup: a bridge with OriginPolicy(sources: [])
+let found = try await setup.discoverSources(for: types)       // show found.sources, let the user choose and agree
+let bridge = HealthKitBridge(connection: connection, origins: OriginPolicy(sources: agreed))
+let page = try await bridge.readPage(type, from: start, to: end)   // repeat with page.nextPageToken
+```
+
+- An Apple device appears as `.appleDevice`. HealthKit does not say whether it is an iPhone or a Watch, so show `name` and let
+  the user decide. Never decide by name yourself, and do not store, log or send it. Names can repeat: number the entries.
+- `encode()` and `HealthSource.decode` keep the choice for the next launch, in app-private storage without backup.
+- Records of an Apple device leave with a label such as `com.apple.health.source-0123456789abcdef`. Allow
+  `com.apple.health.source` on the receiver. `com.apple.health` admits only values typed into the Health app. The label stays the
+  same for one person and device, so treat it as personal data.
+- Check `status` when a page is empty. `.read` with no records means "nothing to export", never "denied".
+- Keep `connection` and the sources the same while you follow page tokens. If a later page is `.sourceNotFound`, reading was
+  probably switched off and the window is incomplete.
+
+## Following changes on iOS
+
+```swift
+var tracking = try bridge.startTracking(types, from: start, previous: stored)
+// for each type, repeat while result.hasMore:
+let result = try await bridge.changes(type, tracking)
+save(tracking.remember(type, result.page))      // before sending
+deliver(result.page)
+tracking = result.tracking; save(tracking)      // only after the backend accepted it
+```
+
+- The first pages deliver the window from `start`; later ones deliver what changed. There is no separate read.
+- Call `changes` for one type after the other and pass on the newest `tracking`. Two calls that start from the same value lose
+  each other's notes.
+- After `.selectionChanged`, `.notTracked` or `.trackingEnded`, call `startTracking` again with `previous`. The backend then has to
+  catch up as described for Android below. **An empty window after a restart is not proof that records were deleted:** reading may
+  be switched off. Do not erase stored data because of it.
+- A locked iPhone gives `deviceLocked`. Try again with the same `tracking` once it is unlocked.
+- Tracking ends if for 30 days no sample of the selected sources could be seen in the window. Without an `end`, this happens only
+  if the window is empty or reading is off.
+- Call `stop` when the user no longer shares a type. Delete the stored tracking when the user disconnects.
+- HealthKit also hands the app the IDs of samples that other apps deleted. The bridge drops them. Say so in your consent text.
 
 ## Reading the Android phone's own records
 
@@ -132,7 +174,7 @@ tracking = result.tracking; save(tracking)                   // only after the b
 Run these from the repository root with the development dependencies installed:
 
 ```bash
-python tooling/native_checks.py ios        # needs macOS and Xcode
+python tooling/native_checks.py ios        # needs macOS and Xcode 27 or later
 python tooling/native_checks.py ios-ui     # needs macOS and Xcode; creates and deletes its own simulator
 python tooling/native_checks.py android    # needs the Android SDK and JDK 17 or later
 python tooling/native_checks.py emulator   # needs one running emulator and the android step first
@@ -149,7 +191,7 @@ These steps are not part of hosted CI. CI tests the Python receiver against enve
 
 ## iOS test app
 
-`ios/TestApp/KorasBridgeTestApp.xcodeproj` shows the number of records per type, never values. In a simulator it
+`ios/TestApp/KorasBridgeTestApp.xcodeproj` lets you select sources and shows the number of records per type, never values. In a simulator it
 can add synthetic samples; that code is left out of device builds.
 
 To run it on an iPhone:
@@ -157,8 +199,7 @@ To run it on an iPhone:
 1. Open the project in Xcode, select the app target, and choose your team under **Signing & Capabilities**.
 2. Change the bundle identifier to one you control. Xcode then registers an App ID with HealthKit in that Apple
    account.
-3. Run the app, answer the Health permission sheet, and read one type at a time.
-4. Repeat after refusing one type, and after revoking access in the Health app.
+3. Follow the [phone test](../docs/implementation/iphone-device-test.md#how-to-do-the-phone-test).
 
 Do not commit the team ID, a provisioning profile, or screenshots that show health data.
 

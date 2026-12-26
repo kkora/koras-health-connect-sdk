@@ -2,14 +2,14 @@
  "environment": {
   "python": "3.12.10",
   "platform": "macOS-27.0-arm64-arm-64bit",
-  "generated_at": "2026-12-26T15:39:08+00:00",
-  "git_head": "a99d36a983ad",
+  "generated_at": "2026-12-26T18:20:47+00:00",
+  "git_head": "fc76906f50bc",
   "junit": {
-   "timestamp": "2026-12-26T10:39:00.955294-05:00",
+   "timestamp": "2026-12-26T13:20:26.867106-05:00",
    "totals": {
     "passed": 940
    },
-   "file": "build/test-results/junit.xml"
+   "file": "junit.xml"
   }
  },
  "features": [
@@ -47,7 +47,7 @@
    "technical_implementation": "BLOCKED_ENVIRONMENT",
    "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_ENVIRONMENT",
-   "external_reason": "Compiled and simulator-tested; no iPhone test, HealthKit provisioning or app review",
+   "external_reason": "Compiled and simulator-tested; iPhone test unfinished, no distribution entitlement or app review",
    "formal_acceptance": "NOT_ACCEPTED",
    "distribution_readiness": "NOT_READY",
    "final_status": "BLOCKED_ENVIRONMENT"

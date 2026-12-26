@@ -24,7 +24,8 @@ public struct NativeRecord: Codable, Equatable, Sendable {
     public var value: Double?
     public var unit: String?
     public var duration_seconds: Double?
-    /// Bundle identifier of the app that wrote the record to HealthKit. The receiver refuses records without one.
+    /// Bundle ID of the app that wrote the record, or a label for an Apple device (`OriginPolicy.handoffOrigin`).
+    /// The receiver refuses records without one.
     public let source_origin: String
 
     public init(
@@ -59,7 +60,7 @@ public struct HandoffScope: Equatable, Sendable {
 
 public struct NativeHandoffEnvelope: Codable, Equatable, Sendable {
     public static let handoffVersion = "1.1"
-    public static let bridgeVersion = "0.2.0"
+    public static let bridgeVersion = "0.3.0"
     public static let maxRecords = 10_000
 
     public let handoff_version: String

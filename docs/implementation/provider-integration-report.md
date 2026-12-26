@@ -34,8 +34,8 @@ Run on macOS (arm64) with `python tooling/native_checks.py`. All data is synthet
 | Check | Environment | Result | Physical device |
 |---|---|---|---|
 | Swift package tests | iOS 27.3 simulator, Xcode 27.3, Swift 6.4.4 | 14 passed | not run |
-| HealthKit flow: permission sheets, read, paging, refused apps, deletion | iOS 27.3 simulator, test app | 1 passed | not run |
-| iPhone build of the test app | unsigned | builds | needs the owner's Apple account |
+| HealthKit flow: permission sheets, source choice, read, paging, changes, deletion, a second writing app | iOS 27.3 simulator, test app | 1 passed | [setup, consent and signing passed](iphone-device-test.md); no real record read yet |
+| iPhone build of the test app | unsigned | builds | signed and installed by the owner |
 | Kotlin tests (includes the Samsung interface with a fake reader) | JVM, JDK 25, Gradle 9.6.0 | 43 passed | not applicable |
 | Android lint, library and test apps | Android Gradle Plugin 9.5.3 | clean, warnings are errors | not applicable |
 | Health Connect flow: denied, partial grant, read, origin filter, changes, deletion, a second writing app | Android API 37 emulator, real Health Connect service | 2 passed | [19 manual tests passed](android-device-test.md#phone-results); no deletions there |
@@ -50,7 +50,7 @@ Python test results are in the [test inventory](test-inventory.md). Review findi
 |---|---|---|---|---|
 | 001 Garmin | Adapter. A personal key gives no business or SDK rights | Generic cloud adapter, OAuth and denial tests | Written authorization and the field reference | Apply to the business programme |
 | 002 Strava | Everything. Policy hold | Hold enforced for source IDs and phone records | A recorded owner and legal decision | Confirm the full hold or pursue an agreement |
-| 003 Apple HealthKit | Device use and release. Not tested on an iPhone; no provisioning | Bridge, test app and simulator tests | Device-test record, HealthKit entitlement, App Review | Run the test app on an iPhone; finish company enrolment |
+| 003 Apple HealthKit | Device use and release. iPhone test unfinished; no distribution entitlement | Bridge, test app and simulator tests | Device-test record, HealthKit entitlement, App Review | Finish the [iPhone test](iphone-device-test.md); finish company enrolment |
 | 004 Android Health Connect | Live use and release. No approved source policy; no Play declaration | Bridge, test app, emulator tests and phone test | Recorded policy approval, Play health-apps declaration | Decide on the source policy (SDK-D10) |
 | 005 Google Health | Adapter. SDK distribution and AI position not confirmed | Generic adapter; gated Postman templates tested on a mock | Written answer, OAuth verification, CASA | Ask Google about an open-source adapter |
 | 006 WHOOP | Adapter. Terms restrict redistribution and components that work like the API | Same | Written answer from WHOOP | Ask WHOOP before making requests |

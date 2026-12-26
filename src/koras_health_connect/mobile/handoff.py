@@ -75,7 +75,7 @@ from koras_health_connect.models.provenance import TransformationStep
 from koras_health_connect.normalization.timezones import from_aware
 from koras_health_connect.privacy.engine import denial_code
 from koras_health_connect.privacy.isolation import scoped_record_id
-from koras_health_connect.privacy.source_policy import canonical_origin, is_held_origin
+from koras_health_connect.privacy.source_policy import canonical_origin, is_held_origin, origin_admitted
 
 #: 1.1 added ``NativeRecord.source_origin``. 1.0 envelopes still parse, but their records name no origin and
 #: are therefore refused one by one (ORIGIN_MISSING).
@@ -345,7 +345,7 @@ class NativeHandoffReceiver:
             return "ORIGIN_MISSING"
         if is_held_origin(origin):
             return "ORIGIN_POLICY_HOLD"
-        return None if canonical_origin(origin) in self._origins else "ORIGIN_NOT_ALLOWED"
+        return None if origin_admitted(origin, self._origins) else "ORIGIN_NOT_ALLOWED"
 
     def _map(
         self,

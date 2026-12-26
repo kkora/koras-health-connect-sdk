@@ -56,6 +56,9 @@ First local implementation of the SDK (version `0.1.0`, schema version `1.0.0`) 
     not trusted, because Android drops changes after 30;
   - the Android bridge reports the history and background permissions (`scopes`), and a read refused in the background as
     `BACKGROUND_NOT_ALLOWED`;
+  - on iOS, the user selects sources by exact identity (`discoverSources`), only those are queried, and `ChangeTracking` follows
+    additions and deletions. Records measured by Apple devices carry the origin label `com.apple.health.source-…`. The receiver
+    must allow `com.apple.health.source` for them; `com.apple.health` now admits only values typed into the Health app;
   - test apps for iOS and Android, and `tooling/native_checks.py` to build and test everything;
   - heart rate variability, VO2 max and active energy.
 - **Origin policy (ADR-015):** handoff version 1.1 names the app that wrote each record. The receiver refuses records
