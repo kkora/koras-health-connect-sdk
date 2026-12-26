@@ -82,7 +82,7 @@ CATALOG: tuple[ProviderEntry, ...] = (
         access_model=AccessModel.NATIVE_ON_DEVICE,
         status=CatalogStatus.BLOCKED_ENVIRONMENT,
         prerequisites=(
-            "Physical phone test (emulator-tested; phone test partly passed)",
+            "Physical phone test of change tracking (reading passed)",
             "Play health-apps declaration",
             "History and background read permissions",
         ),

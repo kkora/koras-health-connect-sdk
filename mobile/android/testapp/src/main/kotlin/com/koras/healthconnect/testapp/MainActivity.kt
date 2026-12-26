@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import com.koras.healthconnect.bridge.Availability
 import com.koras.healthconnect.bridge.BridgePage
 import com.koras.healthconnect.bridge.BridgeType
+import com.koras.healthconnect.bridge.ChangeTracking
 import com.koras.healthconnect.bridge.HandoffScope
 import com.koras.healthconnect.bridge.HandoffSigner
 import com.koras.healthconnect.bridge.HealthConnectBridge
@@ -34,6 +35,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var origin: EditText
     private lateinit var nativePhone: CheckBox
     private lateinit var output: TextView
+    private var busy = false
     private val request = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
         report("Permission sheet closed: ${it.size} granted")
         refresh()
@@ -53,6 +55,9 @@ class MainActivity : ComponentActivity() {
         }.also(column::addView)
         column.addView(button(R.string.request) { request.launch(HealthConnectBridge.permissionsToRequest(selected())) })
         column.addView(button(R.string.read, ::read))
+        column.addView(button(R.string.track_start, ::startTracking))
+        column.addView(button(R.string.track_read, ::readChanges))
+        column.addView(button(R.string.track_reset, ::resetTracking))
         column.addView(button(R.string.seal, ::sealSynthetic))
         output = TextView(this).also(column::addView)
         column.addView(TextView(this).apply { setText(R.string.cleanup) })
@@ -112,37 +117,115 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun read() {
+    /** Runs [action] for each ticked type. One tap at a time: overlapping reads would overwrite each other's tracking. */
+    private fun forSelected(
+        before: suspend (HealthConnectBridge) -> Unit = {},
+        after: () -> Unit = {},
+        action: suspend (HealthConnectBridge, BridgeType) -> Unit,
+    ) {
         val types = selected()
         if (types.isEmpty()) return report("Select at least one type")
-        val end = Instant.now()
+        if (busy) return
+        busy = true
         lifecycleScope.launch {
-            val bridge = bridge(nativeSource()) ?: return@launch report("Health Connect is not available")
-            for (type in types) {
+            try {
+                val bridge = bridge(nativeSource()) ?: return@launch report("Health Connect is not available")
                 try {
-                    var token: String? = null
-                    var count = 0
-                    var status: ReadStatus? = null
-                    do {
-                        val page = bridge.readPage(type, end.minus(Duration.ofDays(7)), end, pageToken = token)
-                        count += page.records.size
-                        status = status ?: page.status
-                        token = page.nextPageToken
-                    } while (token != null)
-                    report("${type.nativeType}: ${describe(status, count)}")
+                    before(bridge)
                 } catch (error: HealthConnectBridgeException) {
-                    report("${type.nativeType}: ${error.reason}")
+                    return@launch report("Change tracking: ${error.reason}")
                 }
+                for (type in types) {
+                    try {
+                        action(bridge, type)
+                    } catch (error: HealthConnectBridgeException) {
+                        report("${type.nativeType}: ${error.reason}")
+                    }
+                }
+                after()
+            } finally {
+                busy = false
             }
         }
     }
 
-    private fun describe(status: ReadStatus?, count: Int): String = when (status) {
+    private fun read() = forSelected { bridge, type ->
+        val (status, count) = readWindow(bridge, type) {}
+        report("${type.nativeType}: ${describe(status, count)}")
+    }
+
+    private suspend fun readWindow(bridge: HealthConnectBridge, type: BridgeType, onPage: (BridgePage) -> Unit): Pair<ReadStatus, Int> {
+        val end = Instant.now()
+        var token: String? = null
+        var count = 0
+        var status: ReadStatus? = null
+        do {
+            val page = bridge.readPage(type, end.minus(Duration.ofDays(7)), end, pageToken = token)
+            onPage(page)
+            count += page.records.size
+            status = status ?: page.status
+            token = page.nextPageToken
+        } while (token != null)
+        return checkNotNull(status) to count
+    }
+
+    /** Tokens first, then the window, so that nothing between the two is missed. */
+    private fun startTracking() {
+        // Kept only once every window was read: with an incomplete starting point, later counts would be wrong.
+        var pending: ChangeTracking? = null
+        forSelected(
+            before = {
+                tracking = null
+                pending = it.startTracking(connection, selected())
+            },
+            after = {
+                tracking = pending
+                if (pending == null) report("Change tracking not started, try again")
+            },
+        ) { bridge, type ->
+            val (status, count) = try {
+                readWindow(bridge, type) { page -> pending = pending?.remember(type, page) }
+            } catch (error: HealthConnectBridgeException) {
+                pending = null
+                throw error
+            }
+            val started = type in pending?.types.orEmpty()
+            report("${type.nativeType}: ${if (started) "tracking started, " else "not tracked, "}${describe(status, count)}")
+        }
+    }
+
+    private fun readChanges() = forSelected { bridge, type ->
+        var current = tracking ?: return@forSelected report("${type.nativeType}: tracking not started")
+        var changed = 0
+        var deleted = 0
+        do {
+            val result = bridge.changes(connection, current, type)
+            current = result.tracking
+            tracking = current
+            changed += result.page.records.size
+            deleted += result.page.deletedRecordIds.size
+            if (result.page.status != ReadStatus.READ) {
+                return@forSelected report("${type.nativeType}: ${describe(result.page.status, 0)}")
+            }
+        } while (result.hasMore)
+        report("${type.nativeType}: $changed new or changed, $deleted deleted")
+    }
+
+    private fun resetTracking() {
+        if (busy) return // a running read would put its tracking back
+        tracking = null
+        report("Change tracking reset")
+    }
+
+    private fun describe(status: ReadStatus, count: Int): String = when (status) {
         ReadStatus.PERMISSION_DENIED -> "permission denied, nothing read"
         ReadStatus.NO_SOURCE_ALLOWED -> "no source allowed, nothing read"
         ReadStatus.NOT_PROVIDED_BY_PHONE -> "not provided by this phone"
         ReadStatus.DEVICE_UNSUPPORTED -> "device not supported"
-        ReadStatus.READ, null -> if (count == 0) "read, 0 records from the allowed source" else "$count record(s) from the allowed source"
+        ReadStatus.NOT_TRACKED -> "tracking not started"
+        ReadStatus.SELECTION_CHANGED -> "source changed, start tracking again"
+        ReadStatus.TRACKING_EXPIRED -> "tracking expired, start tracking again"
+        ReadStatus.READ -> if (count == 0) "read, 0 records from the allowed source" else "$count record(s) from the allowed source"
     }
 
     /** Synthetic data and a throw-away key: checks encoding and signing on this device without any health data. */
@@ -152,10 +235,16 @@ class MainActivity : ComponentActivity() {
             native_type = BridgeType.STEPS.nativeType, source_record_id = "synthetic", start = "2026-05-31T08:00:00+02:00",
             value = 1.0, unit = "count", source_origin = "com.example.synthetic",
         )
-        val scope = HandoffScope("synthetic", "synthetic", "synthetic")
-        val envelope = HandoffSigner.envelopes(HealthConnectBridge.PLATFORM, scope, emptyList(), BridgePage(listOf(record)))
+        val envelope = HandoffSigner.envelopes(HealthConnectBridge.PLATFORM, connection, emptyList(), BridgePage(listOf(record)))
         val sealed = HandoffSigner.seal(envelope.single(), key)
         val valid = HandoffSigner.sign(sealed.payload, key) == sealed.signature
         report("Synthetic envelope: ${sealed.payload.size} bytes, signature valid=$valid")
+    }
+
+    private companion object {
+        val connection = HandoffScope("synthetic", "synthetic", "synthetic")
+
+        /** In memory only, so it survives a screen rotation but not the end of the app. */
+        var tracking: ChangeTracking? = null
     }
 }

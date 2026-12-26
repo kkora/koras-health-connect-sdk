@@ -45,6 +45,15 @@ enum class ReadStatus {
     /** Nothing was found, only the phone's own data is allowed, and the phone does not list this type. */
     NOT_PROVIDED_BY_PHONE,
     DEVICE_UNSUPPORTED,
+
+    /** Change tracking was never started for this type, or it ended. */
+    NOT_TRACKED,
+
+    /** The allowed sources, the user or the consent grant are not those that change tracking was started with. */
+    SELECTION_CHANGED,
+
+    /** Health Connect no longer accepts the change token. Tokens last about 30 days. */
+    TRACKING_EXPIRED,
 }
 
 /** One page of records or changes. */
@@ -53,7 +62,7 @@ data class BridgePage(
     val deletedRecordIds: List<String> = emptyList(),
     /** Continues this read. */
     val nextPageToken: String? = null,
-    /** The change token expired. Get a new token first, then read the window again, then follow the new token. */
+    /** Changes were missed. Start tracking again, then read the window and replace what you stored for it. */
     val resyncRequired: Boolean = false,
     /** Changed records kept on the device because of who wrote them. */
     val excludedByOrigin: Int = 0,
@@ -61,9 +70,6 @@ data class BridgePage(
     val historyMayBeTruncated: Boolean = false,
     val status: ReadStatus = ReadStatus.READ,
 )
-
-/** A page of changes plus the token for the next call. Keep [nextToken] on the device until the page is delivered. */
-data class ChangesPage(val page: BridgePage, val nextToken: String?, val hasMore: Boolean)
 
 /**
  * Reads only granted types from allowed origins, read-only, and never uploads anything itself. It never assumes the
@@ -127,31 +133,71 @@ class HealthConnectBridge(
         )
     }
 
-    /** Starts change tracking for the granted types, or returns null if none is granted. */
-    suspend fun changesToken(types: Collection<BridgeType> = BridgeType.entries): String? {
+    /**
+     * Starts change tracking for the granted types, one token per type, so that losing one permission does not stop the
+     * others. Types in [previous] that are not in [types] continue if it belongs to the same connection and sources.
+     *
+     * Next read the window with [readPage] and pass each page to [ChangeTracking.remember], then call [changes]. In that
+     * order nothing is missed in between. Check [ChangeTracking.types]: refused types are not tracked, and none is
+     * without an allowed source.
+     */
+    suspend fun startTracking(
+        connection: HandoffScope,
+        types: Collection<BridgeType> = BridgeType.entries,
+        previous: ChangeTracking? = null,
+    ): ChangeTracking {
+        val selection = ChangeTracking.selection(connection, origins)
+        var tracking = previous?.takeIf { it.matches(selection) } ?: ChangeTracking.empty(selection)
+        types.forEach { tracking = tracking.without(it) }
+        if (origins.allowed.isEmpty()) return tracking
         val granted = guarded { client.permissionController.getGrantedPermissions() }
-        val readable = types.filter { readPermission(it) in granted }.map { it.recordClass }.toSet()
-        if (readable.isEmpty()) return null
-        return guarded { client.getChangesToken(ChangesTokenRequest(recordTypes = readable)) }
+        // Android does not document whether the phone's own identifier works in this filter. If it did not, changes
+        // would be missed silently, so it is left out in that case. changes() checks every record's origin anyway.
+        val filter = if (origins.nativePhone == null) origins.allowed.map(::DataOrigin).toSet() else emptySet()
+        for (type in types.toSet().filter { readPermission(it) in granted }) {
+            val request = ChangesTokenRequest(recordTypes = setOf(type.recordClass), dataOriginFilters = filter)
+            tracking = tracking.start(type, guarded { client.getChangesToken(request) })
+        }
+        return tracking
     }
 
-    /** Reads one page of changes. An expired token gives `resyncRequired` and no next token. */
-    suspend fun changes(token: String): ChangesPage {
-        val response = guarded { client.getChanges(token) }
-        if (response.changesTokenExpired) {
-            return ChangesPage(BridgePage(resyncRequired = true), nextToken = null, hasMore = false)
+    /**
+     * Reads one page of changes of one type. Deletions are reported only for records that were handed over before.
+     * [BridgePage.status] says why a page is empty. Tracking of the type ends when its token expires or its permission
+     * is missing: call [startTracking] and read the window again.
+     */
+    suspend fun changes(connection: HandoffScope, tracking: ChangeTracking, type: BridgeType): TrackedChanges {
+        fun stopped(status: ReadStatus, resync: Boolean = false, next: ChangeTracking = tracking) =
+            TrackedChanges(BridgePage(status = status, resyncRequired = resync), next)
+        if (origins.allowed.isEmpty()) return stopped(ReadStatus.NO_SOURCE_ALLOWED)
+        if (!tracking.matches(ChangeTracking.selection(connection, origins))) {
+            return stopped(ReadStatus.SELECTION_CHANGED, resync = true)
         }
         val granted = guarded { client.permissionController.getGrantedPermissions() }
-        val (allowed, refused) = response.changes.filterIsInstance<UpsertionChange>().map { it.record }.partition(::isAllowed)
-        return ChangesPage(
-            page = BridgePage(
-                records = allowed.flatMap { map(it, granted) },
-                deletedRecordIds = response.changes.filterIsInstance<DeletionChange>().map { it.recordId },
-                excludedByOrigin = refused.size,
-            ),
-            nextToken = response.nextChangesToken,
-            hasMore = response.hasMore,
+        if (readPermission(type) !in granted) {
+            return stopped(ReadStatus.PERMISSION_DENIED, next = tracking.without(type))
+        }
+        val token = tracking.token(type) ?: return stopped(ReadStatus.NOT_TRACKED, resync = true)
+        val response = guarded { client.getChanges(token) }
+        if (response.changesTokenExpired) {
+            return stopped(ReadStatus.TRACKING_EXPIRED, resync = true, next = tracking.without(type))
+        }
+        val upserted = response.changes.filterIsInstance<UpsertionChange>().map { it.record }.filter(type.recordClass::isInstance)
+        val (allowed, refused) = upserted.partition(::isAllowed)
+        val mapped = allowed.associateWith { map(it, granted) }
+        val records = mapped.values.flatten()
+        // A delivered record can stop being usable, for example when a run is changed to a ride. The old one must go.
+        val unusable = mapped.filterValues { it.isEmpty() }.keys.map { it.metadata.id }
+        val deleted = response.changes.filterIsInstance<DeletionChange>().map { it.recordId }
+        // An app can delete a record and write it again under the same ID. Health Connect then lists the ID both ways
+        // and always puts deletions last, but it looks up added records when asked. A record it returned still exists.
+        val live = allowed.map { it.metadata.id }.toSet() - unusable.toSet()
+        val page = BridgePage(
+            records = records,
+            deletedRecordIds = (unusable + deleted).distinct().filter { it !in live && tracking.isDelivered(type, it) },
+            excludedByOrigin = refused.size,
         )
+        return TrackedChanges(page, tracking.advance(type, response.nextChangesToken, page), response.hasMore)
     }
 
     /** True if only the phone itself is allowed and it does not list [type] among the types it provides. */

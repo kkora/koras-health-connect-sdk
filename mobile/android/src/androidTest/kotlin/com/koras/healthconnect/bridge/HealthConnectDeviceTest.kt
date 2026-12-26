@@ -53,7 +53,13 @@ class HealthConnectDeviceTest {
         val granted = bridge.permissions().filter { it.granted }.map { it.native_type }.toSet()
         assertEquals(setOf("StepsRecord", "HeartRateRecord", "ExerciseSessionRecord.running"), granted) // partial grant
         val phone = assertIs<NativePhoneResult.Available>(NativePhoneSource.resolve(context)).source
-        val token = assertNotNull(bridge.changesToken())
+        val me = HandoffScope("synthetic", "synthetic", "synthetic")
+        val stranger = assertNotNull(HealthConnectBridge.create(context, OriginPolicy(listOf("com.unknown.app"))))
+        val phoneOnly = assertNotNull(HealthConnectBridge.create(context, OriginPolicy(emptyList(), phone)))
+        val tracking = bridge.startTracking(me)
+        val strangerTracking = stranger.startTracking(me)
+        val phoneTracking = phoneOnly.startTracking(me)
+        assertEquals(setOf(BridgeType.STEPS, BridgeType.HEART_RATE, BridgeType.RUNNING), tracking.types)
 
         val client = HealthConnectClient.getOrCreate(context)
         val meta = Metadata.manualEntry()
@@ -80,18 +86,52 @@ class HealthConnectDeviceTest {
             assertEquals(5000.0, assertNotNull(run.value), 0.5)
             assertTrue(bridge.readPage(BridgeType.OXYGEN_SATURATION, start, Instant.now()).records.isEmpty()) // not granted
 
-            val stranger = assertNotNull(HealthConnectBridge.create(context, OriginPolicy(listOf("com.unknown.app"))))
             assertTrue(stranger.readPage(BridgeType.STEPS, start, Instant.now()).records.isEmpty())
             // Records this test wrote are not the phone's own, so choosing the phone must not return them.
-            val phoneOnly = assertNotNull(HealthConnectBridge.create(context, OriginPolicy(emptyList(), phone)))
             assertTrue(phoneOnly.readPage(BridgeType.STEPS, start, Instant.now()).records.none { it.source_record_id == ids[0] })
-            assertEquals(3, phoneOnly.changes(token).page.excludedByOrigin)
-            assertEquals(3, stranger.changes(token).page.excludedByOrigin)
 
-            val changes = bridge.changes(token)
-            assertEquals(4, changes.page.records.size) // steps, two heart-rate samples, one run
+            val stepsAdded = bridge.changes(me, tracking, BridgeType.STEPS)
+            val heartAdded = bridge.changes(me, tracking, BridgeType.HEART_RATE)
+            assertEquals(listOf(ids[0]), stepsAdded.page.records.map { it.source_record_id })
+            assertEquals(2, heartAdded.page.records.size)
+            assertEquals(1, bridge.changes(me, tracking, BridgeType.RUNNING).page.records.size)
+            val phoneAdded = phoneOnly.changes(me, phoneTracking, BridgeType.STEPS)
+            assertTrue(phoneAdded.page.records.isEmpty() && phoneAdded.page.excludedByOrigin == 1)
+            // The service itself applies the app filter, so an unlisted app's data is not even returned.
+            assertEquals(BridgePage(), stranger.changes(me, strangerTracking, BridgeType.STEPS).page)
+
             client.deleteRecords(StepsRecord::class, listOf(ids[0]), emptyList())
-            assertEquals(listOf(ids[0]), bridge.changes(assertNotNull(changes.nextToken)).page.deletedRecordIds)
+            client.deleteRecords(HeartRateRecord::class, listOf(ids[1]), emptyList())
+            assertEquals(listOf(ids[0]), bridge.changes(me, stepsAdded.tracking, BridgeType.STEPS).page.deletedRecordIds)
+            assertEquals(listOf(ids[1]), bridge.changes(me, heartAdded.tracking, BridgeType.HEART_RATE).page.deletedRecordIds)
+            for ((other, state) in listOf(stranger to strangerTracking, phoneOnly to phoneAdded.tracking)) {
+                assertTrue(other.changes(me, state, BridgeType.STEPS).page.deletedRecordIds.isEmpty())
+            }
+
+            // Deleted and written again under the same ID between two reads: the record still exists.
+            fun again(count: Long) = listOf(
+                StepsRecord(start, offset, end, offset, count, Metadata.manualEntry(clientRecordId = "synthetic-again")),
+            )
+            var position = bridge.startTracking(me, listOf(BridgeType.STEPS))
+            val sameId = client.insertRecords(again(10)).recordIdsList.single()
+            position = bridge.changes(me, position, BridgeType.STEPS).tracking
+            client.deleteRecords(StepsRecord::class, listOf(sameId), emptyList())
+            assertEquals(sameId, client.insertRecords(again(20)).recordIdsList.single())
+            val rewritten = bridge.changes(me, position, BridgeType.STEPS)
+            assertEquals(listOf(20.0), rewritten.page.records.map { it.value })
+            assertTrue(rewritten.page.deletedRecordIds.isEmpty())
+            client.deleteRecords(StepsRecord::class, listOf(sameId), emptyList())
+            val gone = bridge.changes(me, rewritten.tracking, BridgeType.STEPS)
+            assertEquals(listOf(sameId), gone.page.deletedRecordIds)
+            // Written and deleted between two reads: never delivered, so nothing to report.
+            client.deleteRecords(StepsRecord::class, client.insertRecords(again(30)).recordIdsList, emptyList())
+            assertEquals(BridgePage(), bridge.changes(me, gone.tracking, BridgeType.STEPS).page)
+
+            // Health Connect answers an unusable token the same way as an expired one.
+            val broken = assertNotNull(ChangeTracking.decode(tracking.encode().replace(Regex("\"token\":\"[^\"]*\""), "\"token\":\"0\"")))
+            val expired = bridge.changes(me, broken, BridgeType.STEPS)
+            assertEquals(ReadStatus.TRACKING_EXPIRED, expired.page.status)
+            assertTrue(expired.page.resyncRequired && BridgeType.STEPS !in expired.tracking.types)
         } finally {
             client.deleteRecords(StepsRecord::class, listOf(ids[0]), emptyList())
             client.deleteRecords(HeartRateRecord::class, listOf(ids[1]), emptyList())

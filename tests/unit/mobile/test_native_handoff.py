@@ -16,6 +16,7 @@ from koras_health_connect.core.errors import (
     PolicyDeniedError,
 )
 from koras_health_connect.mobile import NativeHandoffReceiver, sign_envelope
+from koras_health_connect.mobile.handoff import HandoffResult
 from koras_health_connect.models import ActivityRecord, WellnessObservation
 from koras_health_connect.privacy.consent import ConsentGrant
 from koras_health_connect.privacy.source_policy import PolicyRegistry, SourcePolicy, SourceStatus, builtin_policies
@@ -581,3 +582,30 @@ def test_native_phone_records_need_the_phone_label_and_lose_their_identifier():
         assert rec.provenance.lineage[0].note == f"origin:{phone}"
     for other in ("android", phone + "x"):
         assert send(chosen, "android_health_connect", _with_origin(platform, hr, other)).records == ()
+
+
+@pytest.mark.feature("HC-SDK-004", "HC-SDK-074", "HC-SDK-079")
+def test_a_deletion_notice_covers_only_the_same_connection():
+    sdk, rx = env("android_health_connect")
+    platform, _, hr, steps, run = PLATFORMS[1].values
+    stored = send(rx, "android_health_connect", envelope(platform, hr, steps, run)).records[0]
+
+    def at(record_id, **changes):
+        provenance = stored.provenance.model_copy(
+            update={
+                "source_record_id": f"{platform}:{record_id}",
+                "source_id": changes.pop("source_id", "android_health_connect"),
+            }
+        )
+        return stored.model_copy(update={"provenance": provenance, **changes})
+
+    payload = envelope(platform, hr, steps, run, records=[], deleted_record_ids=["a1"])
+    out = send(rx, "android_health_connect", payload)
+    assert out.deletes(at("a1")) and out.deletes(at("a1/0")) and out.deletes(at("a1/12"))
+    assert not out.deletes(at("a10")) and not out.deletes(at("b1")) and not out.deletes(at("x/a1"))
+    assert not out.deletes(at("a1", source_id="samsung_health"))
+    for field in ("tenant_id", "subject_id"):
+        assert not out.deletes(at("a1", scope=stored.scope.model_copy(update={field: "someone-else"})))
+    assert not HandoffResult(platform=platform, deleted_source_record_ids=out.deleted_source_record_ids).deletes(
+        at("a1")
+    )

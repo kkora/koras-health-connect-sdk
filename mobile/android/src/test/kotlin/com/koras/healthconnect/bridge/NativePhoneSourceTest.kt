@@ -12,7 +12,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
@@ -46,12 +45,15 @@ class NativePhoneSourceTest {
     @Test
     fun phoneRecordsAreReadOnlyWhenChosenAndNothingElseComesAlong() = runTest {
         grant(BridgeType.STEPS)
-        val token = assertNotNull(bridge().changesToken())
-        insertStepsFrom(phoneId, tracker, "com.strava", "com.ouraring.oura", "com.garmin.android.apps.connectmobile", "android")
         val chosen = bridge(native = phone)
+        val connection = HandoffScope("t", "s", "g")
+        val tracking = chosen.startTracking(connection)
+        insertStepsFrom(phoneId, tracker, "com.strava", "com.ouraring.oura", "com.garmin.android.apps.connectmobile", "android")
         assertEquals(listOf(1.0), chosen.steps().records.map { it.value })
-        assertEquals(listOf(1.0), chosen.changes(token).page.records.map { it.value })
-        assertEquals(5, chosen.changes(token).page.excludedByOrigin)
+        val changes = chosen.changes(connection, tracking, BridgeType.STEPS).page
+        assertEquals(listOf(1.0), changes.records.map { it.value })
+        assertEquals(NativePhoneSource.HANDOFF_ORIGIN, changes.records.single().source_origin)
+        assertEquals(5, changes.excludedByOrigin)
         assertEquals(ReadStatus.NO_SOURCE_ALLOWED, bridge().steps().status) // not chosen: still default-deny
         assertEquals(listOf(2.0), bridge(tracker).steps().records.map { it.value })
         assertEquals(setOf(1.0, 2.0), bridge(tracker, native = phone).steps().records.map { it.value }.toSet())

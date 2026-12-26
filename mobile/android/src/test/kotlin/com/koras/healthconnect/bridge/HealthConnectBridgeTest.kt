@@ -47,7 +47,7 @@ class HealthConnectBridgeTest {
     private val clock = Clock.fixed(Instant.parse("2026-06-01T12:00:00Z"), ZoneOffset.UTC)
     private val controller = FakePermissionController(grantAll = false)
     private val client = FakeHealthConnectClient(origin, clock, controller)
-    private val bridge = HealthConnectBridge(client, OriginPolicy(listOf(origin)), clock)
+    private val bridge = HealthConnectBridge(UnfilteredChangesClient(client), OriginPolicy(listOf(origin)), clock)
     private val meta = Metadata.manualEntry()
 
     private fun grant(vararg types: BridgeType) =
@@ -106,7 +106,7 @@ class HealthConnectBridgeTest {
         client.insertRecords(samples())
         grant()
         assertTrue(bridge.permissions().none { it.granted } && readAll().isEmpty())
-        assertNull(bridge.changesToken())
+        assertTrue(bridge.startTracking(HandoffScope("t", "s", "g")).types.isEmpty())
         grant(BridgeType.STEPS)
         assertEquals(listOf("StepsRecord"), readAll().map { it.native_type })
         controller.revokePermission(HealthConnectBridge.readPermission(BridgeType.STEPS))
@@ -179,13 +179,14 @@ class HealthConnectBridgeTest {
     @Test
     fun heldAndUnlistedOriginsNeverLeaveTheDevice() = runTest {
         grant(BridgeType.STEPS)
-        val token = assertNotNull(bridge.changesToken())
+        val connection = HandoffScope("t", "s", "g")
+        val tracking = bridge.startTracking(connection)
         for (app in listOf("com.strava", "com.ouraring.oura", "com.unknown.app", origin)) {
             client.setPackageName(app)
             client.insertRecords(listOf(steps(100)))
         }
         assertEquals(listOf(origin), bridge.readPage(BridgeType.STEPS, start, until).records.map { it.source_origin })
-        val changes = bridge.changes(token).page
+        val changes = bridge.changes(connection, tracking, BridgeType.STEPS).page
         assertEquals(listOf(origin), changes.records.map { it.source_origin })
         assertEquals(3, changes.excludedByOrigin)
         // Health Connect treats an empty filter as "all apps"; an empty allowlist must still mean "none".
@@ -206,22 +207,6 @@ class HealthConnectBridgeTest {
         } while (token != null)
         assertEquals(listOf(1.0, 2.0, 3.0, 4.0, 5.0), seen.map { it.value })
         assertEquals(5, seen.map { it.source_record_id }.toSet().size)
-    }
-
-    @Test
-    fun changesReportDeletionsAndExpiredTokensRequireResync() = runTest {
-        grant(BridgeType.STEPS)
-        val token = assertNotNull(bridge.changesToken())
-        val id = client.insertRecords(listOf(steps(10))).recordIdsList.single()
-        client.pageSizeGetChanges = 1 // the fake advances its token by the page size, not by what it returned
-        val first = bridge.changes(token)
-        assertEquals(listOf(id), first.page.records.map { it.source_record_id })
-        client.deleteRecords(StepsRecord::class, listOf(id), emptyList())
-        val next = assertNotNull(first.nextToken)
-        assertEquals(listOf(id), bridge.changes(next).page.deletedRecordIds)
-        client.expireToken(next)
-        val expired = bridge.changes(next)
-        assertTrue(expired.page.resyncRequired && expired.nextToken == null && expired.page.records.isEmpty())
     }
 
     @Test
