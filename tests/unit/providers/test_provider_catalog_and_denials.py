@@ -40,6 +40,8 @@ CLOUD = {
 HELD = {"HC-SDK-002": "strava", "HC-SDK-007": "oura"}
 NATIVE = {"HC-SDK-003": "apple_healthkit", "HC-SDK-004": "android_health_connect", "HC-SDK-010": "samsung_health"}
 ALL = {**CLOUD, **HELD, **NATIVE}
+#: Still waiting for a test on a physical device. Health Connect passed one, and still needs approval.
+UNTESTED_ON_DEVICE = {"HC-SDK-003", "HC-SDK-010"}
 
 
 def p(mapping):
@@ -76,7 +78,7 @@ def test_catalog_status_and_documented_prerequisites(fid, src):
     expected = (
         CatalogStatus.POLICY_HOLD
         if fid in HELD
-        else (CatalogStatus.BLOCKED_ENVIRONMENT if fid in NATIVE else CatalogStatus.BLOCKED_EXTERNAL_PERMISSION)
+        else (CatalogStatus.BLOCKED_ENVIRONMENT if fid in UNTESTED_ON_DEVICE else CatalogStatus.BLOCKED_EXTERNAL_PERMISSION)
     )
     assert e.status is expected and activation_requirements(src)
     if fid in NATIVE:

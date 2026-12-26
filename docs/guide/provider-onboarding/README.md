@@ -47,8 +47,8 @@ edition 1.0 differs from the list below, the list wins.
   | Status | Count | Features |
   |---|---:|---|
   | Implemented locally (COMPLETE_LOCAL) | 83 | HC-SDK-013 to HC-SDK-095 |
-  | Blocked by provider permission or FIT licensing | 7 | 001, 005, 006, 008, 009, 011, 012 |
-  | Blocked until tested on a physical device and approved by the platform | 3 | 003, 004, 010 |
+  | Blocked by provider permission or FIT licensing | 8 | 001, 004, 005, 006, 008, 009, 011, 012 |
+  | Blocked until tested on a physical device and approved by the platform | 2 | 003, 010 |
   | Policy hold | 2 | 002 Strava, 007 Oura |
 
   All 95 feature IDs are preserved. Current test counts are in the
@@ -105,7 +105,7 @@ early. Strava and Oura stay on hold throughout; for them only the policy review 
 | 6 | HC-SDK-006 WHOOP | Self-service app plus terms review | Register a development app; review the API terms (AI and ML limits, §4.2(3)) |
 | 7 | HC-SDK-008 Polar | Self-service client plus licence review | Register the AccessLink client; ask business support about distribution rights |
 | 8 | HC-SDK-003 Apple HealthKit | Bridge works in the simulator; needs an iPhone and an Apple Developer Program membership | Enrol Koras Technologies LLC in the Apple Developer Program |
-| 9 | HC-SDK-004 Android Health Connect | Bridge works on an emulator; reading passed on a phone | Run the [change-tracking test](../../implementation/android-device-test.md#change-tracking-test-on-the-phone) |
+| 9 | HC-SDK-004 Android Health Connect | Bridge finished; the owner's [phone test](../../implementation/android-device-test.md) passed | Decide on the source policy; file the [Play declaration](../../implementation/android-device-test.md#google-play-declaration) before distributing an app |
 | 10 | HC-SDK-010 Samsung Health | Needs a Samsung device and partner registration | Samsung Account plus a supported Galaxy device; review the Data SDK licence |
 | — | HC-SDK-002 Strava | **Policy hold** | Policy and legal review only (PDF page 12); no account or app |
 | — | HC-SDK-007 Oura | **Policy hold** | Policy and legal review only (PDF page 13); no account or app |

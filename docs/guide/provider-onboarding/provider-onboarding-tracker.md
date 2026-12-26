@@ -35,7 +35,7 @@ Account creation or credentials alone never move a feature past DEV_ACCESS_GRANT
 | HC-SDK-001 | Garmin | BLOCKED_EXTERNAL_PERMISSION | NOT_STARTED | Business-program approval and written authorization; FIT question | 3 |
 | HC-SDK-002 | Strava | **POLICY_HOLD** | ON_HOLD | API Policy §5.3 (no AI use) and §5.4 (no combining data) | 12 |
 | HC-SDK-003 | Apple HealthKit | BLOCKED_ENVIRONMENT | PREPARING | Test on an iPhone; Apple Developer Program enrolment; HealthKit entitlement | 9 |
-| HC-SDK-004 | Android Health Connect | BLOCKED_ENVIRONMENT | PREPARING | Test change tracking on a physical phone; Play health-apps declaration | 10 |
+| HC-SDK-004 | Android Health Connect | BLOCKED_EXTERNAL_PERMISSION | PREPARING | Approved source policy; Play health-apps declaration | 10 |
 | HC-SDK-005 | Fitbit / Google Health API | BLOCKED_EXTERNAL_PERMISSION | DEV_ACCESS_GRANTED (Testing only) | OAuth verification and CASA for restricted scopes; migration to the Google Health API | 4 |
 | HC-SDK-006 | WHOOP | BLOCKED_EXTERNAL_PERMISSION | DEV_ACCESS_GRANTED (Sandbox only) | Terms review (§4.2 AI and copies; §3.1(16) no competing); launch review | 5 |
 | HC-SDK-007 | Oura | **POLICY_HOLD** | ON_HOLD | API Agreement AI-relay restrictions (§2(c), §4, §6(g)); 72 h deletion | 13 |
@@ -182,7 +182,7 @@ Never record secret values or quote confidential provider correspondence. Record
 - **Risks and blockers:**
   - without the history permission, data older than 30 days before the first grant is unavailable;
   - background reads need their own permission;
-  - change tracking is not tested on a physical phone yet (L-03).
+  - the fixes from the last review were not tested on a physical phone yet (L-03).
 - **Log:**
   - 2026-12-25: Android toolchain available; bridge compiled and tested against Health Connect on an emulator with
     synthetic data. No physical device was connected. Onboarding status → PREPARING.
@@ -190,6 +190,8 @@ Never record secret values or quote confidential provider correspondence. Record
     phone's own records was added and still has to pass there ([record](../../implementation/android-device-test.md)).
   - 2026-12-26, later: the owner's nine manual tests of the updated app passed, including reading the phone's own steps.
     Change tracking was reworked and tested on an emulator. Its phone test is next.
+  - 2026-12-26, evening: all 19 manual phone tests passed, including change tracking. Two reviews led to further fixes,
+    tested on an emulator. The missing device test no longer blocks this feature; the approvals do.
 
 ## HC-SDK-005 Fitbit / Google Health API
 

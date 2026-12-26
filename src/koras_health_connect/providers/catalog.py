@@ -80,11 +80,11 @@ CATALOG: tuple[ProviderEntry, ...] = (
         source_id="android_health_connect",
         display_name="Android Health Connect",
         access_model=AccessModel.NATIVE_ON_DEVICE,
-        status=CatalogStatus.BLOCKED_ENVIRONMENT,
+        status=CatalogStatus.BLOCKED_EXTERNAL_PERMISSION,  # the owner's manual phone test passed on 2026-12-26
         prerequisites=(
-            "Physical phone test of change tracking (reading passed)",
-            "Play health-apps declaration",
-            "History and background read permissions",
+            "Approved source policy with evidence (SDK-D10, SDK-D19)",
+            "Play health-apps declaration for any distributed app",
+            "History and background read permissions, only if needed",
         ),
         documentation=("https://developer.android.com/health-and-fitness/health-connect/architecture",),
     ),

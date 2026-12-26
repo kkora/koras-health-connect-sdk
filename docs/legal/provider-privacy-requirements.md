@@ -19,7 +19,7 @@
 | COROS | HC-SDK-009 | BLOCKED_EXTERNAL_PERMISSION | Not public ("standard security and data privacy compliance" required) | Not public | Not public | Not public |
 | Suunto | HC-SDK-011 | BLOCKED_EXTERNAL_PERMISSION | Not public | Not public | Not public | Not public |
 | Apple HealthKit | HC-SDK-003 | BLOCKED_ENVIRONMENT | **Yes**, in App Store Connect and in the app (5.1.1(i)) | Explicit permission before sharing with third-party AI (5.1.2(i)) | Policy must explain retention, revocation and deletion; no health data in iCloud (5.1.3(ii)) | Not addressed |
-| Android Health Connect | HC-SDK-004 | BLOCKED_ENVIRONMENT | **Yes**, in the app, the Play listing and a rationale activity | Not addressed; all uses beyond the approved use case prohibited | Disclose user deletion controls | Not addressed |
+| Android Health Connect | HC-SDK-004 | BLOCKED_EXTERNAL_PERMISSION | **Yes**, in the app, the Play listing and a rationale activity | Not addressed; all uses beyond the approved use case prohibited | Disclose user deletion controls | Not addressed |
 | Samsung Health | HC-SDK-010 | BLOCKED_ENVIRONMENT | Not found | Not found | Not found | Not found |
 | Strava | HC-SDK-002 | **POLICY_HOLD** | Yes, GDPR-grade (§7.3) | **Any AI use barred** (§5.3) | 7-day cache; deletions within 48 h; delete within 30 days of revocation | 24 hours (§8.3) |
 | Oura | HC-SDK-007 | **POLICY_HOLD** | Yes, conspicuous (§5(c)) | **AI training and AI relay barred** (§2(c), §4, §6(g)) | 72 h deletion (§5(f)) | 24 hours (§9(b)) |

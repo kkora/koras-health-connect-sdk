@@ -30,6 +30,9 @@ was merged or tagged, no provider was contacted, and no live health data was use
 
 ## 3. Reconciliation of the 95 features
 
+> Counts as of this report. On 2026-12-26 HC-SDK-004 moved to BLOCKED_EXTERNAL_PERMISSION; see the
+> [current register](feature-register.md).
+
 The register comes from `tooling/build_registers.py`, which reads the JUnit results of the full run and the git
 history.
 

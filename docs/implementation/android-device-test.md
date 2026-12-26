@@ -1,7 +1,8 @@
 # Android Health Connect device test (HC-SDK-004)
 
-**Result so far: reading works on a physical phone. Change tracking has not been tried there yet, so HC-SDK-004 stays
-BLOCKED_ENVIRONMENT.**
+**Result: all 19 manual phone tests passed on 2026-12-25 and 2026-12-26, for reading and for change tracking.** The missing
+phone test no longer blocks HC-SDK-004. Its status is now BLOCKED_EXTERNAL_PERMISSION, because the approvals below are
+missing.
 
 All phone tests are read-only and done by hand. Record only pass or fail and the message shown. Never record health
 values, exact counts, serial numbers, the phone's source identifier or screenshots.
@@ -11,15 +12,15 @@ values, exact counts, serial numbers, the phone's source identifier or screensho
 | What | State | Decided by |
 |---|---|---|
 | Implementation | Finished; tested on the JVM and an emulator | tests |
-| Phone test: reading | Passed on 2026-12-26 | owner's manual test |
-| Phone test: change tracking | **Not yet run** ([steps](#change-tracking-test-on-the-phone)) | owner's manual test |
-| Distribution | Not approved: no Play health-apps declaration, no approved `android_health_connect` policy | Google and the owner |
+| Phone test | Passed, 19 of 19, with an earlier build ([limits](#limits-of-this-evidence)) | owner's manual test |
+| Source policy | `android_health_connect` is disabled; no approval recorded | owner (SDK-D10) |
+| Distribution | Not approved; no Play health-apps declaration | Google and the owner |
 | Formal acceptance | NOT_ACCEPTED | owner and an independent reviewer |
 
-## Reading: passed on the phone
+## Phone results
 
-Device: Samsung Galaxy S24+, API level 37, Android 14 SDK extension 23. The owner did all nine tests by hand on
-2026-12-26 and reported the results from screenshots, which are not kept here. Nothing on the phone was automated.
+The owner did these tests by hand on their own Samsung Galaxy phone with Android API level 37 (Android 14 SDK extension
+23) and reported the results.
 
 | # | Test | Phone | Emulator (API 37, synthetic data) |
 |---|---|---|---|
@@ -32,31 +33,46 @@ Device: Samsung Galaxy S24+, API level 37, Android 14 SDK extension 23. The owne
 | 7 | An unknown app name returns nothing | passed | passed |
 | 8 | After access is removed nothing is read | passed | passed |
 | 9 | After access is granted again, steps are read again | passed | passed, with no records to return |
+| 10 | Reading changes before tracking was started is refused | passed | passed |
+| 11 | Change tracking starts | passed | passed |
+| 12 | Reading changes at once finds nothing new | passed | passed |
+| 13 | New steps recorded by the phone are found | passed | not possible: an emulator records none |
+| 14 | Reading again does not repeat them | passed | passed |
+| 15 | After the source is changed, tracking must be started again | passed | passed |
+| 16 | Tracking an unknown app finds nothing | passed | passed |
+| 17 | After a reset, tracking must be started again | passed | passed |
+| 18 | After access is removed, tracking stops | passed | passed |
+| 19 | After access is granted again, tracking can be restarted | passed | passed |
 
-The owner also confirmed that the number of step records matched the phone's own entries in Health Connect, that heart
-rate was reported as not provided by the phone, that synthetic envelopes were signed and verified, and that the app did
-not crash.
+## Deletions: emulator only
 
-## Change tracking: emulator results
+Nothing was deleted on the phone. Two automated tests check deletions against the real Health Connect service:
 
 | Check | Real service on the emulator | Fake client (JVM) |
 |---|---|---|
-| New records are reported once | passed | passed |
 | Deletion of a delivered record is reported | passed | passed |
-| Other apps' records and deletions are never reported | passed | passed |
-| First record of an app that never wrote before is found | passed | — |
+| A second app adds and deletes its own record: neither is reported, with the filter of the service and with the bridge's own | passed; a third bridge that allows both apps saw the deletion | passed, with Strava, Oura and Garmin app names |
+| Another tenant, user or consent grant cannot continue tracking | passed | passed |
 | A record deleted and written again under the same ID is kept | passed | passed |
+| A record added and deleted between two reads is not reported | passed | — |
 | Unusable token ends tracking and asks for a resync | passed, with an invalid token | passed, with an expired token |
-| Access removed: tracking ends; granted again: it must be started again | passed | passed |
-| Another user, consent grant or source selection cannot continue it | source change passed | passed |
+| Tracking older than 29 days is not trusted | — | passed |
 
-An aged token was not tested on the real service, because tokens last about 30 days. Android's client library reports
-invalid and expired tokens in the same way.
+On the receiver, `HandoffResult.deletes(record)` matches only the same tenant, subject and source (Python unit tests).
 
-**Deletions are tested on the emulator only.** Do not delete or change health records on a personal phone for this test,
-and do not run the instrumentation test there: it writes synthetic records.
+## Limits of this evidence
 
-## Change-tracking test on the phone
+- The phone results are the owner's own report. Nobody else watched the tests, and nothing on the phone was automated.
+- The owner's report does not name the build. The independent review came afterwards and led to changes in change tracking
+  and background handling. These were tested on the JVM and the emulator, **not on the phone**. Repeat steps 10 to 14 and
+  18 to 19 with the current build before any release.
+- An aged token was not tested on the real service, because that takes a month.
+- This test does not approve live access, storage or any other use of health data.
+
+## How to repeat the phone test
+
+Do not delete or change health records on a personal phone for this test, and do not run the instrumentation tests or
+install the test writer there.
 
 1. Build with `python tooling/native_checks.py android`. Then install over the existing app, using the phone's ID from
    `adb devices`:
@@ -82,13 +98,28 @@ and do not run the instrumentation test there: it writes synthetic records.
 | 18 | Clear the app name, tick the phone source, agree, and start tracking. Remove all access in Health Connect and return to the app, which Android may have closed. Tick both boxes again, agree, and tap **Read changes** | `Phone source: needs a read permission first`, then `tracking not started`, `permission denied, nothing read` or `no source allowed, nothing read` |
 | 19 | Request the steps permission again and allow it. Tap **Start change tracking**, then **Read changes** | As in steps 11 and 12 |
 
-- If step 13 still shows 0 after Health Connect shows the new steps, stop and report that. Android does not document
-  whether the phone's own steps appear in its change log.
-- If any step shows deleted records although you deleted nothing, report the step but not the number. The phone may
-  replace its own entries.
-
 ## Still needed before HC-SDK-004 can be complete
 
-- Steps 10 to 19 passed on a physical phone.
-- The Play health-apps declaration and an approved `android_health_connect` policy.
-- Independent review and owner acceptance.
+- An approved `android_health_connect` source policy, recorded with its evidence (SDK-D10, SDK-D19).
+- The Play health-apps declaration, for any app that is distributed ([requirements](#google-play-declaration)).
+- A review by an independent person, and owner acceptance.
+
+The conformance check refuses to show any provider feature as complete without a recorded approval.
+
+## Google Play declaration
+
+Summary of Google's pages as read on 2026-12-26. Check the current text before you file. The duty falls on whoever
+publishes an app that uses the bridge; this repository publishes none.
+
+| Requirement | Source |
+|---|---|
+| Complete the **Health apps** form in Play Console under App content, also for closed and open testing | [form help](https://support.google.com/googleplay/android-developer/answer/14738291), [publishing guide](https://developer.android.com/health-and-fitness/health-connect/publish) |
+| Explain for each data type how it benefits the user. Request only what the app needs, and match the manifest | [guidance](https://support.google.com/googleplay/android-developer/answer/12991134) |
+| Have an approved use, such as fitness, coaching, corporate wellness, medical care or research. Advertising, data brokerage and credit decisions are not allowed | [permissions policy](https://support.google.com/googleplay/android-developer/answer/16558241) |
+| Publish a privacy policy at a public URL, linked in Play Console and in the app. The permission-rationale screen must show the same policy | [user data policy](https://support.google.com/googleplay/android-developer/answer/10144311), [setup guide](https://developer.android.com/health-and-fitness/health-connect/get-started) |
+| Complete the Data safety section. If use may be unexpected, disclose it in the app and get consent first | publishing guide and user data policy |
+| Declare the history and background permissions separately, only if used. The bridge requests neither | [data types](https://developer.android.com/health-and-fitness/health-connect/data-types) |
+| Plan for an organization account with a D-U-N-S number. Google names medical and research apps; whether a fitness app counts is not clear | [account requirements](https://support.google.com/googleplay/android-developer/answer/10788890) |
+| File again when the data types change | publishing guide |
+
+Google states no review time on these pages.

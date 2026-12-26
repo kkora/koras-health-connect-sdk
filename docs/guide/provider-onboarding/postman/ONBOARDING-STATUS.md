@@ -23,7 +23,7 @@ The broader onboarding vocabulary (DEV_ACCESS_GRANTED, READY_FOR_IMPLEMENTATION 
 | — | Garmin Personal (private, noncommercial) | REGISTERED (personal key) | PASSED_9_OF_9 (owner report, before 2026-12-24) | NOT_APPLICABLE (personal use only) | NOT_APPLICABLE (no SDK feature) | NOT_APPLICABLE |
 | HC-SDK-002 | Strava | ON_HOLD | NOT_APPLICABLE | POLICY_HOLD | POLICY_HOLD | NOT_ACCEPTED |
 | HC-SDK-003 | Apple HealthKit | PREPARING | NOT_APPLICABLE (device test) | NOT_GRANTED | BLOCKED_ENVIRONMENT | NOT_ACCEPTED |
-| HC-SDK-004 | Android Health Connect | PREPARING | NOT_APPLICABLE (device test) | NOT_GRANTED | BLOCKED_ENVIRONMENT | NOT_ACCEPTED |
+| HC-SDK-004 | Android Health Connect | PREPARING | NOT_APPLICABLE (device test passed) | NOT_GRANTED | BLOCKED_EXTERNAL_PERMISSION | NOT_ACCEPTED |
 | HC-SDK-005 | Google Health API | REGISTERED (dev OAuth client: External, Testing, read-only scopes) | PASSED_6_OF_6 (owner report, before 2026-12-24) | GRANTED_DEVELOPMENT (Testing only; verification and CASA pending) | BLOCKED_EXTERNAL_PERMISSION | NOT_ACCEPTED |
 | HC-SDK-006 | WHOOP | REGISTERED (dev app: Sandbox, read-only scopes) | BLOCKED | GRANTED_DEVELOPMENT (Sandbox only; distribution rights not verified) | BLOCKED_EXTERNAL_PERMISSION | NOT_ACCEPTED |
 | HC-SDK-007 | Oura | ON_HOLD | NOT_APPLICABLE | POLICY_HOLD | POLICY_HOLD | NOT_ACCEPTED |
