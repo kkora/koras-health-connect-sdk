@@ -110,7 +110,10 @@ class MainActivity : ComponentActivity() {
         if (state != Availability.AVAILABLE) return
         lifecycleScope.launch {
             try {
-                bridge()?.permissions()?.forEach { report("${it.native_type}: granted=${it.granted}") }
+                val bridge = bridge() ?: return@launch
+                bridge.permissions().forEach { report("${it.native_type}: granted=${it.granted}") }
+                val scopes = bridge.scopes()
+                report("Older history: ${scopes.history}, background: ${scopes.background}")
             } catch (error: HealthConnectBridgeException) {
                 report("Permissions: ${error.reason}")
             }

@@ -36,10 +36,12 @@ held provider data could have entered through a phone without anyone noticing.
    type or the writing app.
    - `ChangeTracking` keeps the IDs of delivered records on the device. Only their deletions are reported.
    - It is bound to the tenant, subject, consent grant and allowed sources. If one of them changes, it cannot continue.
-   - Each type has its own token, as Android recommends. An expired token or a missing permission ends tracking of that
-     type, and it never resumes by itself.
+   - Each type has its own token, as Android recommends. An expired token, a missing permission or a gap of more than 29
+     days ends tracking of that type, and it never resumes by itself. The IDs of delivered records are kept.
    - Health Connect filters changes by app before the bridge does. For the phone's own records only the bridge filters,
-     because Android does not document whether its filter accepts the phone's identifier.
+     because Android does not document whether its filter accepts the phone's identifier. Other apps' changes, held apps
+     included, are then in the app's memory for a moment. They are counted and dropped before mapping, and the consent
+     text has to say so.
    - On the receiver, `HandoffResult.deletes(record)` matches a notice only within the same tenant, subject and source.
 
 ## Compatibility

@@ -17,6 +17,7 @@ import androidx.health.connect.client.testing.FakePermissionController
 import androidx.health.connect.client.testing.stubs.stub
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import kotlin.reflect.KClass
@@ -40,8 +41,10 @@ class ChangeTrackingTest {
     private val me = HandoffScope("tenant", "subject", "grant")
     private val bridge = bridge(app)
 
-    private fun bridge(vararg apps: String, native: NativePhoneSource? = null) =
+    private fun bridge(vararg apps: String, native: NativePhoneSource? = null, clock: Clock = this.clock) =
         HealthConnectBridge(service, OriginPolicy(apps.toList(), native), clock)
+
+    private fun later(days: Long) = bridge(app, clock = Clock.offset(clock, Duration.ofDays(days)))
 
     private fun grant(vararg types: BridgeType) =
         controller.replaceGrantedPermissions(HealthConnectBridge.permissionsToRequest(types.toList()))
@@ -124,8 +127,8 @@ class ChangeTrackingTest {
     private suspend fun <T : Record> stored(type: KClass<T>): T =
         client.readRecords(ReadRecordsRequest(type, TimeRangeFilter.between(start, until))).records.single()
 
-    private fun answer(vararg changes: Change) {
-        client.overrides.getChanges = stub { ChangesResponse(changes.toList(), "next", false, false) }
+    private fun answer(vararg changes: Change, hasMore: Boolean = false) {
+        client.overrides.getChanges = stub { ChangesResponse(changes.toList(), "next", hasMore, false) }
     }
 
     @Test
@@ -178,6 +181,67 @@ class ChangeTrackingTest {
         assertEquals(listOf(3.0), bridge.follow(again).first.map { it.value })
     }
 
+    /** Android drops changes after 30 days but does not always say so. The fake never does, like the real service. */
+    @Test
+    fun trackingThatIsTooOldIsNotTrusted() = runTest {
+        grant(BridgeType.STEPS)
+        delete(insert(steps(1)).also { insert(steps(2)) })
+        val tracking = bridge.begin()
+        assertEquals(ReadStatus.READ, later(29).changes(me, tracking, BridgeType.STEPS).page.status)
+        for (days in listOf(30L, -2L)) { // a clock set back would hide the age
+            val result = later(days).changes(me, tracking, BridgeType.STEPS)
+            assertEquals(BridgePage(status = ReadStatus.TRACKING_EXPIRED, resyncRequired = true), result.page)
+            assertTrue(result.tracking.types.isEmpty())
+        }
+        // A page that is not the last one leaves the position in the past, so it must not renew the age.
+        answer(hasMore = true)
+        val partial = later(20).changes(me, tracking, BridgeType.STEPS)
+        assertTrue(partial.hasMore)
+        assertEquals(ReadStatus.TRACKING_EXPIRED, later(40).changes(me, partial.tracking, BridgeType.STEPS).page.status)
+        answer()
+        val current = later(20).follow(tracking).third
+        assertEquals(ReadStatus.READ, later(40).changes(me, current, BridgeType.STEPS).page.status)
+    }
+
+    @Test
+    fun aDeletionIsReportedEvenIfTheDeliveryBeforeItWasNeverConfirmed() = runTest {
+        grant(BridgeType.STEPS)
+        val tracking = bridge.begin()
+        val id = insert(steps(1))
+        val sent = tracking.remember(BridgeType.STEPS, bridge.changes(me, tracking, BridgeType.STEPS).page)
+        delete(id) // the app stopped after sending, so only `sent` was stored
+        assertEquals(listOf(id), bridge.follow(assertNotNull(ChangeTracking.decode(sent.encode()))).second)
+    }
+
+    @Test
+    fun restartingKeepsTheRecordsDeliveredBefore() = runTest {
+        grant(BridgeType.STEPS)
+        val id = insert(steps(1))
+        val tracking = bridge.begin()
+        grant()
+        val stopped = bridge.changes(me, tracking, BridgeType.STEPS).tracking
+        assertTrue(stopped.types.isEmpty())
+        grant(BridgeType.STEPS)
+        val restarted = bridge.startTracking(me, listOf(BridgeType.STEPS), stopped) // its window is not read again
+        delete(id)
+        assertEquals(listOf(id), bridge.follow(restarted).second)
+        // Another connection must not inherit them.
+        val other = HandoffScope("x", "subject", "grant")
+        val foreign = bridge.startTracking(other, listOf(BridgeType.STEPS), stopped)
+        assertTrue(!foreign.isDelivered(BridgeType.STEPS, id))
+    }
+
+    @Test
+    fun aReadRefusedInTheBackgroundKeepsTracking() = runTest {
+        grant(BridgeType.STEPS)
+        val tracking = bridge.begin()
+        client.overrides.getChanges = stub { throw SecurityException("in the background") }
+        val error = assertFailsWith<HealthConnectBridgeException> { bridge.changes(me, tracking, BridgeType.STEPS) }
+        assertEquals(HealthConnectBridgeException.Reason.BACKGROUND_NOT_ALLOWED, error.reason)
+        client.overrides.getChanges = null
+        assertEquals(ReadStatus.READ, bridge.changes(me, tracking, BridgeType.STEPS).page.status)
+    }
+
     @Test
     fun losingOnePermissionStopsOnlyThatType() = runTest {
         grant(BridgeType.STEPS, BridgeType.HEART_RATE)
@@ -196,7 +260,7 @@ class ChangeTrackingTest {
         )
         val restarted = bridge.startTracking(me, listOf(BridgeType.STEPS), denied.tracking)
         assertEquals(both.types, restarted.types)
-        client.overrides.getChanges = stub { throw SecurityException("the user") } // revoked at the last moment
+        client.overrides.getChanges = stub { grant(); throw SecurityException("the user") } // revoked at the last moment
         val error = assertFailsWith<HealthConnectBridgeException> { bridge.changes(me, restarted, BridgeType.STEPS) }
         assertEquals(HealthConnectBridgeException.Reason.PERMISSION_DENIED, error.reason)
     }
@@ -246,7 +310,7 @@ class ChangeTrackingTest {
         assertEquals(listOf(id), bridge.follow(restored).second)
         assertTrue(id !in tracking.toString() && assertNotNull(tracking.token(BridgeType.STEPS)) !in tracking.toString())
         assertTrue(app !in tracking.encode() && "subject" !in tracking.encode())
-        for (bad in listOf("", "{}", "[]", tracking.encode().dropLast(3), tracking.encode().replace("\"version\":1", "\"version\":2"))) {
+        for (bad in listOf("", "{}", "[]", tracking.encode().dropLast(3), tracking.encode().replace("\"version\":2", "\"version\":1"))) {
             assertNull(ChangeTracking.decode(bad))
         }
     }

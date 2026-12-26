@@ -1,6 +1,7 @@
 package com.koras.healthconnect.bridge
 
 import java.security.MessageDigest
+import java.time.Instant
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -10,8 +11,12 @@ import kotlinx.serialization.json.Json
  * over. Health Connect reports a deletion as a bare ID, without the type or the app that wrote the record. The IDs are
  * therefore the only way to tell a deletion of a delivered record from one in another app's data.
  *
- * Objects never change; each step returns a new one. Keep the new one only after your backend accepted the page, so a
- * failed delivery is repeated. To reset tracking, drop the object and any stored copy.
+ * Objects never change; each step returns a new one. Around each delivery, store two of them:
+ * 1. before sending a page, `remember(type, page)`: the old position plus the new IDs;
+ * 2. after the backend accepted it, the [TrackedChanges.tracking] of that page.
+ *
+ * A failed delivery is then repeated, and a record whose delivery was not confirmed is still known when it is deleted.
+ * To reset tracking, drop the object and any stored copy.
  *
  * The tokens and record IDs belong to the user's device. Never send or log them, and leave a stored copy out of backups.
  */
@@ -20,14 +25,20 @@ class ChangeTracking private constructor(private val state: State) {
     private data class State(val version: Int, val selection: String, val types: Map<String, TypeState>)
 
     @Serializable
-    private data class TypeState(val token: String, val delivered: Set<String> = emptySet())
+    private data class TypeState(
+        /** Null once tracking ended. The IDs are kept, because the backend still has those records. */
+        val token: String? = null,
+        /** When everything up to then had been read, in seconds since 1970. */
+        val upToDateAt: Long = 0,
+        val delivered: Set<String> = emptySet(),
+    )
 
     /** Types being tracked. */
-    val types: Set<BridgeType> get() = BridgeType.entries.filter { it.nativeType in state.types }.toSet()
+    val types: Set<BridgeType> get() = BridgeType.entries.filter { token(it) != null }.toSet()
 
-    /** Adds the records of a [HealthConnectBridge.readPage] page, so that their deletion is reported later. */
+    /** Adds the records of a page you are about to deliver, so that their deletion is reported later. */
     fun remember(type: BridgeType, page: BridgePage): ChangeTracking {
-        val old = state.types[type.nativeType] ?: return this
+        val old = state.types[type.nativeType]?.takeIf { it.token != null } ?: return this
         return with(type, old.copy(delivered = old.delivered + page.records.map(::recordId)))
     }
 
@@ -43,21 +54,25 @@ class ChangeTracking private constructor(private val state: State) {
 
     internal fun isDelivered(type: BridgeType, id: String): Boolean = id in state.types[type.nativeType]?.delivered.orEmpty()
 
-    internal fun start(type: BridgeType, token: String): ChangeTracking = with(type, TypeState(token))
+    internal fun upToDateAt(type: BridgeType): Instant = Instant.ofEpochSecond(state.types.getValue(type.nativeType).upToDateAt)
 
-    internal fun advance(type: BridgeType, token: String, page: BridgePage): ChangeTracking {
+    internal fun start(type: BridgeType, token: String, now: Instant): ChangeTracking =
+        with(type, TypeState(token, now.epochSecond, state.types[type.nativeType]?.delivered.orEmpty()))
+
+    /** [readUpTo] is null while more pages follow: the position is then still in the past. */
+    internal fun advance(type: BridgeType, token: String, page: BridgePage, readUpTo: Instant?): ChangeTracking {
         val old = state.types.getValue(type.nativeType)
-        return with(type, TypeState(token, old.delivered + page.records.map(::recordId) - page.deletedRecordIds.toSet()))
+        return with(type, TypeState(token, readUpTo?.epochSecond ?: old.upToDateAt, old.delivered + page.records.map(::recordId) - page.deletedRecordIds.toSet()))
     }
 
-    internal fun without(type: BridgeType): ChangeTracking =
-        ChangeTracking(state.copy(types = state.types - type.nativeType))
+    internal fun stop(type: BridgeType): ChangeTracking =
+        state.types[type.nativeType]?.let { with(type, TypeState(delivered = it.delivered)) } ?: this
 
     private fun with(type: BridgeType, value: TypeState): ChangeTracking =
         ChangeTracking(state.copy(types = state.types + (type.nativeType to value)))
 
     companion object {
-        private const val VERSION = 1
+        private const val VERSION = 2
         private val json = Json { encodeDefaults = true }
 
         /** Null if the text is damaged or from another version. Start tracking again in that case. */
@@ -84,7 +99,8 @@ class ChangeTracking private constructor(private val state: State) {
 }
 
 /**
- * One page of changes for one type. Deliver [page], then keep [tracking] in place of the old one. If [hasMore], call
+ * One page of changes for one type. Deliver [page], then keep [tracking] in place of the old one; [ChangeTracking] says
+ * what to store before that. If [hasMore], call
  * again with [tracking].
  */
 class TrackedChanges(val page: BridgePage, val tracking: ChangeTracking, val hasMore: Boolean = false)

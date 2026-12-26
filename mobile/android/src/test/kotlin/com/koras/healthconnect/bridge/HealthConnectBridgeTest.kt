@@ -1,5 +1,7 @@
 package com.koras.healthconnect.bridge
 
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
@@ -47,7 +49,8 @@ class HealthConnectBridgeTest {
     private val clock = Clock.fixed(Instant.parse("2026-06-01T12:00:00Z"), ZoneOffset.UTC)
     private val controller = FakePermissionController(grantAll = false)
     private val client = FakeHealthConnectClient(origin, clock, controller)
-    private val bridge = HealthConnectBridge(UnfilteredChangesClient(client), OriginPolicy(listOf(origin)), clock)
+    private val service = UnfilteredChangesClient(client)
+    private val bridge = HealthConnectBridge(service, OriginPolicy(listOf(origin)), clock)
     private val meta = Metadata.manualEntry()
 
     private fun grant(vararg types: BridgeType) =
@@ -148,7 +151,7 @@ class HealthConnectBridgeTest {
     fun platformFailuresCarryAReasonOnly() = runTest {
         grant(BridgeType.STEPS)
         val expected = mapOf(
-            SecurityException("the user") to HealthConnectBridgeException.Reason.PERMISSION_DENIED,
+            SecurityException("the user") to HealthConnectBridgeException.Reason.BACKGROUND_NOT_ALLOWED, // steps are granted
             java.io.IOException("the user") to HealthConnectBridgeException.Reason.SERVICE_UNAVAILABLE,
             IllegalArgumentException("the user") to HealthConnectBridgeException.Reason.INVALID_REQUEST,
             IllegalStateException("the user") to HealthConnectBridgeException.Reason.SERVICE_FAILED,
@@ -160,6 +163,10 @@ class HealthConnectBridgeTest {
             assertNull(error.cause)
             assertTrue("user" !in error.message.orEmpty())
         }
+        client.overrides.readRecords = stub { throw SecurityException("the user") }
+        controller.grantPermission(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND) // so that is not the cause
+        val denied = assertFailsWith<HealthConnectBridgeException> { bridge.readPage(BridgeType.STEPS, start, until) }
+        assertEquals(HealthConnectBridgeException.Reason.PERMISSION_DENIED, denied.reason)
         client.overrides.readRecords = stub { throw CancellationException("stopped") }
         assertFailsWith<CancellationException> { bridge.readPage(BridgeType.STEPS, start, until) }
     }
@@ -217,6 +224,31 @@ class HealthConnectBridgeTest {
         assertTrue(!bridge.readPage(BridgeType.STEPS, start, until).historyMayBeTruncated)
         controller.grantPermission(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
         assertTrue(!bridge.readPage(BridgeType.STEPS, old, until).historyMayBeTruncated)
+    }
+
+    @Test
+    fun historyAndBackgroundScopesAreChecked() = runTest {
+        assertEquals(ReadScopes(ScopeState.UNSUPPORTED, ScopeState.UNSUPPORTED), bridge.scopes())
+        service.features = object : HealthConnectFeatures {
+            override fun getFeatureStatus(feature: Int) = HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+        }
+        grant(BridgeType.STEPS)
+        assertEquals(ReadScopes(ScopeState.NOT_GRANTED, ScopeState.NOT_GRANTED), bridge.scopes())
+        controller.grantPermission(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND)
+        assertEquals(ReadScopes(ScopeState.NOT_GRANTED, ScopeState.GRANTED), bridge.scopes())
+        controller.grantPermission(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
+        assertEquals(ReadScopes(ScopeState.GRANTED, ScopeState.GRANTED), bridge.scopes())
+    }
+
+    @Test
+    fun onlyAnInstalledAndCurrentServiceIsAvailable() {
+        val expected = mapOf(
+            HealthConnectClient.SDK_AVAILABLE to Availability.AVAILABLE,
+            HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED to Availability.UPDATE_REQUIRED,
+            HealthConnectClient.SDK_UNAVAILABLE to Availability.UNAVAILABLE,
+            -1 to Availability.UNAVAILABLE,
+        )
+        expected.forEach { (status, availability) -> assertEquals(availability, HealthConnectBridge.availability(status)) }
     }
 
     @Test

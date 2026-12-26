@@ -3,6 +3,7 @@ package com.koras.healthconnect.bridge
 import android.content.Context
 import android.os.RemoteException
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.changes.DeletionChange
 import androidx.health.connect.client.changes.UpsertionChange
 import androidx.health.connect.client.permission.HealthPermission
@@ -25,12 +26,34 @@ enum class Availability { AVAILABLE, UPDATE_REQUIRED, UNAVAILABLE }
 class HealthConnectBridgeException(val reason: Reason) : Exception(reason.name) {
     enum class Reason {
         PERMISSION_DENIED,
+
+        /**
+         * Health Connect refused although the type is granted, and the app has no background permission. Read again
+         * while the app is in the foreground. Change tracking can continue: do not start it again.
+         */
+        BACKGROUND_NOT_ALLOWED,
         SERVICE_UNAVAILABLE,
         INVALID_REQUEST,
 
         /** Anything else Health Connect reports, including its rate limit. Retry later. */
         SERVICE_FAILED,
     }
+}
+
+/** The two extra permissions that widen every read. The bridge checks them but never requests them. */
+data class ReadScopes(
+    /** Records from more than 30 days before the first grant. */
+    val history: ScopeState,
+    /** Reads while the app is not in the foreground. */
+    val background: ScopeState,
+)
+
+enum class ScopeState {
+    GRANTED,
+    NOT_GRANTED,
+
+    /** This version of Health Connect does not offer it. */
+    UNSUPPORTED,
 }
 
 /** Says what an empty page means. */
@@ -52,7 +75,7 @@ enum class ReadStatus {
     /** The allowed sources, the user or the consent grant are not those that change tracking was started with. */
     SELECTION_CHANGED,
 
-    /** Health Connect no longer accepts the change token. Tokens last about 30 days. */
+    /** The change token is too old, or Health Connect no longer accepts it. */
     TRACKING_EXPIRED,
 }
 
@@ -73,7 +96,8 @@ data class BridgePage(
 
 /**
  * Reads only granted types from allowed origins, read-only, and never uploads anything itself. It never assumes the
- * background or history permission: a read without them is limited by the platform and reported as such.
+ * background or history permission: see [scopes], [BridgePage.historyMayBeTruncated] and
+ * [HealthConnectBridgeException.Reason.BACKGROUND_NOT_ALLOWED].
  */
 class HealthConnectBridge(
     private val client: HealthConnectClient,
@@ -84,6 +108,22 @@ class HealthConnectBridge(
     suspend fun permissions(types: Collection<BridgeType> = BridgeType.entries): List<PermissionGrant> {
         val granted = guarded { client.permissionController.getGrantedPermissions() }
         return types.map { PermissionGrant(it.nativeType, readPermission(it) in granted) }
+    }
+
+    /** Whether reads can reach further back, or run in the background. Check before you schedule a background sync. */
+    suspend fun scopes(): ReadScopes {
+        val granted = guarded { client.permissionController.getGrantedPermissions() }
+        fun state(feature: Int, permission: String) = when {
+            client.features.getFeatureStatus(feature) != HealthConnectFeatures.FEATURE_STATUS_AVAILABLE -> ScopeState.UNSUPPORTED
+            permission in granted -> ScopeState.GRANTED
+            else -> ScopeState.NOT_GRANTED
+        }
+        return ReadScopes(
+            history = state(
+                HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY, HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY,
+            ),
+            background = state(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND, READ_IN_BACKGROUND),
+        )
     }
 
     /**
@@ -106,7 +146,7 @@ class HealthConnectBridge(
         }
         // An empty origin filter means "every app" to Health Connect, so an empty allowlist must not reach it.
         if (origins.allowed.isEmpty()) return BridgePage(status = ReadStatus.NO_SOURCE_ALLOWED)
-        val response = guarded {
+        val response = reading(readPermission(type)) {
             client.readRecords(
                 ReadRecordsRequest(
                     recordType = type.recordClass,
@@ -135,7 +175,8 @@ class HealthConnectBridge(
 
     /**
      * Starts change tracking for the granted types, one token per type, so that losing one permission does not stop the
-     * others. Types in [previous] that are not in [types] continue if it belongs to the same connection and sources.
+     * others. If [previous] belongs to the same connection and sources, its types that are not in [types] continue, and
+     * the IDs of records delivered earlier are kept, so that their deletion is still reported. Pass it when you have it.
      *
      * Next read the window with [readPage] and pass each page to [ChangeTracking.remember], then call [changes]. In that
      * order nothing is missed in between. Check [ChangeTracking.types]: refused types are not tracked, and none is
@@ -148,7 +189,7 @@ class HealthConnectBridge(
     ): ChangeTracking {
         val selection = ChangeTracking.selection(connection, origins)
         var tracking = previous?.takeIf { it.matches(selection) } ?: ChangeTracking.empty(selection)
-        types.forEach { tracking = tracking.without(it) }
+        types.forEach { tracking = tracking.stop(it) }
         if (origins.allowed.isEmpty()) return tracking
         val granted = guarded { client.permissionController.getGrantedPermissions() }
         // Android does not document whether the phone's own identifier works in this filter. If it did not, changes
@@ -156,7 +197,8 @@ class HealthConnectBridge(
         val filter = if (origins.nativePhone == null) origins.allowed.map(::DataOrigin).toSet() else emptySet()
         for (type in types.toSet().filter { readPermission(it) in granted }) {
             val request = ChangesTokenRequest(recordTypes = setOf(type.recordClass), dataOriginFilters = filter)
-            tracking = tracking.start(type, guarded { client.getChangesToken(request) })
+            val now = clock.instant()
+            tracking = tracking.start(type, reading(readPermission(type)) { client.getChangesToken(request) }, now)
         }
         return tracking
     }
@@ -175,12 +217,16 @@ class HealthConnectBridge(
         }
         val granted = guarded { client.permissionController.getGrantedPermissions() }
         if (readPermission(type) !in granted) {
-            return stopped(ReadStatus.PERMISSION_DENIED, next = tracking.without(type))
+            return stopped(ReadStatus.PERMISSION_DENIED, next = tracking.stop(type))
         }
         val token = tracking.token(type) ?: return stopped(ReadStatus.NOT_TRACKED, resync = true)
-        val response = guarded { client.getChanges(token) }
-        if (response.changesTokenExpired) {
-            return stopped(ReadStatus.TRACKING_EXPIRED, resync = true, next = tracking.without(type))
+        // Health Connect drops changes after 30 days. For a token it returned with a page of changes, it may not report
+        // that, and the missing deletions would look like none. So the age is checked here. A clock set back counts too.
+        val now = clock.instant()
+        val tooOld = Duration.between(tracking.upToDateAt(type), now) !in CLOCK_TOLERANCE.negated()..MAX_TRACKING_AGE
+        val response = if (tooOld) null else reading(readPermission(type)) { client.getChanges(token) }
+        if (response == null || response.changesTokenExpired) {
+            return stopped(ReadStatus.TRACKING_EXPIRED, resync = true, next = tracking.stop(type))
         }
         val upserted = response.changes.filterIsInstance<UpsertionChange>().map { it.record }.filter(type.recordClass::isInstance)
         val (allowed, refused) = upserted.partition(::isAllowed)
@@ -197,7 +243,7 @@ class HealthConnectBridge(
             deletedRecordIds = (unusable + deleted).distinct().filter { it !in live && tracking.isDelivered(type, it) },
             excludedByOrigin = refused.size,
         )
-        return TrackedChanges(page, tracking.advance(type, response.nextChangesToken, page), response.hasMore)
+        return TrackedChanges(page, tracking.advance(type, response.nextChangesToken, page, now.takeIf { !response.hasMore }), response.hasMore)
     }
 
     /** True if only the phone itself is allowed and it does not list [type] among the types it provides. */
@@ -224,7 +270,7 @@ class HealthConnectBridge(
         val parts = mutableListOf<DistanceRecord>()
         var token: String? = null
         do {
-            val response = guarded {
+            val response = reading(READ_DISTANCE) {
                 client.readRecords(
                     ReadRecordsRequest(
                         recordType = DistanceRecord::class,
@@ -247,6 +293,16 @@ class HealthConnectBridge(
         return if (parts.isEmpty() || overlapping || crossing) null else parts.sumOf { it.distance.inMeters }
     }
 
+    /** [guarded], but tells a read refused in the background from a missing [permission]: the remedies differ. */
+    private suspend inline fun <T> reading(permission: String, call: () -> T): T = try {
+        guarded(call)
+    } catch (error: HealthConnectBridgeException) {
+        if (error.reason != HealthConnectBridgeException.Reason.PERMISSION_DENIED) throw error
+        val granted = guarded { client.permissionController.getGrantedPermissions() }
+        if (permission !in granted || READ_IN_BACKGROUND in granted) throw error
+        throw HealthConnectBridgeException(HealthConnectBridgeException.Reason.BACKGROUND_NOT_ALLOWED)
+    }
+
     private inline fun <T> guarded(call: () -> T): T = try {
         call()
     } catch (cancelled: CancellationException) { // an IllegalStateException too, so it has to come first
@@ -267,10 +323,15 @@ class HealthConnectBridge(
         const val PLATFORM = "android_health_connect"
         const val MAX_PAGE_SIZE = 1_000
         private val DEFAULT_HISTORY: Duration = Duration.ofDays(30)
+        private val MAX_TRACKING_AGE: Duration = Duration.ofDays(29)
+        private val CLOCK_TOLERANCE: Duration = Duration.ofDays(1)
+        private const val READ_IN_BACKGROUND = HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND
         private val DISTANCE_MARGIN: Duration = Duration.ofDays(1)
         private val READ_DISTANCE = HealthPermission.getReadPermission(DistanceRecord::class)
 
-        fun availability(context: Context): Availability = when (HealthConnectClient.getSdkStatus(context)) {
+        fun availability(context: Context): Availability = availability(HealthConnectClient.getSdkStatus(context))
+
+        internal fun availability(sdkStatus: Int): Availability = when (sdkStatus) {
             HealthConnectClient.SDK_AVAILABLE -> Availability.AVAILABLE
             HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> Availability.UPDATE_REQUIRED
             else -> Availability.UNAVAILABLE

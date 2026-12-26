@@ -1,15 +1,15 @@
 # Native bridges (HC-SDK-003, HC-SDK-004, HC-SDK-010)
 
-**Status: BLOCKED_ENVIRONMENT.** The Swift and Kotlin bridges compile and pass their tests on a simulator, an
-emulator and the JVM. The Health Connect bridge has read real records on a phone, but its change tracking is untested
-there ([record](../docs/implementation/android-device-test.md)). The other bridges have **not been tested on a physical
-device**. No platform approval exists (HealthKit provisioning and App Review, the Play health-apps declaration, Samsung
-partnership).
+**Status: blocked, none approved for release.** The Swift and Kotlin bridges compile and pass their tests on a simulator,
+an emulator and the JVM. The Health Connect bridge has also passed the owner's
+[manual phone test](../docs/implementation/android-device-test.md), for reading and for changes. The other bridges have
+**not been tested on a physical device**. No platform approval exists (HealthKit provisioning and App Review, the Play
+health-apps declaration, Samsung partnership).
 
 | Path | Contents | Checked so far |
 |---|---|---|
 | `ios/` | Swift package `KorasHealthConnectBridge`: HealthKit authorization, paged reads with anchors, origin policy, envelope signing | Unit tests and a full permission-and-read flow in the iOS simulator; unsigned device build |
-| `android/` | Kotlin library: Health Connect availability, permissions, paged reads, change tokens, origin policy, envelope signing | JVM tests, Android lint, one end-to-end test against the real Health Connect service on an emulator |
+| `android/` | Kotlin library: Health Connect availability, permissions, paged reads, change tokens, origin policy, envelope signing | JVM tests, Android lint, two end-to-end tests against the real Health Connect service on an emulator, one of them with a second writing app; manual phone test |
 | `android/.../samsung/` | Vendor-neutral rules behind a `SamsungHealthReader` interface | JVM tests with a fake reader. **The Samsung Health Data SDK is not bundled, and nothing here has run against it** |
 
 All tests use synthetic data.
@@ -37,7 +37,10 @@ manifest declares no permissions, so your app must declare the ones it uses.
 - Treat `<id>` and `<id>/<index>` as one Health Connect record. A heart-rate series is split into one record per
   sample. When a deletion **or an update** arrives for `<id>`, first delete everything you stored under `<id>` and
   `<id>/…`, whatever its version. Otherwise samples from the old version remain. For an update, do this only when `<id>` or
-  `<id>/0` arrives: a long series can continue in the next envelope.
+  `<id>/0` arrives: a long series can continue in the next envelope. This works only if you process the envelopes of a page
+  one at a time and in order. If one of them fails, send the whole page again from the first envelope.
+- In the envelope, pass `permissions(types)` with only the types the user consented to. If a granted type is not covered
+  by the consent, the receiver refuses every envelope that contains a deletion.
 - Start a sync in this order: get a change token, read the window, then follow the token. The other way round loses
   changes made in between. Do the same when the bridge reports `resyncRequired`.
 - On iOS, keep one anchor per type, window start and allowlist, and start without an anchor when one of them changes.
@@ -60,6 +63,9 @@ SDNN and RMSSD are different measures. The receiver labels the method and they m
   the first record as the start of someone's history.
 - **Health Connect serves 30 days before the first grant** unless the history permission is granted. The bridge reports
   `historyMayBeTruncated`.
+- **Health Connect refuses reads in the background** unless the background permission is granted. The bridge then fails
+  with `BACKGROUND_NOT_ALLOWED`, not `PERMISSION_DENIED`: read again in the foreground and keep the change tracking.
+  `scopes()` tells you beforehand whether the history and background permissions are granted or unsupported.
 - **A missing distance is reported as unknown**, never as zero. On Android the distance is the sum of the app's distance
   records inside the run. It is unknown if they overlap or cross the start or end of the run. If the app recorded
   distance for only part of the run, the sum covers only that part.
@@ -86,22 +92,39 @@ val bridge = HealthConnectBridge.create(context, OriginPolicy(allowedApps, phone
 ## Following changes on Android
 
 ```kotlin
-var tracking = bridge.startTracking(connection, types)       // 1. get the tokens
+var tracking = bridge.startTracking(connection, types, previous = stored)  // 1. get the tokens
 // 2. for every page of the window:
 tracking = tracking.remember(type, page)
-// 3. from then on:
-val result = bridge.changes(connection, tracking, type)      // repeat while result.hasMore
-// deliver result.page, and only then:
-tracking = result.tracking
+save(tracking); deliver(page)
+// 3. from then on, repeat while result.hasMore:
+val result = bridge.changes(connection, tracking, type)
+save(tracking.remember(type, result.page))                   // before sending
+deliver(result.page)
+tracking = result.tracking; save(tracking)                   // only after the backend accepted it
 ```
 
 - `connection` is the tenant, subject and consent grant. Tracking stops if one of them, or an allowed source, changes.
+- **Save before you send.** Otherwise, if the app stops after sending, the deletion of a record it just sent is never
+  reported.
+- **Continue, do not restart.** Call `startTracking` only for a new type or when tracking ended, not at every launch. Pass
+  the stored tracking as `previous`, so that records delivered earlier are still recognised when they are deleted.
 - Check `result.page.status`. After `TRACKING_EXPIRED`, `SELECTION_CHANGED`, `NOT_TRACKED` or `PERMISSION_DENIED`, start
-  again at step 1 once access is back, and replace what your backend stored for that window. Deletions made in between
-  are not reported. Stored records older than the window cannot be checked this way: read a longer window or delete them.
-- To continue after a restart, keep `tracking.encode()` in app-private storage and exclude it from backups. It contains
-  record IDs and tokens, so never send or log it. Delete it when the user disconnects.
-- Health Connect answers only while the app is in the foreground. The bridge does not request background access.
+  again at step 1 once access is back. The bridge also ends tracking that was last up to date more than 29 days ago:
+  Android drops changes after 30 days and does not always say so.
+- **After such a restart, your backend must catch up,** because deletions made in between are not reported:
+  - Replace what it stored for the window you read again. The envelope does not say which window that was, so send the
+    type, start and end yourself.
+  - If `historyMayBeTruncated` is true, do not replace anything older than the first 30 days it can serve. Records that
+    are missing there may still exist.
+  - Stored records older than the window cannot be checked. Read a longer window or delete them.
+- To continue after an app restart, keep `tracking.encode()` in app-private storage and exclude it from backups. It
+  contains record IDs and tokens, so never send or log it. It grows with every delivered record. Delete it when the user
+  disconnects.
+- Call `remember` and `changes` for one tracking object one after the other, not in parallel.
+- If you choose the phone's own records, Health Connect also returns other apps' changes. The bridge drops them before
+  mapping and reports only how many (`excludedByOrigin`). Say so in your consent text.
+- If a person uses two phones, an app that syncs the same record to both can give it the same ID on each. A deletion on
+  one phone then also matches the copy from the other.
 - A distance changed after a run was delivered does not produce a change for the run.
 
 ## Build and test
@@ -141,17 +164,17 @@ Do not commit the team ID, a provisioning profile, or screenshots that show heal
 
 ## Android test app
 
-`android/testapp` declares read permissions only and has no internet permission. It shows availability, granted
+`android/testapp` is a developer app. It declares read permissions only and has no internet permission. It shows availability, granted
 permissions and record counts.
 
 To run it on a phone:
 
 1. Turn on developer options and USB debugging, connect the phone and accept the prompt.
 2. Open `android/` in Android Studio, select `testapp` and run it on the phone.
-3. Follow the [phone test](../docs/implementation/android-device-test.md#change-tracking-test-on-the-phone).
+3. Follow the [phone test](../docs/implementation/android-device-test.md#how-to-repeat-the-phone-test).
 
-Do not run the instrumentation test on a personal phone: it writes and deletes synthetic records. The `emulator` step
-refuses physical devices.
+Do not run the instrumentation tests on a personal phone, and do not install `android/testwriter` there: they write and
+delete synthetic records. The `emulator` step refuses physical devices, and the writer does nothing outside an emulator.
 
 ## Samsung Health
 
