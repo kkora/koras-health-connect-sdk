@@ -190,7 +190,7 @@ class HealthConnectBridgeTest {
         assertEquals(3, changes.excludedByOrigin)
         // Health Connect treats an empty filter as "all apps"; an empty allowlist must still mean "none".
         val closed = HealthConnectBridge(client, OriginPolicy(listOf("com.strava")), clock)
-        assertTrue(closed.readPage(BridgeType.STEPS, start, until).records.isEmpty())
+        assertEquals(BridgePage(status = ReadStatus.NO_SOURCE_ALLOWED), closed.readPage(BridgeType.STEPS, start, until))
     }
 
     @Test
@@ -269,7 +269,8 @@ class HealthConnectBridgeTest {
         assertEquals("more", samsung().readPage(SamsungType.STEPS, start, until).nextPageToken) // never cut off silently
         assertNull(samsung().readPage(SamsungType.STEPS, start, until, pageToken = "more").nextPageToken)
         for (closed in listOf(samsung(supported = false), samsung(granted = emptySet()))) {
-            assertTrue(closed.readPage(SamsungType.STEPS, start, until) == BridgePage() && closed.permissions().none { it.granted })
+            val page = closed.readPage(SamsungType.STEPS, start, until)
+            assertTrue(page.records.isEmpty() && page.status != ReadStatus.READ && closed.permissions().none { it.granted })
         }
         for (app in listOf(null, "com.strava", "com.unknown.app")) {
             val page = samsung(app).readPage(SamsungType.STEPS, start, until)

@@ -33,6 +33,20 @@ class HealthConnectBridgeException(val reason: Reason) : Exception(reason.name) 
     }
 }
 
+/** Says what an empty page means. */
+enum class ReadStatus {
+    /** The read took place. No records means there are none from the allowed sources in the window. */
+    READ,
+    PERMISSION_DENIED,
+
+    /** No writing app is allowed and the phone's own data was not chosen, so nothing was read. */
+    NO_SOURCE_ALLOWED,
+
+    /** Nothing was found, only the phone's own data is allowed, and the phone does not list this type. */
+    NOT_PROVIDED_BY_PHONE,
+    DEVICE_UNSUPPORTED,
+}
+
 /** One page of records or changes. */
 data class BridgePage(
     val records: List<NativeRecord> = emptyList(),
@@ -45,6 +59,7 @@ data class BridgePage(
     val excludedByOrigin: Int = 0,
     /** The window starts before the 30 days that Health Connect serves without the history permission. */
     val historyMayBeTruncated: Boolean = false,
+    val status: ReadStatus = ReadStatus.READ,
 )
 
 /** A page of changes plus the token for the next call. Keep [nextToken] on the device until the page is delivered. */
@@ -79,12 +94,12 @@ class HealthConnectBridge(
         require(start < end) { "the read window must be bounded and not empty" }
         require(pageSize in 1..MAX_PAGE_SIZE) { "pageSize must be between 1 and $MAX_PAGE_SIZE" }
         val granted = guarded { client.permissionController.getGrantedPermissions() }
-        // An empty origin filter means "every app" to Health Connect, so an empty allowlist must not reach it.
-        if (origins.allowed.isEmpty()) return BridgePage()
         if (readPermission(type) !in granted) {
-            if (pageToken == null) return BridgePage()
+            if (pageToken == null) return BridgePage(status = ReadStatus.PERMISSION_DENIED)
             throw HealthConnectBridgeException(HealthConnectBridgeException.Reason.PERMISSION_DENIED)
         }
+        // An empty origin filter means "every app" to Health Connect, so an empty allowlist must not reach it.
+        if (origins.allowed.isEmpty()) return BridgePage(status = ReadStatus.NO_SOURCE_ALLOWED)
         val response = guarded {
             client.readRecords(
                 ReadRecordsRequest(
@@ -104,6 +119,11 @@ class HealthConnectBridge(
             excludedByOrigin = refused.size,
             historyMayBeTruncated = start < clock.instant().minus(DEFAULT_HISTORY) &&
                 HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY !in granted,
+            status = if (response.records.isEmpty() && pageToken == null && phoneLacks(type)) {
+                ReadStatus.NOT_PROVIDED_BY_PHONE
+            } else {
+                ReadStatus.READ
+            },
         )
     }
 
@@ -134,6 +154,10 @@ class HealthConnectBridge(
         )
     }
 
+    /** True if only the phone itself is allowed and it does not list [type] among the types it provides. */
+    private fun phoneLacks(type: BridgeType): Boolean =
+        origins.nativePhone?.let { origins.allowed == setOf(it.packageName) && type !in it.types } ?: false
+
     private fun isAllowed(record: Record): Boolean =
         origins.decide(record.metadata.dataOrigin.packageName) == OriginPolicy.Decision.ALLOWED
 
@@ -141,6 +165,7 @@ class HealthConnectBridge(
         val needsDistance = record is ExerciseSessionRecord && HealthConnectMapper.isRunning(record)
         val distance = if (needsDistance && READ_DISTANCE in granted) sessionDistance(record) else null
         return HealthConnectMapper.map(record, distance)
+            .map { it.copy(source_origin = origins.handoffOrigin(it.source_origin)) }
     }
 
     /**

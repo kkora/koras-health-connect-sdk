@@ -17,6 +17,7 @@ postman/reports/*.tmp.json
 
 # Native build output and machine-local settings
 .gradle/
+.idea/
 .kotlin/
 .swiftpm/
 DerivedData/

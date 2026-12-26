@@ -241,7 +241,8 @@ def test_native_sources_never_bundle_vendor_binaries():
     files = [p for p in root.rglob("*") if p.is_file() and not generated & set(p.relative_to(root).parts)]
     assert files and not any(p.suffix in (".aar", ".jar", ".so", ".framework", ".xcframework", ".a") for p in files)
     readme = (root / "README.md").read_text(encoding="utf-8")
-    assert "not been tested on a physical device" in " ".join(readme.split()) and "not bundled" in readme
+    assert "The other bridges have **not been tested on a physical device**" in " ".join(readme.split())
+    assert "not bundled" in readme
 
 
 # --- automated review regressions: freshness, replay, gating of non-record content, per-category grant ---
@@ -565,3 +566,18 @@ def test_odd_signatures_and_deep_nesting_raise_typed_errors():
     deep = b"[" * 200_000
     with pytest.raises(ContractValidationError):
         rx.receive(ctx(source="android_health_connect"), deep, sign_envelope(deep, KEY))
+
+
+@pytest.mark.feature("HC-SDK-004", "HC-SDK-074")
+def test_native_phone_records_need_the_phone_label_and_lose_their_identifier():
+    sdk, default = env("android_health_connect")
+    platform, _, hr = PLATFORMS[1].values[:3]
+    phone = "com.android.healthconnect.phone"
+    chosen = NativeHandoffReceiver(sdk, KEY, allowed_origins=[phone])
+    for sent in (phone, phone + ".synthetic0000"):  # the bridge sends the label; the longer form is a second line
+        refused = send(default, "android_health_connect", _with_origin(platform, hr, sent))
+        assert refused.records == () and refused.issues[0].code == "ORIGIN_NOT_ALLOWED"
+        (rec,) = send(chosen, "android_health_connect", _with_origin(platform, hr, sent)).records
+        assert rec.provenance.lineage[0].note == f"origin:{phone}"
+    for other in ("android", phone + "x"):
+        assert send(chosen, "android_health_connect", _with_origin(platform, hr, other)).records == ()

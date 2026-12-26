@@ -3,6 +3,11 @@
     <string name="app_name">KORAS Bridge Test</string>
     <string name="intro">Developer test app. Reads the last 7 days, read-only, and shows counts only. Nothing is stored or sent.</string>
     <string name="origin_hint">Allowed writing app (package name)</string>
+    <string name="native_source">Use native phone data source</string>
+    <string name="native_title">Read this phone\'s own data?</string>
+    <string name="native_consent">The test app will look up this phone as a source in Health Connect and count the records the phone itself recorded in the last 7 days, such as steps. It only shows how many records there are. Nothing is stored or sent. Clear the box to stop.</string>
+    <string name="native_agree">Agree</string>
+    <string name="native_decline">Cancel</string>
     <string name="request">Request selected permissions</string>
     <string name="read">Read selected types</string>
     <string name="seal">Sign a synthetic envelope</string>

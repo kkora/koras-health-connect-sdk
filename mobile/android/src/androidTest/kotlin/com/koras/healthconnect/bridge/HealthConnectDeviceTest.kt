@@ -15,6 +15,7 @@ import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
@@ -45,11 +46,13 @@ class HealthConnectDeviceTest {
         assertEquals(Availability.AVAILABLE, HealthConnectBridge.availability(context))
         val bridge = assertNotNull(HealthConnectBridge.create(context, OriginPolicy(listOf(self))))
         assertTrue(bridge.permissions().none { it.granted }, "a fresh install must have no health permission")
-        assertTrue(bridge.readPage(BridgeType.STEPS, start, Instant.now()).records.isEmpty())
+        assertEquals(ReadStatus.PERMISSION_DENIED, bridge.readPage(BridgeType.STEPS, start, Instant.now()).status)
+        assertEquals(NativePhoneResult.PermissionRequired, NativePhoneSource.resolve(context))
 
         listOf("STEPS", "HEART_RATE", "EXERCISE", "DISTANCE").forEach { grant("READ_$it", "WRITE_$it") }
         val granted = bridge.permissions().filter { it.granted }.map { it.native_type }.toSet()
         assertEquals(setOf("StepsRecord", "HeartRateRecord", "ExerciseSessionRecord.running"), granted) // partial grant
+        val phone = assertIs<NativePhoneResult.Available>(NativePhoneSource.resolve(context)).source
         val token = assertNotNull(bridge.changesToken())
 
         val client = HealthConnectClient.getOrCreate(context)
@@ -79,6 +82,10 @@ class HealthConnectDeviceTest {
 
             val stranger = assertNotNull(HealthConnectBridge.create(context, OriginPolicy(listOf("com.unknown.app"))))
             assertTrue(stranger.readPage(BridgeType.STEPS, start, Instant.now()).records.isEmpty())
+            // Records this test wrote are not the phone's own, so choosing the phone must not return them.
+            val phoneOnly = assertNotNull(HealthConnectBridge.create(context, OriginPolicy(emptyList(), phone)))
+            assertTrue(phoneOnly.readPage(BridgeType.STEPS, start, Instant.now()).records.none { it.source_record_id == ids[0] })
+            assertEquals(3, phoneOnly.changes(token).page.excludedByOrigin)
             assertEquals(3, stranger.changes(token).page.excludedByOrigin)
 
             val changes = bridge.changes(token)
