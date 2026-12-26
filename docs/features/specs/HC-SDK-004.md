@@ -48,11 +48,11 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Technical implementation | BLOCKED_ENVIRONMENT |
 | Test execution | TESTED_LOCAL |
 | External permission | BLOCKED_ENVIRONMENT |
-| External reason | Emulator-tested; physical-phone test only partly passed; no Play health-apps declaration |
+| External reason | Reading passed on a physical phone; change tracking tested on an emulator only; no Play declaration |
 | Formal acceptance | NOT_ACCEPTED |
 | Distribution readiness | NOT_READY |
 | Final status | BLOCKED_ENVIRONMENT |
-| Mapped tests (executed) | 38 (38 passed) |
+| Mapped tests (executed) | 39 (39 passed) |
 | Commits | `dd878d2b993f`, `46ab804e1c97`, `e31ae4c73567`, `e04f283babde`, `31dced25a31d`, `0a8756b17541`, `9f62533b7b79`, `28b3729e8388`, `5d3dce8ce613`, `6c34c2ae53d3`, `8a005411cf9c`, `a7924df6361e` |
-| Implementation paths | `mobile/README.md`, `mobile/android/build.gradle.kts`, `mobile/android/gradle.properties`, `mobile/android/gradle/wrapper/gradle-wrapper.properties`, `mobile/android/settings.gradle.kts`, `mobile/android/src/androidTest/AndroidManifest.xml`, `mobile/android/src/androidTest/kotlin/com/koras/healthconnect/bridge/HealthConnectDeviceTest.kt`, `mobile/android/src/main/AndroidManifest.xml`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectBridge.kt` |
+| Implementation paths | `mobile/README.md`, `mobile/android/build.gradle.kts`, `mobile/android/gradle.properties`, `mobile/android/gradle/wrapper/gradle-wrapper.properties`, `mobile/android/settings.gradle.kts`, `mobile/android/src/androidTest/AndroidManifest.xml`, `mobile/android/src/androidTest/kotlin/com/koras/healthconnect/bridge/HealthConnectDeviceTest.kt`, `mobile/android/src/main/AndroidManifest.xml`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/ChangeTracking.kt`, `mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt` |
 

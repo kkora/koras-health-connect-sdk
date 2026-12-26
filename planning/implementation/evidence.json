@@ -2,12 +2,12 @@
  "environment": {
   "python": "3.12.10",
   "platform": "macOS-27.0-arm64-arm-64bit",
-  "generated_at": "2026-12-26T05:16:07+00:00",
-  "git_head": "723c365414e7",
+  "generated_at": "2026-12-26T05:53:42+00:00",
+  "git_head": "1143a11ba180",
   "junit": {
-   "timestamp": "2026-12-26T00:15:56.898761-05:00",
+   "timestamp": "2026-12-26T00:53:32.380699-05:00",
    "totals": {
-    "passed": 939
+    "passed": 940
    },
    "file": "junit.xml"
   }
@@ -648,6 +648,10 @@
      "outcome": "passed"
     },
     {
+     "test": "tests.unit.mobile.test_native_handoff::test_a_deletion_notice_covers_only_the_same_connection",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-004]",
      "outcome": "passed"
     },
@@ -725,6 +729,21 @@
      "sha": "723c365414e7",
      "type": "docs",
      "subject": "docs(HC-SDK-004): record the partial phone test and the retest steps"
+    },
+    {
+     "sha": "05349809fc85",
+     "type": "test",
+     "subject": "test(HC-SDK-004): regenerate registers and test inventory"
+    },
+    {
+     "sha": "8601d75eb309",
+     "type": "feat",
+     "subject": "feat(HC-SDK-004): track Health Connect changes per type, source and connection"
+    },
+    {
+     "sha": "1143a11ba180",
+     "type": "docs",
+     "subject": "docs(HC-SDK-004): record the nine passed phone tests and the change-tracking test steps"
     }
    ],
    "implementation_paths": [
@@ -736,16 +755,19 @@
     "mobile/android/src/androidTest/AndroidManifest.xml",
     "mobile/android/src/androidTest/kotlin/com/koras/healthconnect/bridge/HealthConnectDeviceTest.kt",
     "mobile/android/src/main/AndroidManifest.xml",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/ChangeTracking.kt",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectBridge.kt",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectMapper.kt",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/NativePhoneSource.kt",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/OriginPolicy.kt",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/samsung/SamsungHealthBridge.kt",
+    "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/ChangeTrackingTest.kt",
     "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HandoffSignerTest.kt",
     "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HealthConnectBridgeTest.kt",
     "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/NativePhoneSourceTest.kt",
     "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/OriginPolicyTest.kt",
+    "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/UnfilteredChangesClient.kt",
     "mobile/android/testapp/build.gradle.kts",
     "mobile/android/testapp/src/main/AndroidManifest.xml",
     "mobile/android/testapp/src/main/kotlin/com/koras/healthconnect/testapp/MainActivity.kt",
@@ -758,6 +780,7 @@
     "mobile/ios/Sources/KorasHealthConnectBridge/HealthKitBridge.swift",
     "mobile/ios/Tests/KorasHealthConnectBridgeTests/HandoffSignerTests.swift",
     "samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json",
+    "samples/reference_api/TRACEABILITY.md",
     "schemas/v1/native-handoff.schema.json",
     "src/koras_health_connect/connections/manager.py",
     "src/koras_health_connect/mobile/__init__.py",
@@ -5849,6 +5872,10 @@
      "outcome": "passed"
     },
     {
+     "test": "tests.unit.mobile.test_native_handoff::test_a_deletion_notice_covers_only_the_same_connection",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.unit.test_hc_sdk_074_source_policy::test_every_catalogued_provider_denied_by_default",
      "outcome": "passed"
     },
@@ -6231,6 +6258,10 @@
     },
     {
      "test": "tests.security.test_independent_review_w1_regressions::test_revocation_works_with_protocol_only_store",
+     "outcome": "passed"
+    },
+    {
+     "test": "tests.unit.mobile.test_native_handoff::test_a_deletion_notice_covers_only_the_same_connection",
      "outcome": "passed"
     },
     {

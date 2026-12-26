@@ -35,7 +35,7 @@ coverage is the automated pytest suite. Counts come from the evidence ledger of 
 | HC-SDK-001 | Garmin integration | BLOCKED_EXTERNAL_PERMISSION | #3 | 5/5 | `test_provider_catalog_and_denials`, `test_provider_onboarding_postman` |
 | HC-SDK-002 | Strava integration | POLICY_HOLD | #3, #9 | 31/31 | `test_independent_review_w1_regressions`, `test_independent_review_w3w4_regressions`, `test_native_handoff` (+3) |
 | HC-SDK-003 | Apple HealthKit integration | BLOCKED_ENVIRONMENT | SDK-only | 31/31 | `test_native_bridge_interop`, `test_native_handoff`, `test_provider_catalog_and_denials` |
-| HC-SDK-004 | Android Health Connect integration | BLOCKED_ENVIRONMENT | SDK-only | 38/38 | `test_native_bridge_interop`, `test_native_handoff`, `test_provider_catalog_and_denials` |
+| HC-SDK-004 | Android Health Connect integration | BLOCKED_ENVIRONMENT | SDK-only | 39/39 | `test_native_bridge_interop`, `test_native_handoff`, `test_provider_catalog_and_denials` |
 | HC-SDK-005 | Fitbit integration | BLOCKED_EXTERNAL_PERMISSION | SDK-only | 5/5 | `test_provider_catalog_and_denials`, `test_provider_onboarding_postman` |
 | HC-SDK-006 | WHOOP integration | BLOCKED_EXTERNAL_PERMISSION | SDK-only | 4/4 | `test_provider_catalog_and_denials` |
 | HC-SDK-007 | Oura integration | POLICY_HOLD | #3 | 31/31 | `test_independent_review_w1_regressions`, `test_independent_review_w3w4_regressions`, `test_native_handoff` (+3) |
@@ -105,12 +105,12 @@ coverage is the automated pytest suite. Counts come from the evidence ledger of 
 | HC-SDK-071 | User and tenant isolation | COMPLETE_LOCAL | #8 | 6/6 | `test_hc_sdk_071_isolation`, `test_independent_review_w1_regressions` |
 | HC-SDK-072 | Encryption | COMPLETE_LOCAL | SDK-only | 7/7 | `test_hc_sdk_072_encryption` |
 | HC-SDK-073 | Data classification | COMPLETE_LOCAL | SDK-only | 17/17 | `test_hc_sdk_073_classification` |
-| HC-SDK-074 | Provider-specific usage policies | COMPLETE_LOCAL | SDK-only | 33/33 | `test_hc_sdk_074_source_policy`, `test_independent_review_w1_regressions`, `test_native_handoff` |
+| HC-SDK-074 | Provider-specific usage policies | COMPLETE_LOCAL | SDK-only | 34/34 | `test_hc_sdk_074_source_policy`, `test_independent_review_w1_regressions`, `test_native_handoff` |
 | HC-SDK-075 | AI disclosure permission enforcement | COMPLETE_LOCAL | #13 | 14/14 | `test_hc_sdk_075_ai_disclosure`, `test_independent_review_w1_regressions`, `test_reference_api` |
 | HC-SDK-076 | GPS and sensitive data protection | COMPLETE_LOCAL | #13 | 7/7 | `test_hc_sdk_076_sensitive`, `test_reference_api` |
 | HC-SDK-077 | Data retention enforcement | COMPLETE_LOCAL | SDK-only | 5/5 | `test_hc_sdk_077_retention`, `test_independent_review_w1_regressions` |
 | HC-SDK-078 | User data deletion | COMPLETE_LOCAL | #15 | 8/8 | `test_hc_sdk_078_deletion`, `test_reference_api` |
-| HC-SDK-079 | Consent revocation enforcement | COMPLETE_LOCAL | #17, #18, #19 | 11/11 | `test_hc_sdk_079_revocation`, `test_independent_review_w1_regressions`, `test_reference_api` |
+| HC-SDK-079 | Consent revocation enforcement | COMPLETE_LOCAL | #17, #18, #19 | 12/12 | `test_hc_sdk_079_revocation`, `test_independent_review_w1_regressions`, `test_native_handoff` (+1) |
 | HC-SDK-080 | Audit logging | COMPLETE_LOCAL | #16 | 6/6 | `test_hc_sdk_080_audit`, `test_independent_review_w1_regressions`, `test_reference_api` |
 | HC-SDK-081 | Data portability | COMPLETE_LOCAL | #14 | 12/12 | `test_hc_sdk_081_portability`, `test_independent_review_w1_regressions`, `test_reference_api` |
 | HC-SDK-082 | Fail-closed data access policy | COMPLETE_LOCAL | #4, #19 | 19/19 | `test_hc_sdk_082_fail_closed`, `test_reference_api` |
