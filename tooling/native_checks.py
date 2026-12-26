@@ -5,7 +5,8 @@ Usage: python tooling/native_checks.py [ios] [ios-ui] [android] [emulator] [--up
 
 Steps
 - ios:      Swift package tests in the iOS simulator, plus an unsigned device build of the test app (needs Xcode).
-- ios-ui:   the test app reads synthetic samples through the real HealthKit, in a fresh simulator deleted afterwards.
+- ios-ui:   two copies of the test app, under different bundle IDs, write synthetic samples to the real HealthKit; one
+            selects sources and tracks changes. Runs in a fresh simulator that is deleted afterwards.
 - android:  Kotlin unit tests, Android lint, test apps and instrumentation APK (needs the Android SDK and a JDK 17+).
 - emulator: instrumentation tests against the real Health Connect service, with a second app that writes and deletes
             records. Needs a running emulator; if several devices
@@ -59,7 +60,7 @@ def run(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> str:
     )
     output = done.stdout + done.stderr
     if done.returncode != 0:
-        interesting = [ln for ln in output.splitlines() if re.search(r"error|FAILED|failed|^e: ", ln)]
+        interesting = [ln for ln in output.splitlines() if re.search(r"error:|FAILED|failed|^e: ", ln)]
         raise StepFailed(f"{Path(cmd[0]).name} exited with {done.returncode}\n" + "\n".join(interesting[-25:]))
     return output
 
@@ -75,11 +76,14 @@ def newest_simulator() -> tuple[str, str]:
     return phone["identifier"], runtime["identifier"]
 
 
-def in_simulator(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> str:
+def in_simulator(cmd: list[str], cwd: Path, env: dict[str, str] | None = None, install: Path | None = None) -> str:
     """Run ``xcodebuild`` on a simulator created for this run, so no earlier data or permission can leak in."""
     device, runtime = newest_simulator()
     udid = run(["xcrun", "simctl", "create", "koras-native-check", device, runtime], ROOT).strip()
     try:
+        if install:
+            run(["xcrun", "simctl", "bootstatus", udid, "-b"], ROOT)
+            run(["xcrun", "simctl", "install", udid, str(install)], ROOT)
         return run([*cmd, "-destination", f"id={udid}"], cwd, env)
     finally:
         subprocess.run(["xcrun", "simctl", "shutdown", udid], check=False, capture_output=True)
@@ -111,8 +115,14 @@ def ios(key: bytes) -> dict[str, object]:
 
 def ios_ui(_key: bytes) -> dict[str, object]:
     app = ["-project", "TestApp/KorasBridgeTestApp.xcodeproj", "-scheme", "KorasBridgeTestApp"]
+    simulator = ["-destination", "generic/platform=iOS Simulator"]
+    writer = OUT / "ios-writer"
+    bundle_id = [f"PRODUCT_BUNDLE_IDENTIFIER={WRITER_PACKAGE}"]
+    run(["xcodebuild", "build", *app, *simulator, *bundle_id, "-derivedDataPath", str(writer)], IOS)
     cmd = ["xcodebuild", "test", *app, "-derivedDataPath", str(OUT / "ios-app")]
-    return {"tests": executed(in_simulator(cmd, IOS)), "data": "synthetic"}
+    built = writer / "Build/Products/Debug-iphonesimulator/KorasBridgeTestApp.app"
+    output = in_simulator(cmd, IOS, {"TEST_RUNNER_KORAS_WRITER": WRITER_PACKAGE}, install=built)
+    return {"tests": executed(output), "data": "synthetic", "writing_apps": 2}
 
 
 # --- Android ---
