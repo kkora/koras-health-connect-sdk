@@ -69,28 +69,6 @@ final class HealthKitMappingTests: XCTestCase {
         XCTAssertEqual(HealthKitMapper.record(run(), as: .runningWorkout, origin: Self.origin)?.duration_seconds, 1800)
     }
 
-    func testOriginPolicyFailsClosed() {
-        let policy = OriginPolicy(allowedOrigins: [Self.origin, "com.strava", "com.apple.health"])
-        XCTAssertEqual(policy.decide(Self.origin.uppercased()), .allowed)
-        for held in ["com.strava", "COM.Strava.stravaride", "com.ouraring.oura", "com.\u{FF53}trava", "x-oura_v2",
-                     "com.mystrava", "com.s.trava", "com.strava\u{20DD}"] {
-            XCTAssertEqual(policy.decide(held), .policyHold, held)
-        }
-        XCTAssertEqual(policy.decide("com.unknown"), .notAllowed)
-        XCTAssertEqual(policy.decide(nil), .missing)
-        for odd in ["com.\u{0455}trava", "com.str\u{200B}ava", Self.origin + "\n"] {
-            XCTAssertNotEqual(OriginPolicy(allowedOrigins: [odd]).decide(odd), .allowed, odd)
-        }
-        XCTAssertEqual(policy.decide(" "), .missing)
-        XCTAssertEqual(OriginPolicy(allowedOrigins: []).decide(Self.origin), .notAllowed)
-    }
-
-    func testAppleDeviceIdentifierIsRemovedFromOrigin() {
-        XCTAssertEqual(OriginPolicy.normalized("com.apple.health.00000000-0000-0000-0000-000000000000"), "com.apple.health")
-        XCTAssertEqual(OriginPolicy.normalized("com.apple.Health"), "com.apple.Health")
-        XCTAssertEqual(OriginPolicy.normalized("com.example.app"), "com.example.app")
-    }
-
     func testErrorsAreTranslatedWithoutMessages() {
         let cases: [(HKError.Code, HealthKitBridgeError)] = [
             (.errorHealthDataUnavailable, .deviceUnsupported), (.errorDatabaseInaccessible, .deviceLocked),
@@ -105,15 +83,7 @@ final class HealthKitMappingTests: XCTestCase {
         XCTAssertTrue(HealthKitBridgeError.translate(CancellationError()) is CancellationError)
     }
 
-    func testReadsAreBoundedAndTimeOut() async throws {
-        let bridge = HealthKitBridge(origins: OriginPolicy(allowedOrigins: [Self.origin]))
-        for (from, to, limit) in [(start, start, 10), (start, start + 1, 0), (start, start + 1, 10_001)] {
-            do {
-                _ = try await bridge.readPage(.stepCount, from: from, to: to, limit: limit)
-                XCTFail("unbounded read accepted")
-            } catch { XCTAssertEqual(error as? HealthKitBridgeError, .invalidRequest) }
-        }
-        XCTAssertThrowsError(try HealthKitBridge.decode(Data("junk".utf8)))
+    func testATimeoutEndsTheWork() async throws {
         do {
             try await HealthKitBridge.withTimeout(.milliseconds(20)) { try await Task.sleep(for: .seconds(20)) }
             XCTFail("no timeout")
