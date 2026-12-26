@@ -47,7 +47,7 @@ EXTERNAL: dict[str, tuple[str, str]] = {
     ),
     "HC-SDK-004": (
         "BLOCKED_ENVIRONMENT",
-        "Emulator-tested; physical-phone test only partly passed; no Play health-apps declaration",
+        "Reading passed on a physical phone; change tracking tested on an emulator only; no Play declaration",
     ),
     "HC-SDK-005": ("BLOCKED_EXTERNAL_PERMISSION", "Google Health API restricted-scope verification and CASA"),
     "HC-SDK-006": ("BLOCKED_EXTERNAL_PERMISSION", "Written rights for a public WHOOP adapter; app is Sandbox only"),

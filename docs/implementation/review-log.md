@@ -122,3 +122,17 @@ and OAuth code were not changed on this branch.
 | The order of token, read and resync, and the scope of an iOS anchor, were not documented | LOW | Documented |
 | The iOS timeout depends on HealthKit reacting to cancellation | LOW | Documented in the code; not proven either way |
 | Deletion notices can contain IDs of records from refused apps | INFO | Documented in ADR-015: platforms do not name the app |
+
+## Android change tracking (2026-12-26)
+
+An AI reviewer that had not written the code read the change before it was committed. This is not the independent
+acceptance review.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| A record deleted and written again under the same ID was reported as deleted, and its later deletion was lost | HIGH | Fixed; confirmed against the real service on an emulator |
+| Deletions during a gap in tracking are not found for records older than the window that is read again | MEDIUM | Documented in the native guide: read a longer window or delete them |
+| After permission was lost and granted again, the backend got no resync signal | MEDIUM | Fixed: an untracked type reports `resyncRequired` |
+| A heart-rate series that spans two envelopes could lose samples when old ones are deleted | MEDIUM | Documented: delete old samples only when index 0 arrives |
+| Test app: rotating the screen while tracking starts kept an incomplete starting point | LOW | Fixed: tracking is kept only after every window was read |
+| A distance changed after a run was delivered produces no change for the run | INFO | Documented in the native guide |

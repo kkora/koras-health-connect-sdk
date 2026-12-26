@@ -32,6 +32,15 @@ held provider data could have entered through a phone without anyone noticing.
    - The identifier stays on the phone. Records leave with the origin `com.android.healthconnect.phone`, which the
      receiver must also allow. The receiver shortens the full form too, in case a bridge sends it.
    - An empty page says why it is empty (`ReadStatus`), so a refused read cannot pass for a real zero.
+9. Change tracking follows the same rules (added 2026-12-26). Health Connect reports a deletion as a bare ID, without the
+   type or the writing app.
+   - `ChangeTracking` keeps the IDs of delivered records on the device. Only their deletions are reported.
+   - It is bound to the tenant, subject, consent grant and allowed sources. If one of them changes, it cannot continue.
+   - Each type has its own token, as Android recommends. An expired token or a missing permission ends tracking of that
+     type, and it never resumes by itself.
+   - Health Connect filters changes by app before the bridge does. For the phone's own records only the bridge filters,
+     because Android does not document whether its filter accepts the phone's identifier.
+   - On the receiver, `HandoffResult.deletes(record)` matches a notice only within the same tenant, subject and source.
 
 ## Compatibility
 
@@ -69,6 +78,8 @@ provider approves one of these uses but not another, the gate must be split befo
   phone or component wrote them.
 - Android recommends aggregated reads for steps. The bridge reads single records, so that each one keeps its origin.
   Totals can therefore differ from the Health Connect app.
-- Deletion notices carry only a record ID. They can include IDs of records from refused apps.
+- On iOS, deletion notices can still include IDs of records from refused apps, because HealthKit reports only an ID and
+  the Swift bridge does not track delivered records. They cannot match anything the consumer stored.
+- If access is removed and granted again before the app next reads changes, the bridge cannot notice it.
 - The writing app is reported by the operating system. The SDK cannot verify it independently.
 - `source_id` and lineage stay on normalized records, but policy cannot follow data once the consumer has stored it.

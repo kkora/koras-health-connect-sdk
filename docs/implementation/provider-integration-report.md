@@ -8,8 +8,9 @@ Covers branch `feat/provider-integrations-native-validation`, started from `deve
 status changed: 83 features are COMPLETE_LOCAL and 12 are outstanding, as before. Nothing was published, activated or
 accepted, and no personal health data was read.
 
-**Update 2026-12-26:** the Health Connect bridge passed part of its test on a physical phone, and can now read the phone's
-own records when the user chooses that ([record](android-device-test.md)). HC-SDK-004 stays blocked.
+**Update 2026-12-26:** the Health Connect bridge read the phone's own steps on a physical phone; all nine manual tests
+passed. Change tracking now reports deletions only for records it delivered, and still has to be tested on the phone
+([record](android-device-test.md)). HC-SDK-004 stays blocked.
 
 ## What changed
 
@@ -34,9 +35,9 @@ Run on macOS (arm64) with `python tooling/native_checks.py`. All data is synthet
 | Swift package tests | iOS 27.3 simulator, Xcode 27.3, Swift 6.4.4 | 14 passed | not run |
 | HealthKit flow: permission sheets, read, paging, refused apps, deletion | iOS 27.3 simulator, test app | 1 passed | not run |
 | iPhone build of the test app | unsigned | builds | needs the owner's Apple account |
-| Kotlin tests (includes the Samsung interface with a fake reader) | JVM, JDK 17, Gradle 9.6.0 | 27 passed | not applicable |
+| Kotlin tests (includes the Samsung interface with a fake reader) | JVM, JDK 17, Gradle 9.6.0 | 37 passed | not applicable |
 | Android lint, library and test app | Android Gradle Plugin 9.5.3 | clean, warnings are errors | not applicable |
-| Health Connect flow: denied, partial grant, read, origin filter, changes, deletion | Android API 37 emulator, real Health Connect service | 1 passed | [partly passed](android-device-test.md) |
+| Health Connect flow: denied, partial grant, read, origin filter, changes, deletion | Android API 37 emulator, real Health Connect service | 1 passed | [reading passed](android-device-test.md#reading-passed-on-the-phone); changes not run |
 | Samsung Health Data SDK | — | not run | needs the owner to accept the licence |
 | Native envelopes in the Python receiver | Swift, Kotlin and Samsung interface, key generated per run | accepted; tampered payload and wrong key refused | not applicable |
 
@@ -49,7 +50,7 @@ Python test results are in the [test inventory](test-inventory.md). Review findi
 | 001 Garmin | Adapter. A personal key gives no business or SDK rights | Generic cloud adapter, OAuth and denial tests | Written authorization and the field reference | Apply to the business programme |
 | 002 Strava | Everything. Policy hold | Hold enforced for source IDs and phone records | A recorded owner and legal decision | Confirm the full hold or pursue an agreement |
 | 003 Apple HealthKit | Device use and release. Not tested on an iPhone; no provisioning | Bridge, test app and simulator tests | Device-test record, HealthKit entitlement, App Review | Run the test app on an iPhone; finish company enrolment |
-| 004 Android Health Connect | Device use and release. Phone test not finished; no Play declaration | Bridge, test app, emulator tests and part of the phone test | Finished device-test record, Play health-apps declaration | Run the [phone retest](android-device-test.md#retest-on-the-phone) |
+| 004 Android Health Connect | Device use and release. Phone test not finished; no Play declaration | Bridge, test app, emulator tests and the phone test for reading | Finished device-test record, Play health-apps declaration | Run the [change-tracking test](android-device-test.md#change-tracking-test-on-the-phone) |
 | 005 Google Health | Adapter. SDK distribution and AI position not confirmed | Generic adapter; gated Postman templates tested on a mock | Written answer, OAuth verification, CASA | Ask Google about an open-source adapter |
 | 006 WHOOP | Adapter. Terms restrict redistribution and components that work like the API | Same | Written answer from WHOOP | Ask WHOOP before making requests |
 | 007 Oura | Everything. Policy hold | Hold enforced for source IDs and phone records | A recorded owner and legal decision | Confirm the full hold or pursue an agreement |
