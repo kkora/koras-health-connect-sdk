@@ -2,14 +2,14 @@
  "environment": {
   "python": "3.12.10",
   "platform": "macOS-27.0-arm64-arm-64bit",
-  "generated_at": "2026-12-26T15:39:08+00:00",
-  "git_head": "a99d36a983ad",
+  "generated_at": "2026-12-26T18:20:47+00:00",
+  "git_head": "fc76906f50bc",
   "junit": {
-   "timestamp": "2026-12-26T10:39:00.955294-05:00",
+   "timestamp": "2026-12-26T13:20:26.867106-05:00",
    "totals": {
     "passed": 940
    },
-   "file": "build/test-results/junit.xml"
+   "file": "junit.xml"
   }
  },
  "features": [
@@ -370,7 +370,7 @@
      "outcome": "passed"
     },
     {
-     "test": "tests.unit.mobile.test_native_handoff::test_apple_device_uuid_is_dropped_and_odd_spellings_are_refused",
+     "test": "tests.unit.mobile.test_native_handoff::test_apple_devices_stay_apart_and_their_identifiers_are_refused",
      "outcome": "passed"
     },
     {
@@ -452,6 +452,31 @@
      "sha": "8a005411cf9c",
      "type": "docs",
      "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): record onboard"
+    },
+    {
+     "sha": "6c8960203018",
+     "type": "feat",
+     "subject": "feat(HC-SDK-003): keep Apple devices apart on the receiver and refuse their identifiers"
+    },
+    {
+     "sha": "02d1a0d6b43e",
+     "type": "feat",
+     "subject": "feat(HC-SDK-003): read only selected HealthKit sources and track their changes"
+    },
+    {
+     "sha": "9a2f7f44d550",
+     "type": "test",
+     "subject": "test(HC-SDK-003): select sources and track changes in the iPhone test app"
+    },
+    {
+     "sha": "5251cb145ecb",
+     "type": "docs",
+     "subject": "docs(HC-SDK-003): describe source selection, change tracking and the iPhone test"
+    },
+    {
+     "sha": "fc76906f50bc",
+     "type": "test",
+     "subject": "test(HC-SDK-003): check the exact device-test status in the native guide"
     }
    ],
    "implementation_paths": [
@@ -462,9 +487,12 @@
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/samsung/SamsungHealthBridge.kt",
     "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HandoffSignerTest.kt",
     "mobile/ios/Package.swift",
+    "mobile/ios/Sources/KorasHealthConnectBridge/ChangeTracking.swift",
     "mobile/ios/Sources/KorasHealthConnectBridge/HandoffEnvelope.swift",
     "mobile/ios/Sources/KorasHealthConnectBridge/HealthKitBridge.swift",
     "mobile/ios/Sources/KorasHealthConnectBridge/HealthKitMapper.swift",
+    "mobile/ios/Sources/KorasHealthConnectBridge/HealthSource.swift",
+    "mobile/ios/Sources/KorasHealthConnectBridge/HealthStore.swift",
     "mobile/ios/Sources/KorasHealthConnectBridge/OriginPolicy.swift",
     "mobile/ios/TestApp/KorasBridgeTestApp.xcodeproj/project.pbxproj",
     "mobile/ios/TestApp/KorasBridgeTestApp.xcodeproj/xcshareddata/xcschemes/KorasBridgeTestApp.xcscheme",
@@ -474,6 +502,7 @@
     "mobile/ios/TestApp/KorasBridgeTestAppUITests/HealthKitFlowTests.swift",
     "mobile/ios/Tests/KorasHealthConnectBridgeTests/HandoffSignerTests.swift",
     "mobile/ios/Tests/KorasHealthConnectBridgeTests/HealthKitMappingTests.swift",
+    "mobile/ios/Tests/KorasHealthConnectBridgeTests/SourceAndTrackingTests.swift",
     "samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json",
     "schemas/v1/native-handoff.schema.json",
     "src/koras_health_connect/connections/manager.py",
@@ -764,6 +793,21 @@
      "sha": "a99d36a983ad",
      "type": "docs",
      "subject": "docs(HC-SDK-004): record all 19 phone tests, the closure review and the remaining approvals"
+    },
+    {
+     "sha": "ccd4ac13f0c6",
+     "type": "test",
+     "subject": "test(HC-SDK-004): regenerate registers and test inventory"
+    },
+    {
+     "sha": "c37a10e36488",
+     "type": "test",
+     "subject": "test(HC-SDK-004): format the catalog test"
+    },
+    {
+     "sha": "fb3522a49402",
+     "type": "docs",
+     "subject": "docs(HC-SDK-004): name the Java version of the last Android run"
     }
    ],
    "implementation_paths": [
@@ -5878,7 +5922,7 @@
      "outcome": "passed"
     },
     {
-     "test": "tests.unit.mobile.test_native_handoff::test_apple_device_uuid_is_dropped_and_odd_spellings_are_refused",
+     "test": "tests.unit.mobile.test_native_handoff::test_apple_devices_stay_apart_and_their_identifiers_are_refused",
      "outcome": "passed"
     },
     {
