@@ -9,7 +9,8 @@ status changed: 83 features are COMPLETE_LOCAL and 12 are outstanding, as before
 accepted, and no personal health data was read.
 
 **Update 2026-12-26:** all 19 manual phone tests of the Health Connect bridge passed, for reading and for changes
-([record](android-device-test.md)). HC-SDK-004 moved from BLOCKED_ENVIRONMENT to BLOCKED_EXTERNAL_PERMISSION: it still has no
+([record](android-device-test.md)). After the last fixes the owner repeated seven of them with the updated app, and all
+passed. HC-SDK-004 moved from BLOCKED_ENVIRONMENT to BLOCKED_EXTERNAL_PERMISSION: it still has no
 approved source policy and no Play declaration. The totals are now 83 complete, 8 blocked by permission, 2 blocked by a
 missing device test and 2 on policy hold.
 
@@ -38,7 +39,7 @@ Run on macOS (arm64) with `python tooling/native_checks.py`. All data is synthet
 | iPhone build of the test app | unsigned | builds | needs the owner's Apple account |
 | Kotlin tests (includes the Samsung interface with a fake reader) | JVM, JDK 25, Gradle 9.6.0 | 43 passed | not applicable |
 | Android lint, library and test apps | Android Gradle Plugin 9.5.3 | clean, warnings are errors | not applicable |
-| Health Connect flow: denied, partial grant, read, origin filter, changes, deletion, a second writing app | Android API 37 emulator, real Health Connect service | 2 passed | [19 manual tests passed](android-device-test.md#phone-results); no deletions there |
+| Health Connect flow: denied, partial grant, read, origin filter, changes, deletion, a second writing app | Android API 37 emulator, real Health Connect service | 2 passed | [19 manual tests passed](android-device-test.md#phone-results), 7 of them again with the updated app; no deletions there |
 | Samsung Health Data SDK | — | not run | needs the owner to accept the licence |
 | Native envelopes in the Python receiver | Swift, Kotlin and Samsung interface, key generated per run | accepted; tampered payload and wrong key refused | not applicable |
 

@@ -182,7 +182,7 @@ Never record secret values or quote confidential provider correspondence. Record
 - **Risks and blockers:**
   - without the history permission, data older than 30 days before the first grant is unavailable;
   - background reads need their own permission;
-  - the fixes from the last review were not tested on a physical phone yet (L-03).
+  - tested on one phone only, and deletions only on an emulator (L-03).
 - **Log:**
   - 2026-12-25: Android toolchain available; bridge compiled and tested against Health Connect on an emulator with
     synthetic data. No physical device was connected. Onboarding status → PREPARING.
@@ -192,6 +192,8 @@ Never record secret values or quote confidential provider correspondence. Record
     Change tracking was reworked and tested on an emulator. Its phone test is next.
   - 2026-12-26, evening: all 19 manual phone tests passed, including change tracking. Two reviews led to further fixes,
     tested on an emulator. The missing device test no longer blocks this feature; the approvals do.
+  - 2026-12-26, after PR #6: the owner repeated tests 10 to 14, 18 and 19 with the updated app; all passed. No phone test
+    is outstanding.
 
 ## HC-SDK-005 Fitbit / Google Health API
 
