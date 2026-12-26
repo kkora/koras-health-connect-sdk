@@ -78,7 +78,11 @@ def test_catalog_status_and_documented_prerequisites(fid, src):
     expected = (
         CatalogStatus.POLICY_HOLD
         if fid in HELD
-        else (CatalogStatus.BLOCKED_ENVIRONMENT if fid in UNTESTED_ON_DEVICE else CatalogStatus.BLOCKED_EXTERNAL_PERMISSION)
+        else (
+            CatalogStatus.BLOCKED_ENVIRONMENT
+            if fid in UNTESTED_ON_DEVICE
+            else CatalogStatus.BLOCKED_EXTERNAL_PERMISSION
+        )
     )
     assert e.status is expected and activation_requirements(src)
     if fid in NATIVE:
