@@ -2,12 +2,12 @@
  "environment": {
   "python": "3.12.10",
   "platform": "macOS-27.0-arm64-arm-64bit",
-  "generated_at": "2026-12-25T23:27:02+00:00",
-  "git_head": "483614274446",
+  "generated_at": "2026-12-26T05:16:07+00:00",
+  "git_head": "723c365414e7",
   "junit": {
-   "timestamp": "2026-12-25T18:26:58.603329-05:00",
+   "timestamp": "2026-12-26T00:15:56.898761-05:00",
    "totals": {
-    "passed": 938
+    "passed": 939
    },
    "file": "junit.xml"
   }
@@ -644,6 +644,10 @@
      "outcome": "passed"
     },
     {
+     "test": "tests.unit.mobile.test_native_handoff::test_native_phone_records_need_the_phone_label_and_lose_their_identifier",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.unit.providers.test_provider_catalog_and_denials::test_catalog_status_and_documented_prerequisites[HC-SDK-004]",
      "outcome": "passed"
     },
@@ -711,6 +715,16 @@
      "sha": "8a005411cf9c",
      "type": "docs",
      "subject": "docs(HC-SDK-089, HC-SDK-001, HC-SDK-003, HC-SDK-004, HC-SDK-005, HC-SDK-006, HC-SDK-008, HC-SDK-009, HC-SDK-010, HC-SDK-011): record onboard"
+    },
+    {
+     "sha": "a7924df6361e",
+     "type": "feat",
+     "subject": "feat(HC-SDK-004): read the phone's own Health Connect records after an explicit choice"
+    },
+    {
+     "sha": "723c365414e7",
+     "type": "docs",
+     "subject": "docs(HC-SDK-004): record the partial phone test and the retest steps"
     }
    ],
    "implementation_paths": [
@@ -725,10 +739,12 @@
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HandoffEnvelope.kt",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectBridge.kt",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/HealthConnectMapper.kt",
+    "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/NativePhoneSource.kt",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/OriginPolicy.kt",
     "mobile/android/src/main/kotlin/com/koras/healthconnect/bridge/samsung/SamsungHealthBridge.kt",
     "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HandoffSignerTest.kt",
     "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/HealthConnectBridgeTest.kt",
+    "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/NativePhoneSourceTest.kt",
     "mobile/android/src/test/kotlin/com/koras/healthconnect/bridge/OriginPolicyTest.kt",
     "mobile/android/testapp/build.gradle.kts",
     "mobile/android/testapp/src/main/AndroidManifest.xml",
@@ -5829,6 +5845,10 @@
      "outcome": "passed"
     },
     {
+     "test": "tests.unit.mobile.test_native_handoff::test_native_phone_records_need_the_phone_label_and_lose_their_identifier",
+     "outcome": "passed"
+    },
+    {
      "test": "tests.unit.test_hc_sdk_074_source_policy::test_every_catalogued_provider_denied_by_default",
      "outcome": "passed"
     },
@@ -7396,9 +7416,15 @@
      "sha": "483614274446",
      "type": "docs",
      "subject": "docs(HC-SDK-089): record independent review findings, limitations and risks"
+    },
+    {
+     "sha": "2f6231652fd4",
+     "type": "test",
+     "subject": "test(HC-SDK-095, HC-SDK-089): regenerate registers, traceability and test inventory from the final run"
     }
    ],
    "implementation_paths": [
+    "samples/reference_api/TRACEABILITY.md",
     "src/koras_health_connect/providers/catalog.py",
     "tooling/build_registers.py",
     "tooling/gen_api_reference.py",
@@ -8053,6 +8079,11 @@
      "sha": "7a2260be3645",
      "type": "docs",
      "subject": "docs(HC-SDK-095): regenerate registers and evidence ledger for the rewritten history; remap cited commit SHAs"
+    },
+    {
+     "sha": "2f6231652fd4",
+     "type": "test",
+     "subject": "test(HC-SDK-095, HC-SDK-089): regenerate registers, traceability and test inventory from the final run"
     }
    ],
    "implementation_paths": [

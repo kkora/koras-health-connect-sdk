@@ -1,6 +1,6 @@
 # SDK-IMP-TESTS — Test inventory (generated)
 
-From `junit.xml`: {'passed': 938}. Feature-tagged tests by layer (a test may map to several features):
+From `junit.xml`: {'passed': 939}. Feature-tagged tests by layer (a test may map to several features):
 
 | Layer | Feature-tagged tests |
 |---|---|
@@ -10,14 +10,14 @@ From `junit.xml`: {'passed': 938}. Feature-tagged tests by layer (a test may map
 | integration | 6 |
 | reference_api | 44 |
 | security | 69 |
-| unit | 740 |
+| unit | 741 |
 
 | Feature | Executed | Passed |
 |---|---|---|
 | HC-SDK-001 | 5 | 5 |
 | HC-SDK-002 | 31 | 31 |
 | HC-SDK-003 | 31 | 31 |
-| HC-SDK-004 | 37 | 37 |
+| HC-SDK-004 | 38 | 38 |
 | HC-SDK-005 | 5 | 5 |
 | HC-SDK-006 | 4 | 4 |
 | HC-SDK-007 | 31 | 31 |
@@ -87,7 +87,7 @@ From `junit.xml`: {'passed': 938}. Feature-tagged tests by layer (a test may map
 | HC-SDK-071 | 6 | 6 |
 | HC-SDK-072 | 7 | 7 |
 | HC-SDK-073 | 17 | 17 |
-| HC-SDK-074 | 32 | 32 |
+| HC-SDK-074 | 33 | 33 |
 | HC-SDK-075 | 14 | 14 |
 | HC-SDK-076 | 7 | 7 |
 | HC-SDK-077 | 5 | 5 |
