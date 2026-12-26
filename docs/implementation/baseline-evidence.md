@@ -22,7 +22,12 @@
    compares Windows `\` paths with POSIX paths, and `LICENSE` (pre-dating the planning package) is unregistered.
 3. On a temporary copy in which only those two expressions are made portable: **18/18 checks pass, 123 registered files.**
 
-These are validator portability defects, not planning-content defects. The original validator is preserved byte-for-byte;
-`tooling/validate_baseline.py` reproduces runs 2 and 3 on demand. The planning-only assertions (no `src/`, all
+**Correction 2026-12-26.** The missing `LICENSE` entry was a real gap in the document register, not a validator defect. It
+is now [registered](../governance/document-register.md), together with every document added since. With that one row added
+to the baseline export, the unmodified validator passes on macOS and Linux: **18/18 checks, 124 registered files.** Without
+it, the commit `d16e931` itself keeps failing, because history is not rewritten.
+
+The encoding and path-separator problems are validator portability defects. The original validator is preserved
+byte-for-byte; `tooling/validate_baseline.py` reproduces runs 2 and 3 and the corrected run on demand. The planning-only assertions (no `src/`, all
 features NOT_STARTED) remain true of the baseline commit and are intentionally not re-asserted against the implementation
 branch; implementation conformance is checked by `tooling/validate_implementation.py`.

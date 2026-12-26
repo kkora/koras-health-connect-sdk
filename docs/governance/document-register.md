@@ -127,5 +127,89 @@ Proposed 0.1. Responsible owner: kkora; independent reviewer to be assigned by o
 | SDK-DATA-004 | [Dependency order](../../planning/topological-order.txt) | 95 nodes |
 | SDK-VAL-001 | [Structural validation tool](../../planning/validate_plan.py) | Planning utility |
 | SDK-VAL-002 | [Structural validation results](../../planning/validation-report.md) | Generated |
+| SDK-LIC-001 | [Apache License 2.0](../../LICENSE) | In force |
 
-**Registered items:** 123 (includes 95 individual feature specifications, all planning documents and structured validation/traceability files).
+**Planning package:** 124 items: 123 files listed when the package was written, including the 95 feature specifications,
+and `LICENSE`, which is older than the package and was missing from this register until 2026-12-26.
+
+## Documents added during implementation
+
+Added on 2026-12-26. Being listed here is not approval. `python tooling/validate_implementation.py` checks that every
+document is listed exactly once.
+
+| ID | Path and title | Upkeep |
+|---|---|---|
+| — | [Repository instructions for humans and coding agents](../../AGENTS.md) | Maintained |
+| — | [Changelog](../../CHANGELOG.md) | Maintained |
+| — | [Contributing](../../CONTRIBUTING.md) | Maintained |
+| — | [Attribution notices](../../NOTICE) | Maintained |
+| — | [Security policy](../../SECURITY.md) | Maintained |
+| — | [KORAS Health Connect SDK — developer guide](../guide/README.md) | Maintained |
+| — | [Adopting the SDK in a consuming product](../guide/adoption.md) | Maintained |
+| — | [API reference (generated)](../guide/api-reference.md) | Generated |
+| — | [Configuration and initialization (HC-SDK-084)](../guide/configuration.md) | Maintained |
+| — | [Consent and policy (HC-SDK-022, 074, 082)](../guide/consent-and-policy.md) | Maintained |
+| — | [Error codes (generated)](../guide/errors.md) | Generated |
+| — | [Offline file import (HC-SDK-012..015)](../guide/file-import.md) | Maintained |
+| — | [Getting started](../guide/getting-started.md) | Maintained |
+| — | [Privacy, AI disclosure and data rights (HC-SDK-070..081)](../guide/privacy-and-ai.md) | Maintained |
+| — | [Provider account and API setup guide (PDF)](../guide/provider-onboarding/KORAS-Health-Connect-SDK-Provider-Account-and-API-Setup-Guide.pdf) | Maintained |
+| — | [Provider onboarding](../guide/provider-onboarding/README.md) | Maintained |
+| — | [Credential requirements](../guide/provider-onboarding/credential-requirements.md) | Maintained |
+| — | [Provider capability matrix](../guide/provider-onboarding/postman/CAPABILITY-MATRIX.md) | Maintained |
+| — | [KORAS provider onboarding: Postman package](../guide/provider-onboarding/postman/IMPORT-GUIDE.md) | Maintained |
+| — | [Onboarding status tracker (five dimensions)](../guide/provider-onboarding/postman/ONBOARDING-STATUS.md) | Maintained |
+| — | [Provider registration walkthrough (Postman edition)](../guide/provider-onboarding/postman/PROVIDER-REGISTRATION.md) | Maintained |
+| — | [Postman test results log (template)](../guide/provider-onboarding/postman/TEST-RESULTS-LOG.md) | Maintained |
+| — | [Postman Local Vault setup](../guide/provider-onboarding/postman/VAULT-SETUP.md) | Maintained |
+| — | [Provider activation checklist](../guide/provider-onboarding/provider-activation-checklist.md) | Maintained |
+| — | [Provider onboarding tracker](../guide/provider-onboarding/provider-onboarding-tracker.md) | Maintained |
+| — | [Provider account and API setup guide (HTML)](../guide/provider-onboarding/setup-guide.html) | Maintained |
+| — | [Providers and status labels](../guide/providers.md) | Maintained |
+| — | [Synchronization (HC-SDK-051..060)](../guide/synchronization.md) | Maintained |
+| — | [Versioning and compatibility policy (HC-SDK-091, HC-SDK-095)](../guide/versioning.md) | Maintained |
+| SDK-IMP-001 | [SDK-IMP-001 — Implementation master plan](../implementation/README.md) | Maintained |
+| — | [End-to-end acceptance run (local)](../implementation/acceptance-run.md) | Maintained |
+| ADR-001 | [ADR-001 — Python-first reference SDK, Python 3.12+](../implementation/adr/ADR-001-python-reference-sdk.md) | Maintained |
+| ADR-002 | [ADR-002 — Minimal dependency policy](../implementation/adr/ADR-002-dependency-policy.md) | Maintained |
+| ADR-003 | [ADR-003 — Typed contracts and versioned JSON Schema](../implementation/adr/ADR-003-contracts-and-schemas.md) | Maintained |
+| ADR-004 | [ADR-004 — Canonical units and time](../implementation/adr/ADR-004-units-and-time.md) | Maintained |
+| ADR-005 | [ADR-005 — Fail-closed policy engine and sealed adapter reads](../implementation/adr/ADR-005-fail-closed-policy-and-sealed-reads.md) | Maintained |
+| ADR-006 | [ADR-006 — FIT import deferred pending licence review](../implementation/adr/ADR-006-fit-decoder.md) | Maintained |
+| ADR-007 | [ADR-007 — Bounded, offline parsing](../implementation/adr/ADR-007-safe-parsing.md) | Maintained |
+| ADR-008 | [ADR-008 — Checkpoint advancement only after durable acknowledgment](../implementation/adr/ADR-008-checkpoint-after-ack.md) | Maintained |
+| ADR-009 | [ADR-009 — OAuth orchestration over an injected transport](../implementation/adr/ADR-009-oauth-orchestration.md) | Maintained |
+| ADR-010 | [ADR-010 — Provider catalog and activation model](../implementation/adr/ADR-010-provider-activation.md) | Maintained |
+| ADR-011 | [ADR-011 — Native bridge contracts](../implementation/adr/ADR-011-native-bridges.md) | Maintained |
+| ADR-012 | [ADR-012 — Optional reference API and Postman collection](../implementation/adr/ADR-012-reference-api-and-postman.md) | Maintained |
+| ADR-013 | [ADR-013 — Evidence, status and validators](../implementation/adr/ADR-013-evidence-and-status.md) | Maintained |
+| ADR-014 | [ADR-014 — Pseudonymous scope references in audit and telemetry](../implementation/adr/ADR-014-audit-pseudonymization.md) | Maintained |
+| ADR-015 | [ADR-015 — Record origin policy for on-device sources](../implementation/adr/ADR-015-record-origin-policy.md) | Maintained |
+| — | [Android Health Connect device test (HC-SDK-004)](../implementation/android-device-test.md) | Maintained |
+| SDK-IMP-BASE | [SDK-IMP-BASE — Baseline evidence (pre-implementation)](../implementation/baseline-evidence.md) | Maintained |
+| SDK-IMP-DAG | [SDK-IMP-DAG — Dependency graph (generated)](../implementation/dependency-graph.md) | Generated |
+| SDK-IMP-GATES | [SDK-IMP-GATES — Execution gate register (implementation view)](../implementation/execution-gates.md) | Maintained |
+| SDK-IMP-REG | [SDK-IMP-REG — Feature implementation register (generated)](../implementation/feature-register.md) | Generated |
+| — | [Final implementation report (pre-push)](../implementation/final-report.md) | Maintained |
+| — | [FIT format licensing review (HC-SDK-012)](../implementation/fit-licensing.md) | Maintained |
+| SDK-IMP-LIM | [SDK-IMP-LIM — Known limitations register](../implementation/known-limitations.md) | Maintained |
+| SDK-IMP-002 | [SDK-IMP-002 — Planning baseline reconciliation](../implementation/plan-reconciliation.md) | Maintained |
+| — | [Postman / Newman run (local)](../implementation/postman-report.md) | Maintained |
+| SDK-IMP-PROV | [SDK-IMP-PROV — Provider capability and compliance matrix](../implementation/provider-compliance-matrix.md) | Maintained |
+| — | [Provider integration report](../implementation/provider-integration-report.md) | Maintained |
+| — | [Review log](../implementation/review-log.md) | Maintained |
+| SDK-IMP-RISK | [SDK-IMP-RISK — Implementation risk register](../implementation/risk-register.md) | Maintained |
+| SDK-IMP-AUTH | [SDK-IMP-AUTH — Standing authorization for local engineering execution](../implementation/standing-authorization.md) | Maintained |
+| — | [Strava and Oura policy review (HC-SDK-002, HC-SDK-007)](../implementation/strava-oura-policy-decision.md) | Maintained |
+| SDK-IMP-TDR | [SDK-IMP-TDR — Technical decision register](../implementation/technical-decisions.md) | Maintained |
+| SDK-IMP-TESTS | [SDK-IMP-TESTS — Test inventory (generated)](../implementation/test-inventory.md) | Generated |
+| — | [Legal and privacy documents](../legal/README.md) | Maintained |
+| — | [Data handling policy](../legal/data-handling-policy.md) | Maintained |
+| — | [Data retention and deletion](../legal/data-retention-and-deletion.md) | Maintained |
+| — | [Privacy compliance checklist](../legal/privacy-compliance-checklist.md) | Maintained |
+| — | [Privacy Policy — KORAS Health Connect Dev and the KORAS Health Connect SDK](../legal/privacy-policy.md) | Maintained |
+| — | [Provider privacy requirements](../legal/provider-privacy-requirements.md) | Maintained |
+| — | [Native bridges (HC-SDK-003, HC-SDK-004, HC-SDK-010)](../../mobile/README.md) | Maintained |
+| — | [Samples (synthetic and offline only)](../../samples/README.md) | Maintained |
+| — | [Reference API (local, synthetic only)](../../samples/reference_api/README.md) | Maintained |
+| — | [Reference API endpoint-to-feature traceability](../../samples/reference_api/TRACEABILITY.md) | Generated |
