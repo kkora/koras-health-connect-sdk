@@ -2,10 +2,10 @@
  "environment": {
   "python": "3.12.10",
   "platform": "macOS-27.0-arm64-arm-64bit",
-  "generated_at": "2026-12-26T15:39:08+00:00",
-  "git_head": "a99d36a983ad",
+  "generated_at": "2026-12-26T16:59:48+00:00",
+  "git_head": "ed4a780fb787",
   "junit": {
-   "timestamp": "2026-12-26T10:39:00.955294-05:00",
+   "timestamp": "2026-12-26T11:59:40.881145-05:00",
    "totals": {
     "passed": 940
    },
@@ -764,6 +764,26 @@
      "sha": "a99d36a983ad",
      "type": "docs",
      "subject": "docs(HC-SDK-004): record all 19 phone tests, the closure review and the remaining approvals"
+    },
+    {
+     "sha": "ccd4ac13f0c6",
+     "type": "test",
+     "subject": "test(HC-SDK-004): regenerate registers and test inventory"
+    },
+    {
+     "sha": "c37a10e36488",
+     "type": "test",
+     "subject": "test(HC-SDK-004): format the catalog test"
+    },
+    {
+     "sha": "fb3522a49402",
+     "type": "docs",
+     "subject": "docs(HC-SDK-004): name the Java version of the last Android run"
+    },
+    {
+     "sha": "ed4a780fb787",
+     "type": "docs",
+     "subject": "docs(HC-SDK-004): record the seven passed phone retests and clear the retest blocker"
     }
    ],
    "implementation_paths": [
