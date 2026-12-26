@@ -186,6 +186,7 @@ document is listed exactly once.
 | ADR-014 | [ADR-014 — Pseudonymous scope references in audit and telemetry](../implementation/adr/ADR-014-audit-pseudonymization.md) | Maintained |
 | ADR-015 | [ADR-015 — Record origin policy for on-device sources](../implementation/adr/ADR-015-record-origin-policy.md) | Maintained |
 | — | [Android Health Connect device test (HC-SDK-004)](../implementation/android-device-test.md) | Maintained |
+| — | [iPhone HealthKit device test (HC-SDK-003)](../implementation/iphone-device-test.md) | Maintained |
 | SDK-IMP-BASE | [SDK-IMP-BASE — Baseline evidence (pre-implementation)](../implementation/baseline-evidence.md) | Maintained |
 | SDK-IMP-DAG | [SDK-IMP-DAG — Dependency graph (generated)](../implementation/dependency-graph.md) | Generated |
 | SDK-IMP-GATES | [SDK-IMP-GATES — Execution gate register (implementation view)](../implementation/execution-gates.md) | Maintained |

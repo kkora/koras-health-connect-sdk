@@ -164,3 +164,22 @@ provider policy and status. This does not replace a review by an independent per
 **The two backend limitations** (L-20 and L-21): the implementation reviewer found that both are consumer duties that follow from
 what Health Connect reports. They do not break isolation and do not block the SDK feature. Any backend that uses the bridge must
 implement them before it is accepted.
+
+## HC-SDK-003 source selection and change tracking review (2026-12-26)
+
+An AI reviewer that had not written the code read the change before it was committed. This is not the independent acceptance
+review, which is still open.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| Limited history sharing (iOS 27) was not noticed; sharing more later would have skipped the older records | HIGH | Fixed: `readableFrom`, and a resync when it moves back; the first part is confirmed in the simulator |
+| The anchor could move past samples written while reading was switched off | HIGH | Fixed: only a readable sample of another selected app or device moves it. One case remains and is in ADR-015 |
+| Test app: a type that was switched off was still read by change tracking | MEDIUM | Fixed; checked in the simulator. `stop` is now public |
+| Records whose delivery was never confirmed had no age limit | MEDIUM | Fixed: the 30 days count from the start |
+| Change tracking queried sources that HealthKit does not list | MEDIUM | Fixed: `sourceNotFound` without a query |
+| Quiet types lost tracking every 30 days | MEDIUM | Fixed: a readable sample in the window renews it |
+| Calls for two types from the same tracking value lose data | MEDIUM | Documented in the code and the guide |
+| Reading switched off between two pages looked like a complete read | MEDIUM | Fixed: `sourceNotFound` on the later page |
+| `com.apple.health` changed its meaning but the bridge kept its version | LOW | Fixed: bridge version 0.3.0; no bridge was ever released |
+| The number of withheld apps could be too low; one comment was wrong | LOW | Fixed |
+| Unclear whether HealthKit filters deletions, and whether a new anchor still returns them | — | Measured in the simulator: it filters neither by source nor by date, and a new anchor returns them |

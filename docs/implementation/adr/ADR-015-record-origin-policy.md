@@ -19,8 +19,9 @@ held provider data could have entered through a phone without anyone noticing.
 4. The bridges apply the same rule on the device, so refused health data never leaves it. The receiver does not trust
    that and checks again.
 5. The accepted origin is kept in the record's lineage (`origin:<id>`).
-6. Apple names its own sources `com.apple.health.<device UUID>`. The UUID identifies a device, so both the bridge and the
-   receiver remove it.
+6. Apple names its own sources `com.apple.health.<device UUID>`. The UUID identifies a device and never leaves it
+   (changed 2026-12-26; point 10). `com.apple.health`, in any spelling, now means only the Health app, whose values are
+   typed in by hand.
 7. Only plain ASCII identifiers are valid, which rules out look-alike letters and invisible characters. The receiver
    stores one lower-case spelling.
 8. The phone's own records, such as its step counter, need an explicit choice (added 2026-12-26). Android names that
@@ -43,6 +44,27 @@ held provider data could have entered through a phone without anyone noticing.
      included, are then in the app's memory for a moment. They are counted and dropped before mapping, and the consent
      text has to say so.
    - On the receiver, `HandoffResult.deletes(record)` matches a notice only within the same tenant, subject and source.
+10. On iOS the user chooses the sources (added 2026-12-26).
+    - `discoverSources` lists who wrote the requested types, once read access was requested. Sources on hold are counted, never
+      offered. A `HealthSource` comes only from HealthKit, so none can be built from a name or a prefix.
+    - Only `com.apple.health.` followed by exactly one UUID counts as an Apple device. HealthKit does not say whether it is an
+      iPhone or a Watch, so the user decides by the name shown on the screen.
+    - Queries are limited to the chosen sources, and every sample's source is checked again. If nothing is chosen, or HealthKit
+      does not list the choice, no sample is requested. Values typed in under a device's name are refused.
+    - A device's records leave with the label `com.apple.health.source-<16 hex digits>`, a hash of tenant, subject and
+      identifier. Two devices therefore stay apart, while the label does not show the identifier or that two people share a
+      device. The receiver admits labels through the entry `com.apple.health.source` or one full label. It refuses the raw
+      form, because dropping the UUID would merge different devices into one origin.
+    - The label is a pseudonym, not anonymous: treat it as personal data.
+11. Change tracking on iOS follows point 9, with one HealthKit anchor per type (added 2026-12-26).
+    - HealthKit reports deletions of every app and any date, whatever the query asks for (seen on iOS 27.3, not documented). It
+      gives only an ID. The IDs of delivered records are the only filter, and the consent text should say that the app receives
+      such IDs.
+    - While reading is switched off, HealthKit answers as if nothing had changed. The anchor therefore moves only after a sample
+      of a selected source, other than the app's own, was seen. If none is seen for 30 days, tracking ends. The 30 days are our
+      choice, because Apple says only that deletion notices can disappear at any time.
+    - From iOS 27 on, a user can share only recent history. The bridge reports where it starts (`readableFrom`) and ends
+      tracking if the user later shares more.
 
 ## Compatibility
 
@@ -80,8 +102,8 @@ provider approves one of these uses but not another, the gate must be split befo
   phone or component wrote them.
 - Android recommends aggregated reads for steps. The bridge reads single records, so that each one keeps its origin.
   Totals can therefore differ from the Health Connect app.
-- On iOS, deletion notices can still include IDs of records from refused apps, because HealthKit reports only an ID and
-  the Swift bridge does not track delivered records. They cannot match anything the consumer stored.
-- If access is removed and granted again before the app next reads changes, the bridge cannot notice it.
+- On Android, the bridge cannot notice that access was removed and granted again before the app next reads changes.
+- An iOS app that writes samples itself and selects itself together with other sources can miss changes: if a full page holds
+  only its own samples while reading is switched off, the anchor still has to move on.
 - The writing app is reported by the operating system. The SDK cannot verify it independently.
 - `source_id` and lineage stay on normalized records, but policy cannot follow data once the consumer has stored it.
