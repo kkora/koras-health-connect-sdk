@@ -2,14 +2,14 @@
  "environment": {
   "python": "3.12.10",
   "platform": "macOS-27.0-arm64-arm-64bit",
-  "generated_at": "2026-12-25T23:27:02+00:00",
-  "git_head": "483614274446",
+  "generated_at": "2026-12-26T15:39:08+00:00",
+  "git_head": "a99d36a983ad",
   "junit": {
-   "timestamp": "2026-12-25T18:26:58.603329-05:00",
+   "timestamp": "2026-12-26T10:39:00.955294-05:00",
    "totals": {
-    "passed": 938
+    "passed": 940
    },
-   "file": "junit.xml"
+   "file": "build/test-results/junit.xml"
   }
  },
  "features": [
@@ -57,13 +57,13 @@
    "name": "Android Health Connect integration",
    "wave": "W5",
    "domain": "Provider connectivity",
-   "technical_implementation": "BLOCKED_ENVIRONMENT",
+   "technical_implementation": "BLOCKED_EXTERNAL_PERMISSION",
    "test_execution": "TESTED_LOCAL",
-   "external_permission": "BLOCKED_ENVIRONMENT",
-   "external_reason": "Compiled and emulator-tested; no physical-device test or Play health-apps declaration",
+   "external_permission": "BLOCKED_EXTERNAL_PERMISSION",
+   "external_reason": "Bridge finished and phone-tested by the owner; no approved source policy, no Play health-apps declaration",
    "formal_acceptance": "NOT_ACCEPTED",
    "distribution_readiness": "NOT_READY",
-   "final_status": "BLOCKED_ENVIRONMENT"
+   "final_status": "BLOCKED_EXTERNAL_PERMISSION"
   },
   {
    "id": "HC-SDK-005",

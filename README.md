@@ -39,7 +39,7 @@ runs fully offline by default.
   revocation are policy-gated.
 - **Native bridge contract**: a signed, replay-protected handoff envelope for HealthKit, Health Connect and
   Samsung Health, with a Python receiver. The [Swift and Kotlin bridges](mobile/README.md) are tested in a simulator
-  and an emulator, not on physical devices. The Samsung part has never run against Samsung's SDK.
+  and an emulator. Only Health Connect has been [tested on a phone](docs/implementation/android-device-test.md), by hand. The Samsung part has never run against Samsung's SDK.
 
 **Out of scope:** diagnosis, treatment or coaching algorithms; hosted storage, schedulers or billing; writing to
 provider platforms; MCP or AI-SDK dependencies in the core package. Your product owns storage, consent issuance,

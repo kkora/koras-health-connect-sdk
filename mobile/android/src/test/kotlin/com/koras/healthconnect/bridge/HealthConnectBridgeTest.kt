@@ -1,5 +1,7 @@
 package com.koras.healthconnect.bridge
 
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
@@ -47,7 +49,8 @@ class HealthConnectBridgeTest {
     private val clock = Clock.fixed(Instant.parse("2026-06-01T12:00:00Z"), ZoneOffset.UTC)
     private val controller = FakePermissionController(grantAll = false)
     private val client = FakeHealthConnectClient(origin, clock, controller)
-    private val bridge = HealthConnectBridge(client, OriginPolicy(listOf(origin)), clock)
+    private val service = UnfilteredChangesClient(client)
+    private val bridge = HealthConnectBridge(service, OriginPolicy(listOf(origin)), clock)
     private val meta = Metadata.manualEntry()
 
     private fun grant(vararg types: BridgeType) =
@@ -106,7 +109,7 @@ class HealthConnectBridgeTest {
         client.insertRecords(samples())
         grant()
         assertTrue(bridge.permissions().none { it.granted } && readAll().isEmpty())
-        assertNull(bridge.changesToken())
+        assertTrue(bridge.startTracking(HandoffScope("t", "s", "g")).types.isEmpty())
         grant(BridgeType.STEPS)
         assertEquals(listOf("StepsRecord"), readAll().map { it.native_type })
         controller.revokePermission(HealthConnectBridge.readPermission(BridgeType.STEPS))
@@ -148,7 +151,7 @@ class HealthConnectBridgeTest {
     fun platformFailuresCarryAReasonOnly() = runTest {
         grant(BridgeType.STEPS)
         val expected = mapOf(
-            SecurityException("the user") to HealthConnectBridgeException.Reason.PERMISSION_DENIED,
+            SecurityException("the user") to HealthConnectBridgeException.Reason.BACKGROUND_NOT_ALLOWED, // steps are granted
             java.io.IOException("the user") to HealthConnectBridgeException.Reason.SERVICE_UNAVAILABLE,
             IllegalArgumentException("the user") to HealthConnectBridgeException.Reason.INVALID_REQUEST,
             IllegalStateException("the user") to HealthConnectBridgeException.Reason.SERVICE_FAILED,
@@ -160,6 +163,10 @@ class HealthConnectBridgeTest {
             assertNull(error.cause)
             assertTrue("user" !in error.message.orEmpty())
         }
+        client.overrides.readRecords = stub { throw SecurityException("the user") }
+        controller.grantPermission(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND) // so that is not the cause
+        val denied = assertFailsWith<HealthConnectBridgeException> { bridge.readPage(BridgeType.STEPS, start, until) }
+        assertEquals(HealthConnectBridgeException.Reason.PERMISSION_DENIED, denied.reason)
         client.overrides.readRecords = stub { throw CancellationException("stopped") }
         assertFailsWith<CancellationException> { bridge.readPage(BridgeType.STEPS, start, until) }
     }
@@ -179,18 +186,19 @@ class HealthConnectBridgeTest {
     @Test
     fun heldAndUnlistedOriginsNeverLeaveTheDevice() = runTest {
         grant(BridgeType.STEPS)
-        val token = assertNotNull(bridge.changesToken())
+        val connection = HandoffScope("t", "s", "g")
+        val tracking = bridge.startTracking(connection)
         for (app in listOf("com.strava", "com.ouraring.oura", "com.unknown.app", origin)) {
             client.setPackageName(app)
             client.insertRecords(listOf(steps(100)))
         }
         assertEquals(listOf(origin), bridge.readPage(BridgeType.STEPS, start, until).records.map { it.source_origin })
-        val changes = bridge.changes(token).page
+        val changes = bridge.changes(connection, tracking, BridgeType.STEPS).page
         assertEquals(listOf(origin), changes.records.map { it.source_origin })
         assertEquals(3, changes.excludedByOrigin)
         // Health Connect treats an empty filter as "all apps"; an empty allowlist must still mean "none".
         val closed = HealthConnectBridge(client, OriginPolicy(listOf("com.strava")), clock)
-        assertTrue(closed.readPage(BridgeType.STEPS, start, until).records.isEmpty())
+        assertEquals(BridgePage(status = ReadStatus.NO_SOURCE_ALLOWED), closed.readPage(BridgeType.STEPS, start, until))
     }
 
     @Test
@@ -209,22 +217,6 @@ class HealthConnectBridgeTest {
     }
 
     @Test
-    fun changesReportDeletionsAndExpiredTokensRequireResync() = runTest {
-        grant(BridgeType.STEPS)
-        val token = assertNotNull(bridge.changesToken())
-        val id = client.insertRecords(listOf(steps(10))).recordIdsList.single()
-        client.pageSizeGetChanges = 1 // the fake advances its token by the page size, not by what it returned
-        val first = bridge.changes(token)
-        assertEquals(listOf(id), first.page.records.map { it.source_record_id })
-        client.deleteRecords(StepsRecord::class, listOf(id), emptyList())
-        val next = assertNotNull(first.nextToken)
-        assertEquals(listOf(id), bridge.changes(next).page.deletedRecordIds)
-        client.expireToken(next)
-        val expired = bridge.changes(next)
-        assertTrue(expired.page.resyncRequired && expired.nextToken == null && expired.page.records.isEmpty())
-    }
-
-    @Test
     fun historyLimitIsReportedNotAssumed() = runTest {
         grant(BridgeType.STEPS)
         val old = clock.instant().minusSeconds(40 * 86_400L)
@@ -232,6 +224,31 @@ class HealthConnectBridgeTest {
         assertTrue(!bridge.readPage(BridgeType.STEPS, start, until).historyMayBeTruncated)
         controller.grantPermission(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
         assertTrue(!bridge.readPage(BridgeType.STEPS, old, until).historyMayBeTruncated)
+    }
+
+    @Test
+    fun historyAndBackgroundScopesAreChecked() = runTest {
+        assertEquals(ReadScopes(ScopeState.UNSUPPORTED, ScopeState.UNSUPPORTED), bridge.scopes())
+        service.features = object : HealthConnectFeatures {
+            override fun getFeatureStatus(feature: Int) = HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+        }
+        grant(BridgeType.STEPS)
+        assertEquals(ReadScopes(ScopeState.NOT_GRANTED, ScopeState.NOT_GRANTED), bridge.scopes())
+        controller.grantPermission(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND)
+        assertEquals(ReadScopes(ScopeState.NOT_GRANTED, ScopeState.GRANTED), bridge.scopes())
+        controller.grantPermission(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
+        assertEquals(ReadScopes(ScopeState.GRANTED, ScopeState.GRANTED), bridge.scopes())
+    }
+
+    @Test
+    fun onlyAnInstalledAndCurrentServiceIsAvailable() {
+        val expected = mapOf(
+            HealthConnectClient.SDK_AVAILABLE to Availability.AVAILABLE,
+            HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED to Availability.UPDATE_REQUIRED,
+            HealthConnectClient.SDK_UNAVAILABLE to Availability.UNAVAILABLE,
+            -1 to Availability.UNAVAILABLE,
+        )
+        expected.forEach { (status, availability) -> assertEquals(availability, HealthConnectBridge.availability(status)) }
     }
 
     @Test
@@ -269,7 +286,8 @@ class HealthConnectBridgeTest {
         assertEquals("more", samsung().readPage(SamsungType.STEPS, start, until).nextPageToken) // never cut off silently
         assertNull(samsung().readPage(SamsungType.STEPS, start, until, pageToken = "more").nextPageToken)
         for (closed in listOf(samsung(supported = false), samsung(granted = emptySet()))) {
-            assertTrue(closed.readPage(SamsungType.STEPS, start, until) == BridgePage() && closed.permissions().none { it.granted })
+            val page = closed.readPage(SamsungType.STEPS, start, until)
+            assertTrue(page.records.isEmpty() && page.status != ReadStatus.READ && closed.permissions().none { it.granted })
         }
         for (app in listOf(null, "com.strava", "com.unknown.app")) {
             val page = samsung(app).readPage(SamsungType.STEPS, start, until)

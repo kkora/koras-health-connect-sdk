@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "koras-health-connect-bridge"
-include(":testapp")
+include(":testapp", ":testwriter")

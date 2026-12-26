@@ -16,6 +16,7 @@ from koras_health_connect.core.errors import (
     PolicyDeniedError,
 )
 from koras_health_connect.mobile import NativeHandoffReceiver, sign_envelope
+from koras_health_connect.mobile.handoff import HandoffResult
 from koras_health_connect.models import ActivityRecord, WellnessObservation
 from koras_health_connect.privacy.consent import ConsentGrant
 from koras_health_connect.privacy.source_policy import PolicyRegistry, SourcePolicy, SourceStatus, builtin_policies
@@ -241,7 +242,8 @@ def test_native_sources_never_bundle_vendor_binaries():
     files = [p for p in root.rglob("*") if p.is_file() and not generated & set(p.relative_to(root).parts)]
     assert files and not any(p.suffix in (".aar", ".jar", ".so", ".framework", ".xcframework", ".a") for p in files)
     readme = (root / "README.md").read_text(encoding="utf-8")
-    assert "not been tested on a physical device" in " ".join(readme.split()) and "not bundled" in readme
+    assert "The other bridges have **not been tested on a physical device**" in " ".join(readme.split())
+    assert "not bundled" in readme
 
 
 # --- automated review regressions: freshness, replay, gating of non-record content, per-category grant ---
@@ -565,3 +567,45 @@ def test_odd_signatures_and_deep_nesting_raise_typed_errors():
     deep = b"[" * 200_000
     with pytest.raises(ContractValidationError):
         rx.receive(ctx(source="android_health_connect"), deep, sign_envelope(deep, KEY))
+
+
+@pytest.mark.feature("HC-SDK-004", "HC-SDK-074")
+def test_native_phone_records_need_the_phone_label_and_lose_their_identifier():
+    sdk, default = env("android_health_connect")
+    platform, _, hr = PLATFORMS[1].values[:3]
+    phone = "com.android.healthconnect.phone"
+    chosen = NativeHandoffReceiver(sdk, KEY, allowed_origins=[phone])
+    for sent in (phone, phone + ".synthetic0000"):  # the bridge sends the label; the longer form is a second line
+        refused = send(default, "android_health_connect", _with_origin(platform, hr, sent))
+        assert refused.records == () and refused.issues[0].code == "ORIGIN_NOT_ALLOWED"
+        (rec,) = send(chosen, "android_health_connect", _with_origin(platform, hr, sent)).records
+        assert rec.provenance.lineage[0].note == f"origin:{phone}"
+    for other in ("android", phone + "x"):
+        assert send(chosen, "android_health_connect", _with_origin(platform, hr, other)).records == ()
+
+
+@pytest.mark.feature("HC-SDK-004", "HC-SDK-074", "HC-SDK-079")
+def test_a_deletion_notice_covers_only_the_same_connection():
+    sdk, rx = env("android_health_connect")
+    platform, _, hr, steps, run = PLATFORMS[1].values
+    stored = send(rx, "android_health_connect", envelope(platform, hr, steps, run)).records[0]
+
+    def at(record_id, **changes):
+        provenance = stored.provenance.model_copy(
+            update={
+                "source_record_id": f"{platform}:{record_id}",
+                "source_id": changes.pop("source_id", "android_health_connect"),
+            }
+        )
+        return stored.model_copy(update={"provenance": provenance, **changes})
+
+    payload = envelope(platform, hr, steps, run, records=[], deleted_record_ids=["a1"])
+    out = send(rx, "android_health_connect", payload)
+    assert out.deletes(at("a1")) and out.deletes(at("a1/0")) and out.deletes(at("a1/12"))
+    assert not out.deletes(at("a10")) and not out.deletes(at("b1")) and not out.deletes(at("x/a1"))
+    assert not out.deletes(at("a1", source_id="samsung_health"))
+    for field in ("tenant_id", "subject_id"):
+        assert not out.deletes(at("a1", scope=stored.scope.model_copy(update={field: "someone-else"})))
+    assert not HandoffResult(platform=platform, deleted_source_record_ids=out.deleted_source_record_ids).deletes(
+        at("a1")
+    )

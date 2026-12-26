@@ -122,3 +122,45 @@ and OAuth code were not changed on this branch.
 | The order of token, read and resync, and the scope of an iOS anchor, were not documented | LOW | Documented |
 | The iOS timeout depends on HealthKit reacting to cancellation | LOW | Documented in the code; not proven either way |
 | Deletion notices can contain IDs of records from refused apps | INFO | Documented in ADR-015: platforms do not name the app |
+
+## Android change tracking (2026-12-26)
+
+An AI reviewer that had not written the code read the change before it was committed. This is not the independent
+acceptance review.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| A record deleted and written again under the same ID was reported as deleted, and its later deletion was lost | HIGH | Fixed; confirmed against the real service on an emulator |
+| Deletions during a gap in tracking are not found for records older than the window that is read again | MEDIUM | Documented in the native guide: read a longer window or delete them |
+| After permission was lost and granted again, the backend got no resync signal | MEDIUM | Fixed: an untracked type reports `resyncRequired` |
+| A heart-rate series that spans two envelopes could lose samples when old ones are deleted | MEDIUM | Documented: delete old samples only when index 0 arrives |
+| Test app: rotating the screen while tracking starts kept an incomplete starting point | LOW | Fixed: tracking is kept only after every window was read |
+| A distance changed after a run was delivered produces no change for the run | INFO | Documented in the native guide |
+
+## HC-SDK-004 closure review (2026-12-26)
+
+Two AI reviewers that had not written the code read the branch: one for implementation and security, one for privacy,
+provider policy and status. This does not replace a review by an independent person, which is still open.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| After more than 30 days, Android may drop changes without reporting the token as expired, so deletions were lost silently | HIGH | Fixed after checking Android's source code: tracking older than 29 days ends with a resync. Not reproduced on a real service |
+| The deletion of a record was lost if the app stopped between sending it and saving its state | MEDIUM | Fixed in the guide: save before sending; regression test |
+| Restarting tracking forgot all records delivered before | MEDIUM | Fixed: their IDs are kept for the same connection and sources |
+| Background scope was never checked, and a refused background read looked like a missing permission | MEDIUM | Fixed: `scopes()` and `BACKGROUND_NOT_ALLOWED` |
+| The backend cannot see that a page belongs to a resync, or which window | MEDIUM | Documented (L-20): the app must send it. Candidate for a later handoff version |
+| The consent text did not say that other apps' changes are received and dropped | MEDIUM | Fixed in the test app, ADR-015 and the guide |
+| Status sources still named the phone test as the blocker | MEDIUM | Fixed: BLOCKED_EXTERNAL_PERMISSION in the register and catalog |
+| The phone record named no tested build | MEDIUM | Recorded as unknown; the later fixes are marked as not tested on the phone |
+| No approval of the phone test was on record | MEDIUM | The record says the owner did it and that it approves nothing else |
+| Heart-rate samples in several envelopes need processing in order | LOW | Documented (L-21) |
+| A deletion can match the same record from the person's second phone | LOW | Documented (L-23) |
+| One granted type without consent blocks all deletion notices | LOW | Fails closed on purpose; documented |
+| Tracking state only grows | LOW | Documented (L-22) |
+| The phone model was named, test dates differed, and texts omitted change tracking | LOW | Fixed |
+| Isolation from another app's deletions was shown only with a fake | INFO | Fixed: a second writing app on the emulator |
+| Mapped tests in the register are Python tests only | INFO | Kotlin, emulator and phone results are in the [device record](android-device-test.md) |
+
+**The two backend limitations** (L-20 and L-21): the implementation reviewer found that both are consumer duties that follow from
+what Health Connect reports. They do not break isolation and do not block the SDK feature. Any backend that uses the bridge must
+implement them before it is accepted.

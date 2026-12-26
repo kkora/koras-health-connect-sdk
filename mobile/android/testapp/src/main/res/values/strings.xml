@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">KORAS Bridge Test</string>
-    <string name="intro">Developer test app. Reads the last 7 days, read-only, and shows counts only. Nothing is stored or sent.</string>
+    <string name="intro">Developer test app. Reads the last 7 days, read-only, and shows counts only. If you start change tracking, it also counts later changes until you reset it or close the app. Nothing is stored or sent.</string>
     <string name="origin_hint">Allowed writing app (package name)</string>
+    <string name="native_source">Use native phone data source</string>
+    <string name="native_title">Read this phone\'s own data?</string>
+    <string name="native_consent">The test app will look up this phone as a source in Health Connect and count the records the phone itself recorded in the last 7 days, such as steps. If you start change tracking, it also counts records the phone adds, changes or deletes later. To find these, it briefly receives changes from other apps too and discards them. It only shows how many records there are. Record IDs stay in memory until you reset tracking or the app closes. Nothing is stored or sent. Clear the box to stop.</string>
+    <string name="native_agree">Agree</string>
+    <string name="native_decline">Cancel</string>
     <string name="request">Request selected permissions</string>
     <string name="read">Read selected types</string>
+    <string name="track_start">Start change tracking</string>
+    <string name="track_read">Read changes</string>
+    <string name="track_reset">Reset change tracking</string>
     <string name="seal">Sign a synthetic envelope</string>
     <string name="cleanup">Cleanup: Health Connect &gt; App permissions &gt; KORAS Bridge Test &gt; Remove all, then uninstall this app.</string>
-    <string name="rationale">This developer test app reads the health types you select, on this device only, to check that the KORAS bridge converts them correctly. It shows counts, never values. It has no network access, stores nothing and writes nothing to Health Connect. You can remove access at any time in Health Connect.</string>
+    <string name="rationale">This developer test app reads the health types you select, on this device only, to check that the KORAS bridge converts them correctly. If you agree, it also looks up this phone as a source. If you start change tracking, it follows later changes until you reset it or close the app. It shows counts, never values. It has no network access, stores nothing and writes nothing to Health Connect. You can remove access at any time in Health Connect.</string>
 </resources>

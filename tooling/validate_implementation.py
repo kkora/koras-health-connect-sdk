@@ -13,7 +13,8 @@ status-honesty and safety rules:
     catalog and the held-family check;
  5. every feature has at least one test carrying its feature marker;
  6. the core package imports no web framework, database, MCP library, AI SDK or HTTP client;
- 7. generated artifacts (JSON Schemas, public API snapshot, reference API/Postman files) are current.
+ 7. generated artifacts (JSON Schemas, public API snapshot, reference API/Postman files) are current;
+ 8. the document register lists every document exactly once and nothing that is missing.
 """
 
 from __future__ import annotations
@@ -168,6 +169,23 @@ def core_boundaries(r: Report) -> None:
     )
 
 
+def documents_registered(r: Report, root: Path = ROOT) -> None:
+    register_file = root / "docs" / "governance" / "document-register.md"
+    links = re.findall(r"\]\(([^)]+)\)", register_file.read_text(encoding="utf-8"))
+    listed = [(register_file.parent / link).resolve() for link in links]
+    found = [*(root / "docs").rglob("*"), *root.glob("*.md"), *(root / "samples").rglob("*.md")]
+    found += [root / name for name in ("LICENSE", "NOTICE", "mobile/README.md")]
+    documents = {p.resolve() for p in found if p.is_file() and not p.name.startswith(".")}
+
+    def names(paths: set[Path]) -> list[str]:
+        return sorted(p.relative_to(root.resolve()).as_posix() for p in paths)[:3]
+
+    unlisted, missing = documents - set(listed), {p for p in listed if not p.is_file()}
+    r.check(not unlisted, f"every document is registered{f' (unlisted: {names(unlisted)})' if unlisted else ''}")
+    r.check(not missing, f"registered documents exist{f' (missing: {names(missing)})' if missing else ''}")
+    r.check(len(listed) == len(set(listed)), "no document is registered twice")
+
+
 def generated_current(r: Report) -> None:
     for script, args in (
         ("tooling/export_schemas.py", ["--check"]),
@@ -195,6 +213,7 @@ def main() -> int:
     holds(r, rows)
     tests_tagged(r, rows)
     core_boundaries(r)
+    documents_registered(r)
     generated_current(r)
     for note in r.notes:
         print("NOTE", note)

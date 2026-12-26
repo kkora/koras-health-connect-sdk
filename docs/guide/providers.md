@@ -15,7 +15,7 @@ No live provider is enabled in this SDK. Status labels:
 | HC-SDK-001 | Garmin | Blocked — external permission |
 | HC-SDK-002 | Strava | Policy hold |
 | HC-SDK-003 | Apple HealthKit | Blocked — environment and permission |
-| HC-SDK-004 | Android Health Connect | Blocked — environment and permission |
+| HC-SDK-004 | Android Health Connect | Blocked — external permission |
 | HC-SDK-005 | Fitbit (Google Health API) | Blocked — external permission |
 | HC-SDK-006 | WHOOP | Blocked — external permission |
 | HC-SDK-007 | Oura | Policy hold |
@@ -37,6 +37,9 @@ receiver = NativeHandoffReceiver(sdk, key, allowed_origins={"com.example.tracker
 ```
 
 The list is empty by default, so nothing gets in until you decide. Strava and Oura apps cannot be listed.
+
+For records the Android phone made itself, such as steps, list `com.android.healthconnect.phone`. The app must also ask
+the user first ([how to](../../mobile/README.md#reading-the-android-phones-own-records)).
 
 ## Onboarding a provider
 

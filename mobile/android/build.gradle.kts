@@ -29,6 +29,7 @@ kotlin { compilerOptions { allWarningsAsErrors = true } }
 dependencies {
     api("androidx.health.connect:connect-client:1.1.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     testImplementation(kotlin("test-junit"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     // Google's fake client pins a pre-release connect-client; the tests must run against the stable one above.

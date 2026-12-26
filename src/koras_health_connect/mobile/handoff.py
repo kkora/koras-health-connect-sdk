@@ -24,7 +24,7 @@ The receiver:
 
 Series records (Health Connect ``HeartRateRecord``) arrive as one record per sample, with
 ``source_record_id`` = ``<record id>/<index>``. A deletion notice names the ``<record id>``, so a consumer must
-also delete every stored ID that starts with ``<record id>/``.
+also delete every stored ID that starts with ``<record id>/``. ``HandoffResult.deletes`` applies this rule.
 
 The build and device-test state of the native bridges is recorded in ``mobile/README.md``.
 """
@@ -44,7 +44,13 @@ from typing import Annotated, Any, Protocol
 from pydantic import Field, StringConstraints, ValidationError
 
 from koras_health_connect._version import __version__
-from koras_health_connect.abstractions.contracts import ContractModel, DataCategory, Operation, RequestContext
+from koras_health_connect.abstractions.contracts import (
+    ContractModel,
+    DataCategory,
+    Operation,
+    RecordScope,
+    RequestContext,
+)
 from koras_health_connect.core.client import HealthConnect
 from koras_health_connect.core.errors import (
     AuthorizationError,
@@ -176,6 +182,20 @@ class HandoffResult(ContractModel):
     issues: tuple[HandoffIssue, ...] = ()
     resync_required: bool = False
     next_page_token: str | None = None
+    #: Tenant and subject the envelope was accepted for.
+    scope: RecordScope | None = None
+
+    def deletes(self, record: CanonicalRecord) -> bool:
+        """Whether a deletion notice in this result covers ``record``.
+
+        A notice counts only for the same tenant, subject and source. It also covers the ``<record id>/<index>``
+        samples of a series. Use this instead of comparing IDs, so that one connection cannot delete another's data.
+        """
+        stored = record.provenance
+        if record.scope != self.scope or stored.source_id != SOURCE_FOR_PLATFORM[self.platform]:
+            return False
+        sid = stored.source_record_id or ""
+        return any(sid == notice or sid.startswith(f"{notice}/") for notice in self.deleted_source_record_ids)
 
 
 def sign_envelope(payload: bytes, key: bytes) -> str:
@@ -316,6 +336,7 @@ class NativeHandoffReceiver:
             issues=tuple(issues),
             resync_required=env.change_token_expired,
             next_page_token=env.next_page_token,
+            scope=ctx.scope,
         )
 
     def _origin_issue(self, origin: str | None) -> str | None:

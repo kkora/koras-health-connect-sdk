@@ -27,6 +27,7 @@ and how evidence is captured. Authority for local execution: [standing-authoriza
 | End-to-end acceptance run | [acceptance-run.md](acceptance-run.md) | captured command output |
 | Final implementation report (first branch) | [final-report.md](final-report.md) | manual, from captured evidence |
 | Provider integration report: native bridges, blockers and next steps | [provider-integration-report.md](provider-integration-report.md) | manual, from captured evidence |
+| Android phone test: record and next steps | [android-device-test.md](android-device-test.md) | manual, from owner-reported results |
 | Strava and Oura policy review | [strava-oura-policy-decision.md](strava-oura-policy-decision.md) | manual; decision belongs to the owner |
 
 The baseline `planning/features.json`, `planning/traceability.csv` and every specification's original text are kept

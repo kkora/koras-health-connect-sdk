@@ -4,6 +4,7 @@ import com.koras.healthconnect.bridge.BridgePage
 import com.koras.healthconnect.bridge.NativeRecord
 import com.koras.healthconnect.bridge.OriginPolicy
 import com.koras.healthconnect.bridge.PermissionGrant
+import com.koras.healthconnect.bridge.ReadStatus
 import com.koras.healthconnect.bridge.toHandoffTimestamp
 import java.time.Duration
 import java.time.Instant
@@ -62,7 +63,9 @@ class SamsungHealthBridge(private val reader: SamsungHealthReader, private val o
     ): BridgePage {
         require(start < end) { "the read window must be bounded and not empty" }
         require(limit in 1..MAX_LIMIT) { "limit must be between 1 and $MAX_LIMIT" }
-        if (!deviceSupported() || type !in reader.grantedTypes() || origins.allowed.isEmpty()) return BridgePage()
+        if (!deviceSupported()) return BridgePage(status = ReadStatus.DEVICE_UNSUPPORTED)
+        if (type !in reader.grantedTypes()) return BridgePage(status = ReadStatus.PERMISSION_DENIED)
+        if (origins.allowed.isEmpty()) return BridgePage(status = ReadStatus.NO_SOURCE_ALLOWED)
         val page = reader.read(type, start, end, limit, pageToken)
         val readings = page.readings.filter { it.type == type }
         val records = readings.mapNotNull(::map)

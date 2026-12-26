@@ -6,8 +6,9 @@ Usage: python tooling/native_checks.py [ios] [ios-ui] [android] [emulator] [--up
 Steps
 - ios:      Swift package tests in the iOS simulator, plus an unsigned device build of the test app (needs Xcode).
 - ios-ui:   the test app reads synthetic samples through the real HealthKit, in a fresh simulator deleted afterwards.
-- android:  Kotlin unit tests, Android lint, test app and instrumentation APK (needs the Android SDK and a JDK 17+).
-- emulator: instrumentation test against the real Health Connect service. Needs a running emulator; if several devices
+- android:  Kotlin unit tests, Android lint, test apps and instrumentation APK (needs the Android SDK and a JDK 17+).
+- emulator: instrumentation tests against the real Health Connect service, with a second app that writes and deletes
+            records. Needs a running emulator; if several devices
             are attached, set ANDROID_SERIAL. A physical device is refused, because the test writes synthetic records.
 
 ``ios`` and ``android`` also have the native code sign synthetic envelopes with a key generated for this run, which the
@@ -44,6 +45,7 @@ GOLDEN = ROOT / "tests" / "fixtures" / "native_handoff"
 #: Public test vector key (32 x "h"), the same one tests/unit/mobile uses. It protects nothing.
 GOLDEN_KEY = b"h" * 32
 TEST_PACKAGE = "com.koras.healthconnect.bridge.test"
+WRITER_PACKAGE = "com.koras.healthconnect.testwriter"
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
 
@@ -157,6 +159,7 @@ def android(key: bytes) -> dict[str, object]:
     results = ANDROID / "build" / "test-results" / "testDebugUnitTest"
     shutil.rmtree(results, ignore_errors=True)
     tasks = [":testDebugUnitTest", ":lintDebug", ":assembleDebugAndroidTest", ":testapp:lintDebug"]
+    tasks += [":testwriter:lintDebug", ":testwriter:assembleDebug"]
     # The interop key changes on every run, which Gradle does not see: force the tests to run again.
     run([str(gradle_binary()), "--console=plain", *tasks, ":testapp:assembleDebug", "--rerun-tasks"], ANDROID, env)
     from defusedxml.ElementTree import parse
@@ -175,18 +178,25 @@ def emulator(_key: bytes) -> dict[str, object]:
     serial = os.environ.get("ANDROID_SERIAL") or (listed[0] if len(listed) == 1 else "")
     if serial not in listed or not serial.startswith("emulator-"):
         raise StepFailed("start exactly one emulator, or point ANDROID_SERIAL at one; physical devices are refused")
-    apks = list((ANDROID / "build/outputs/apk/androidTest/debug").glob("*.apk"))
-    if len(apks) != 1:
+    built = ("build/outputs/apk/androidTest/debug", "testwriter/build/outputs/apk/debug")
+    apks = [apk for folder in built for apk in (ANDROID / folder).glob("*.apk")]
+    if len(apks) != 2:
         raise StepFailed("run the android step first")
     device = [adb, "-s", serial]
-    subprocess.run([*device, "uninstall", TEST_PACKAGE], check=False, capture_output=True)
-    run([*device, "install", "-t", str(apks[0])], ROOT)  # without -g: the test must start with no permission
+
+    def uninstall() -> None:
+        for package in (TEST_PACKAGE, WRITER_PACKAGE):
+            subprocess.run([*device, "uninstall", package], check=False, capture_output=True)
+
+    uninstall()
     try:
+        for apk in apks:
+            run([*device, "install", "-t", str(apk)], ROOT)  # without -g: the test must start with no permission
         shell = ["shell", "am", "instrument", "-w", f"{TEST_PACKAGE}/androidx.test.runner.AndroidJUnitRunner"]
         output = run([*device, *shell], ROOT)
         api = run([*device, "shell", "getprop", "ro.build.version.sdk"], ROOT).strip()
     finally:
-        subprocess.run([*device, "uninstall", TEST_PACKAGE], check=False, capture_output=True)
+        uninstall()
     passed = re.search(r"^OK \((\d+) tests?\)", output, re.MULTILINE)
     if not passed:
         raise StepFailed("instrumentation failed\n" + output[:2000])

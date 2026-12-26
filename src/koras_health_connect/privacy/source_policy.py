@@ -67,13 +67,17 @@ def is_held_origin(origin: str) -> bool:
 def canonical_origin(origin: str) -> str | None:
     """The one spelling under which an app identifier is compared and stored, or None if it is not a valid one.
 
-    Only plain ASCII identifiers are valid, so look-alike letters and invisible characters are refused. Apple's
-    per-device ``com.apple.health.<device UUID>`` loses the UUID, because it identifies a device.
+    Only plain ASCII identifiers are valid, so look-alike letters and invisible characters are refused. The last part
+    of ``com.apple.health.<device UUID>`` and ``com.android.healthconnect.phone.<ID>`` is dropped, because it
+    identifies a device.
     """
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", origin):
         return None
     lowered = origin.lower()
-    return "com.apple.health" if lowered.startswith("com.apple.health.") else lowered
+    for device_family in ("com.apple.health", "com.android.healthconnect.phone"):
+        if lowered.startswith(device_family + "."):
+            return device_family
+    return lowered
 
 
 _Namespace = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,31}\.[a-z][a-z0-9_.]{1,63}$")]
