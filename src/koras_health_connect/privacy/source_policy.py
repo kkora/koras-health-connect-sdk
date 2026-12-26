@@ -64,20 +64,39 @@ def is_held_origin(origin: str) -> bool:
     return is_held(folded) or any(is_held(part) for part in re.split(r"[^a-z0-9]+", folded) if part)
 
 
+#: Allowlist entry for records measured by Apple devices. The bridge labels each device ``<this>-<16 hex digits>``.
+APPLE_DEVICE_ORIGIN = "com.apple.health.source"
+_PHONE_ORIGIN = "com.android.healthconnect.phone"
+
+
 def canonical_origin(origin: str) -> str | None:
     """The one spelling under which an app identifier is compared and stored, or None if it is not a valid one.
 
-    Only plain ASCII identifiers are valid, so look-alike letters and invisible characters are refused. The last part
-    of ``com.apple.health.<device UUID>`` and ``com.android.healthconnect.phone.<ID>`` is dropped, because it
-    identifies a device.
+    Only plain ASCII identifiers are valid, so look-alike letters and invisible characters are refused. Identifiers
+    of devices are never kept: the last part of ``com.android.healthconnect.phone.<ID>`` is dropped, and
+    ``com.apple.health.<device UUID>`` is refused, because the bridge replaces it with a label that tells two devices
+    apart without naming them. ``com.apple.health`` itself is Apple's Health app, which holds typed-in values.
     """
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", origin):
         return None
     lowered = origin.lower()
-    for device_family in ("com.apple.health", "com.android.healthconnect.phone"):
-        if lowered.startswith(device_family + "."):
-            return device_family
+    if lowered.startswith(_PHONE_ORIGIN + "."):
+        return _PHONE_ORIGIN
+    if lowered.startswith("com.apple.health.") and lowered != APPLE_DEVICE_ORIGIN:
+        return lowered if re.fullmatch(re.escape(APPLE_DEVICE_ORIGIN) + "-[0-9a-f]{16}", lowered) else None
     return lowered
+
+
+def origin_admitted(origin: str, allowed: frozenset[str]) -> bool:
+    """Whether a record's origin is on an allowlist of canonical origins.
+
+    ``com.apple.health.source`` admits every labelled Apple device, but a record must carry a full label: without one,
+    records of different devices would be stored as if they had a single source.
+    """
+    canonical = canonical_origin(origin)
+    if canonical is None or canonical == APPLE_DEVICE_ORIGIN:
+        return False
+    return canonical in allowed or (canonical.startswith(APPLE_DEVICE_ORIGIN + "-") and APPLE_DEVICE_ORIGIN in allowed)
 
 
 _Namespace = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,31}\.[a-z][a-z0-9_.]{1,63}$")]
