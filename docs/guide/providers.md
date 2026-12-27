@@ -7,14 +7,14 @@ No live provider is enabled in this SDK. Status labels:
 | **Synthetic** | Fabricated test data only (`synthetic`) |
 | **Offline file** | User-supplied files (`file.gpx`, `file.tcx`, `file.csv`, `file.json`; `file.fit` is disabled pending the FIT licence review) |
 | **Blocked — external permission** | Agreement, entitlement, field matrix or sandbox not established |
-| **Blocked — environment** | Tested in a simulator or emulator only (Samsung: with a fake reader); device test outstanding |
+| **Blocked — environment** | Device test outstanding. Applies to Samsung, which is tested with a fake reader only |
 | **Policy hold** | Not implemented or activated pending legal and owner reconsideration |
 
 | Feature | Provider | Label |
 |---|---|---|
 | HC-SDK-001 | Garmin | Blocked — external permission |
 | HC-SDK-002 | Strava | Policy hold |
-| HC-SDK-003 | Apple HealthKit | Blocked — environment and permission |
+| HC-SDK-003 | Apple HealthKit | Blocked — external permission |
 | HC-SDK-004 | Android Health Connect | Blocked — external permission |
 | HC-SDK-005 | Fitbit (Google Health API) | Blocked — external permission |
 | HC-SDK-006 | WHOOP | Blocked — external permission |
