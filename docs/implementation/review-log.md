@@ -151,7 +151,7 @@ provider policy and status. This does not replace a review by an independent per
 | The backend cannot see that a page belongs to a resync, or which window | MEDIUM | Documented (L-20): the app must send it. Candidate for a later handoff version |
 | The consent text did not say that other apps' changes are received and dropped | MEDIUM | Fixed in the test app, ADR-015 and the guide |
 | Status sources still named the phone test as the blocker | MEDIUM | Fixed: BLOCKED_EXTERNAL_PERMISSION in the register and catalog |
-| The phone record named no tested build | MEDIUM | Recorded as unknown; the later fixes are marked as not tested on the phone |
+| The phone record named no tested build | MEDIUM | Recorded as unknown. The owner later repeated the seven affected tests with the updated app; all passed |
 | No approval of the phone test was on record | MEDIUM | The record says the owner did it and that it approves nothing else |
 | Heart-rate samples in several envelopes need processing in order | LOW | Documented (L-21) |
 | A deletion can match the same record from the person's second phone | LOW | Documented (L-23) |

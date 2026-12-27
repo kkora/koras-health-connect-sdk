@@ -1,8 +1,8 @@
 # Android Health Connect device test (HC-SDK-004)
 
-**Result: all 19 manual phone tests passed on 2026-12-25 and 2026-12-26, for reading and for change tracking.** The missing
-phone test no longer blocks HC-SDK-004. Its status is now BLOCKED_EXTERNAL_PERMISSION, because the approvals below are
-missing.
+**Result: all 19 manual phone tests passed on 2026-12-25 and 2026-12-26, for reading and for change tracking.** After
+the last code fixes, the owner repeated seven of them with the updated app, and all seven passed. No phone test is
+outstanding. HC-SDK-004 stays BLOCKED_EXTERNAL_PERMISSION, because the approvals below are missing.
 
 All phone tests are read-only and done by hand. Record only pass or fail and the message shown. Never record health
 values, exact counts, serial numbers, the phone's source identifier or screenshots.
@@ -12,7 +12,7 @@ values, exact counts, serial numbers, the phone's source identifier or screensho
 | What | State | Decided by |
 |---|---|---|
 | Implementation | Finished; tested on the JVM and an emulator | tests |
-| Phone test | Passed, 19 of 19, with an earlier build ([limits](#limits-of-this-evidence)) | owner's manual test |
+| Phone test | Passed: 19 of 19, then 7 of 7 repeated with the updated app ([limits](#limits-of-this-evidence)) | owner's manual test |
 | Source policy | `android_health_connect` is disabled; no approval recorded | owner (SDK-D10) |
 | Distribution | Not approved; no Play health-apps declaration | Google and the owner |
 | Formal acceptance | NOT_ACCEPTED | owner and an independent reviewer |
@@ -44,6 +44,23 @@ The owner did these tests by hand on their own Samsung Galaxy phone with Android
 | 18 | After access is removed, tracking stops | passed | passed |
 | 19 | After access is granted again, tracking can be restarted | passed | passed |
 
+### Repeated with the updated app
+
+The independent review led to changes in change tracking and background handling. The owner then installed the updated app,
+which contains them (merged in PR #6, `b6814a8`), and repeated the affected tests. Reported on 2026-12-26:
+
+| # | Test | Phone |
+|---|---|---|
+| 10 | Reading changes before tracking was started is refused | passed |
+| 11 | Change tracking starts | passed |
+| 12 | Reading changes at once finds nothing new | passed |
+| 13 | New steps recorded by the phone are found | passed |
+| 14 | Reading again does not repeat them | passed |
+| 18 | After access is removed, tracking stops | passed |
+| 19 | After access is granted again, tracking can be restarted | passed |
+
+The permissions for background reads and older history stayed off.
+
 ## Deletions: emulator only
 
 Nothing was deleted on the phone. Two automated tests check deletions against the real Health Connect service:
@@ -63,9 +80,10 @@ On the receiver, `HandoffResult.deletes(record)` matches only the same tenant, s
 ## Limits of this evidence
 
 - The phone results are the owner's own report. Nobody else watched the tests, and nothing on the phone was automated.
-- The owner's report does not name the build. The independent review came afterwards and led to changes in change tracking
-  and background handling. These were tested on the JVM and the emulator, **not on the phone**. Repeat steps 10 to 14 and
-  18 to 19 with the current build before any release.
+- The report of the first 19 tests does not name the build. Tests 1 to 9 and 15 to 17 were not repeated with the updated
+  app.
+- The phone tests do not reach three things: deletions, tracking older than 29 days, and a read refused in the background.
+  Deletions are tested on the emulator and the JVM, the other two on the JVM only.
 - An aged token was not tested on the real service, because that takes a month.
 - This test does not approve live access, storage or any other use of health data.
 
