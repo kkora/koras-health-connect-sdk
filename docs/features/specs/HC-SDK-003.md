@@ -48,7 +48,7 @@ above are the unchanged planning baseline. Formal acceptance remains with the ow
 | Technical implementation | BLOCKED_EXTERNAL_PERMISSION |
 | Test execution | TESTED_LOCAL |
 | External permission | BLOCKED_EXTERNAL_PERMISSION |
-| External reason | Bridge finished and phone-tested by the owner; no approved source policy, distribution entitlement or App Review |
+| External reason | Bridge finished and phone-tested by the owner; no approved source policy, HealthKit entitlement or App Review |
 | Formal acceptance | NOT_ACCEPTED |
 | Distribution readiness | NOT_READY |
 | Final status | BLOCKED_EXTERNAL_PERMISSION |

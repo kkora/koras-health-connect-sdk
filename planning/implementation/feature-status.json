@@ -2,10 +2,10 @@
  "environment": {
   "python": "3.12.10",
   "platform": "macOS-27.0-arm64-arm-64bit",
-  "generated_at": "2026-12-27T00:31:28+00:00",
-  "git_head": "3886ada92bfe",
+  "generated_at": "2026-12-27T00:32:10+00:00",
+  "git_head": "73425a9fe3ae",
   "junit": {
-   "timestamp": "2026-12-26T19:31:24.120956-05:00",
+   "timestamp": "2026-12-26T19:32:06.484808-05:00",
    "totals": {
     "passed": 940
    },
@@ -47,7 +47,7 @@
    "technical_implementation": "BLOCKED_EXTERNAL_PERMISSION",
    "test_execution": "TESTED_LOCAL",
    "external_permission": "BLOCKED_EXTERNAL_PERMISSION",
-   "external_reason": "Bridge finished and phone-tested by the owner; no approved source policy, distribution entitlement or App Review",
+   "external_reason": "Bridge finished and phone-tested by the owner; no approved source policy, HealthKit entitlement or App Review",
    "formal_acceptance": "NOT_ACCEPTED",
    "distribution_readiness": "NOT_READY",
    "final_status": "BLOCKED_EXTERNAL_PERMISSION"

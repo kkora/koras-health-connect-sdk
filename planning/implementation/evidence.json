@@ -2,10 +2,10 @@
  "environment": {
   "python": "3.12.10",
   "platform": "macOS-27.0-arm64-arm-64bit",
-  "generated_at": "2026-12-27T00:31:28+00:00",
-  "git_head": "3886ada92bfe",
+  "generated_at": "2026-12-27T00:32:10+00:00",
+  "git_head": "73425a9fe3ae",
   "junit": {
-   "timestamp": "2026-12-26T19:31:24.120956-05:00",
+   "timestamp": "2026-12-26T19:32:06.484808-05:00",
    "totals": {
     "passed": 940
    },
@@ -492,6 +492,16 @@
      "sha": "3886ada92bfe",
      "type": "docs",
      "subject": "docs(HC-SDK-003): record the owner's iPhone test results"
+    },
+    {
+     "sha": "93782a4a20ef",
+     "type": "test",
+     "subject": "test(HC-SDK-003): regenerate registers and test inventory"
+    },
+    {
+     "sha": "73425a9fe3ae",
+     "type": "fix",
+     "subject": "fix(HC-SDK-003): shorten the recorded blocker reason"
     }
    ],
    "implementation_paths": [
@@ -519,6 +529,7 @@
     "mobile/ios/Tests/KorasHealthConnectBridgeTests/HealthKitMappingTests.swift",
     "mobile/ios/Tests/KorasHealthConnectBridgeTests/SourceAndTrackingTests.swift",
     "samples/provider_onboarding/postman/koras-provider-onboarding.postman_collection.json",
+    "samples/reference_api/TRACEABILITY.md",
     "schemas/v1/native-handoff.schema.json",
     "src/koras_health_connect/connections/manager.py",
     "src/koras_health_connect/mobile/__init__.py",

@@ -1,6 +1,6 @@
 # SDK-IMP-REG — Feature implementation register (generated)
 
-Generated 2026-12-27T00:31:28+00:00 at `3886ada92bfe` from `build/test-results/junit.xml` (tests: {'passed': 940}). Do not edit by hand; run `tooling/build_registers.py`.
+Generated 2026-12-27T00:32:10+00:00 at `73425a9fe3ae` from `build/test-results/junit.xml` (tests: {'passed': 940}). Do not edit by hand; run `tooling/build_registers.py`.
 
 Summary: BLOCKED_ENVIRONMENT 1, BLOCKED_EXTERNAL_PERMISSION 9, COMPLETE_LOCAL 83, POLICY_HOLD 2. Formal acceptance: none (owner only).
 
