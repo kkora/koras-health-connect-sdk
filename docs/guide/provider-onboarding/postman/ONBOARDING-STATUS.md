@@ -22,7 +22,7 @@ The broader onboarding vocabulary (DEV_ACCESS_GRANTED, READY_FOR_IMPLEMENTATION 
 | HC-SDK-001 | Garmin business | NOT_STARTED | NOT_TESTED | NOT_GRANTED | BLOCKED_EXTERNAL_PERMISSION | NOT_ACCEPTED |
 | — | Garmin Personal (private, noncommercial) | REGISTERED (personal key) | PASSED_9_OF_9 (owner report, before 2026-12-24) | NOT_APPLICABLE (personal use only) | NOT_APPLICABLE (no SDK feature) | NOT_APPLICABLE |
 | HC-SDK-002 | Strava | ON_HOLD | NOT_APPLICABLE | POLICY_HOLD | POLICY_HOLD | NOT_ACCEPTED |
-| HC-SDK-003 | Apple HealthKit | PREPARING | NOT_APPLICABLE (device test) | NOT_GRANTED | BLOCKED_ENVIRONMENT | NOT_ACCEPTED |
+| HC-SDK-003 | Apple HealthKit | PREPARING | NOT_APPLICABLE (device test passed) | NOT_GRANTED | BLOCKED_EXTERNAL_PERMISSION | NOT_ACCEPTED |
 | HC-SDK-004 | Android Health Connect | PREPARING | NOT_APPLICABLE (device test passed) | NOT_GRANTED | BLOCKED_EXTERNAL_PERMISSION | NOT_ACCEPTED |
 | HC-SDK-005 | Google Health API | REGISTERED (dev OAuth client: External, Testing, read-only scopes) | PASSED_6_OF_6 (owner report, before 2026-12-24) | GRANTED_DEVELOPMENT (Testing only; verification and CASA pending) | BLOCKED_EXTERNAL_PERMISSION | NOT_ACCEPTED |
 | HC-SDK-006 | WHOOP | REGISTERED (dev app: Sandbox, read-only scopes) | BLOCKED | GRANTED_DEVELOPMENT (Sandbox only; distribution rights not verified) | BLOCKED_EXTERNAL_PERMISSION | NOT_ACCEPTED |
@@ -51,3 +51,6 @@ The broader onboarding vocabulary (DEV_ACCESS_GRANTED, READY_FOR_IMPLEMENTATION 
   REGISTERED, and provider authorization NOT_GRANTED → GRANTED_DEVELOPMENT. COROS NOT_STARTED → APPLIED. Suunto NOT_STARTED →
   UNDER_REVIEW. Apple, Android and Samsung NOT_STARTED → PREPARING. No WHOOP or Polar request was reported, so connectivity stays BLOCKED. No SDK
   status changed.
+- 2026-12-26 (evidence: owner report, [iPhone record](../../../implementation/iphone-device-test.md)): Apple HealthKit
+  connectivity NOT_APPLICABLE (device test) → NOT_APPLICABLE (device test passed). The register moved from BLOCKED_ENVIRONMENT
+  to BLOCKED_EXTERNAL_PERMISSION. Provider authorization stays NOT_GRANTED.

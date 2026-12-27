@@ -9,9 +9,9 @@ runs fully offline by default.
 > - The code builds and installs from the locally built wheel, and the test suite passes locally and in hosted
 >   CI (Windows, Linux, macOS; Python 3.12 and 3.13).
 > - 83 of the 95 planned features are COMPLETE_LOCAL: implemented, with passing tests.
-> - Seven features are blocked pending external permission: six provider integrations and FIT import
->   (HC-SDK-012, licence). Three native bridges are blocked until they are tested on physical devices and the
->   platforms approve them.
+> - Nine features are blocked pending external permission: six provider integrations, the HealthKit and Health Connect
+>   bridges, and FIT import (HC-SDK-012, licence). The Samsung Health bridge is blocked until it is tested on a
+>   physical device and Samsung approves it.
 > - **Strava (HC-SDK-002) and Oura (HC-SDK-007) are on policy hold** and cannot be activated by configuration.
 > - Nothing is published and live provider access is off. Provider onboarding is owner-led; see
 >   [provider onboarding](docs/guide/provider-onboarding/README.md).
@@ -39,7 +39,8 @@ runs fully offline by default.
   revocation are policy-gated.
 - **Native bridge contract**: a signed, replay-protected handoff envelope for HealthKit, Health Connect and
   Samsung Health, with a Python receiver. The [Swift and Kotlin bridges](mobile/README.md) are tested in a simulator
-  and an emulator. Only Health Connect has passed its [phone test](docs/implementation/android-device-test.md), by hand; the [iPhone test](docs/implementation/iphone-device-test.md) is unfinished. The Samsung part has never run against Samsung's SDK.
+  and an emulator. Health Connect and HealthKit have also passed manual phone tests
+  ([Android](docs/implementation/android-device-test.md), [iPhone](docs/implementation/iphone-device-test.md)). The Samsung part has never run against Samsung's SDK.
 
 **Out of scope:** diagnosis, treatment or coaching algorithms; hosted storage, schedulers or billing; writing to
 provider platforms; MCP or AI-SDK dependencies in the core package. Your product owns storage, consent issuance,

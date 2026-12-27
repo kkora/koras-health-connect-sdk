@@ -34,7 +34,7 @@ Account creation or credentials alone never move a feature past DEV_ACCESS_GRANT
 |---|---|---|---|---|---:|
 | HC-SDK-001 | Garmin | BLOCKED_EXTERNAL_PERMISSION | NOT_STARTED | Business-program approval and written authorization; FIT question | 3 |
 | HC-SDK-002 | Strava | **POLICY_HOLD** | ON_HOLD | API Policy §5.3 (no AI use) and §5.4 (no combining data) | 12 |
-| HC-SDK-003 | Apple HealthKit | BLOCKED_ENVIRONMENT | PREPARING | Finish the iPhone test; Apple Developer Program enrolment; HealthKit entitlement | 9 |
+| HC-SDK-003 | Apple HealthKit | BLOCKED_EXTERNAL_PERMISSION | PREPARING | Approved source policy; Apple Developer Program enrolment; HealthKit entitlement; App Review | 9 |
 | HC-SDK-004 | Android Health Connect | BLOCKED_EXTERNAL_PERMISSION | PREPARING | Approved source policy; Play health-apps declaration | 10 |
 | HC-SDK-005 | Fitbit / Google Health API | BLOCKED_EXTERNAL_PERMISSION | DEV_ACCESS_GRANTED (Testing only) | OAuth verification and CASA for restricted scopes; migration to the Google Health API | 4 |
 | HC-SDK-006 | WHOOP | BLOCKED_EXTERNAL_PERMISSION | DEV_ACCESS_GRANTED (Sandbox only) | Terms review (§4.2 AI and copies; §3.1(16) no competing); launch review | 5 |
@@ -151,13 +151,16 @@ Never record secret values or quote confidential provider correspondence. Record
 - **Risks and blockers:**
   - App Review 5.1.2(i): explicit consent before third-party AI disclosure;
   - 5.1.3: no data mining or iCloud storage of health data;
-  - the [iPhone test](../../implementation/iphone-device-test.md) is unfinished: no real record has been read yet (L-03).
+  - tested on one iPhone only, without an Apple Watch, and deletions only in the simulator (L-03).
 - **Log:**
   - 2026-12-25: Mac and Xcode available; bridge compiled and tested in the simulator with synthetic data. A signed
     iPhone build needs an App ID in an Apple account, which is the owner's step. Company
     enrolment is pending. Onboarding status → PREPARING.
   - 2026-12-26: The owner installed the test app on an iPhone; signing, consent and the empty source list passed. The bridge
     now lets the user select sources and tracks changes. Reading real records and change tracking still have to pass there.
+  - 2026-12-26, after PR #7: 18 of 20 manual [phone tests](../../implementation/iphone-device-test.md) passed, including real
+    reads and change tracking; two were skipped because no Apple Watch was available. The missing device test no longer
+    blocks this feature; the approvals do.
 
 ## HC-SDK-004 Android Health Connect
 

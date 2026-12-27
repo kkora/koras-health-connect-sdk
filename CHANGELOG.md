@@ -48,7 +48,7 @@ First local implementation of the SDK (version `0.1.0`, schema version `1.0.0`) 
   Swift and Kotlin sources.
 - **Native bridges:**
   - the Swift and Kotlin bridges compile and read synthetic data from HealthKit (simulator) and Health Connect (emulator).
-    Only the Health Connect bridge is also tested on a physical phone, by hand;
+    Both are also tested on one physical phone each, by hand; no Apple Watch was tested;
   - the Android bridge can read the phone's own records, such as steps, once the user chooses that, and says why a page
     is empty (`ReadStatus`);
   - Android change tracking (`ChangeTracking`) keeps types, sources and connections apart and reports deletions only for
