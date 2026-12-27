@@ -2,14 +2,14 @@
  "environment": {
   "python": "3.12.10",
   "platform": "macOS-27.0-arm64-arm-64bit",
-  "generated_at": "2026-12-26T18:20:47+00:00",
-  "git_head": "fc76906f50bc",
+  "generated_at": "2026-12-27T00:31:28+00:00",
+  "git_head": "3886ada92bfe",
   "junit": {
-   "timestamp": "2026-12-26T13:20:26.867106-05:00",
+   "timestamp": "2026-12-26T19:31:24.120956-05:00",
    "totals": {
     "passed": 940
    },
-   "file": "junit.xml"
+   "file": "build/test-results/junit.xml"
   }
  },
  "features": [
@@ -477,6 +477,21 @@
      "sha": "fc76906f50bc",
      "type": "test",
      "subject": "test(HC-SDK-003): check the exact device-test status in the native guide"
+    },
+    {
+     "sha": "21517dd3949c",
+     "type": "test",
+     "subject": "test(HC-SDK-003): regenerate registers and test inventory"
+    },
+    {
+     "sha": "c25580a7abca",
+     "type": "fix",
+     "subject": "fix(HC-SDK-003): name the missing approvals, not the finished iPhone test, as the blocker"
+    },
+    {
+     "sha": "3886ada92bfe",
+     "type": "docs",
+     "subject": "docs(HC-SDK-003): record the owner's iPhone test results"
     }
    ],
    "implementation_paths": [
@@ -808,6 +823,21 @@
      "sha": "fb3522a49402",
      "type": "docs",
      "subject": "docs(HC-SDK-004): name the Java version of the last Android run"
+    },
+    {
+     "sha": "ed4a780fb787",
+     "type": "docs",
+     "subject": "docs(HC-SDK-004): record the seven passed phone retests and clear the retest blocker"
+    },
+    {
+     "sha": "246d9bbd4876",
+     "type": "test",
+     "subject": "test(HC-SDK-004): regenerate registers and test inventory"
+    },
+    {
+     "sha": "4cee997e1ecd",
+     "type": "docs",
+     "subject": "docs(HC-SDK-004): merge the Android phone retest record into the consolidated validation branch"
     }
    ],
    "implementation_paths": [

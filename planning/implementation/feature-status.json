@@ -2,14 +2,14 @@
  "environment": {
   "python": "3.12.10",
   "platform": "macOS-27.0-arm64-arm-64bit",
-  "generated_at": "2026-12-26T18:20:47+00:00",
-  "git_head": "fc76906f50bc",
+  "generated_at": "2026-12-27T00:31:28+00:00",
+  "git_head": "3886ada92bfe",
   "junit": {
-   "timestamp": "2026-12-26T13:20:26.867106-05:00",
+   "timestamp": "2026-12-26T19:31:24.120956-05:00",
    "totals": {
     "passed": 940
    },
-   "file": "junit.xml"
+   "file": "build/test-results/junit.xml"
   }
  },
  "features": [
@@ -44,13 +44,13 @@
    "name": "Apple HealthKit integration",
    "wave": "W5",
    "domain": "Provider connectivity",
-   "technical_implementation": "BLOCKED_ENVIRONMENT",
+   "technical_implementation": "BLOCKED_EXTERNAL_PERMISSION",
    "test_execution": "TESTED_LOCAL",
-   "external_permission": "BLOCKED_ENVIRONMENT",
-   "external_reason": "Compiled and simulator-tested; iPhone test unfinished, no distribution entitlement or app review",
+   "external_permission": "BLOCKED_EXTERNAL_PERMISSION",
+   "external_reason": "Bridge finished and phone-tested by the owner; no approved source policy, distribution entitlement or App Review",
    "formal_acceptance": "NOT_ACCEPTED",
    "distribution_readiness": "NOT_READY",
-   "final_status": "BLOCKED_ENVIRONMENT"
+   "final_status": "BLOCKED_EXTERNAL_PERMISSION"
   },
   {
    "id": "HC-SDK-004",
