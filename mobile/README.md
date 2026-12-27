@@ -1,15 +1,14 @@
 # Native bridges (HC-SDK-003, HC-SDK-004, HC-SDK-010)
 
 **Status: blocked, none approved for release.** The Swift and Kotlin bridges compile and pass their tests on a simulator,
-an emulator and the JVM. The Health Connect bridge has also passed the owner's
-[manual phone test](../docs/implementation/android-device-test.md), for reading and for changes. The
-[iPhone test](../docs/implementation/iphone-device-test.md) has begun but **no real record has been read yet**. The Samsung bridge
-has **not been tested on a physical device**. No platform approval exists (HealthKit provisioning and App Review, the Play
+an emulator and the JVM. The Health Connect and HealthKit bridges have also passed the owner's manual phone tests, for
+reading and for changes ([Android](../docs/implementation/android-device-test.md),
+[iPhone](../docs/implementation/iphone-device-test.md)). **No Apple Watch was tested.** The Samsung bridge has **not been tested on a physical device**. No platform approval exists (HealthKit provisioning and App Review, the Play
 health-apps declaration, Samsung partnership).
 
 | Path | Contents | Checked so far |
 |---|---|---|
-| `ios/` | Swift package `KorasHealthConnectBridge`: HealthKit authorization, source selection, paged reads, change tracking, envelope signing | Unit tests and a full flow with two writing apps in the iOS simulator; device build; setup and consent on an iPhone |
+| `ios/` | Swift package `KorasHealthConnectBridge`: HealthKit authorization, source selection, paged reads, change tracking, envelope signing | Unit tests and a full flow with two writing apps in the iOS simulator; device build; manual phone test |
 | `android/` | Kotlin library: Health Connect availability, permissions, paged reads, change tokens, origin policy, envelope signing | JVM tests, Android lint, two end-to-end tests against the real Health Connect service on an emulator, one of them with a second writing app; manual phone test |
 | `android/.../samsung/` | Vendor-neutral rules behind a `SamsungHealthReader` interface | JVM tests with a fake reader. **The Samsung Health Data SDK is not bundled, and nothing here has run against it** |
 

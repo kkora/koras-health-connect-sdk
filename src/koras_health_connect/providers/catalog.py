@@ -67,9 +67,9 @@ CATALOG: tuple[ProviderEntry, ...] = (
         source_id="apple_healthkit",
         display_name="Apple HealthKit",
         access_model=AccessModel.NATIVE_ON_DEVICE,
-        status=CatalogStatus.BLOCKED_ENVIRONMENT,
+        status=CatalogStatus.BLOCKED_EXTERNAL_PERMISSION,  # the owner's manual iPhone test passed on 2026-12-26
         prerequisites=(
-            "Physical iPhone test (bridge compiled and simulator-tested)",
+            "Approved source policy with evidence (SDK-D10, SDK-D19)",
             "HealthKit entitlement and App Review",
             "Consent before third-party AI disclosure (App Review 5.1.2(i))",
         ),

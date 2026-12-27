@@ -1,6 +1,6 @@
 # SDK-IMP-TESTS — Test inventory (generated)
 
-From `junit.xml`: {'passed': 940}. Feature-tagged tests by layer (a test may map to several features):
+From `build/test-results/junit.xml`: {'passed': 940}. Feature-tagged tests by layer (a test may map to several features):
 
 | Layer | Feature-tagged tests |
 |---|---|

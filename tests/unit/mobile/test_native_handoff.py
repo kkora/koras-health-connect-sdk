@@ -243,7 +243,7 @@ def test_native_sources_never_bundle_vendor_binaries():
     assert files and not any(p.suffix in (".aar", ".jar", ".so", ".framework", ".xcframework", ".a") for p in files)
     readme = (root / "README.md").read_text(encoding="utf-8")
     status = " ".join(readme.split())
-    assert "has begun but **no real record has been read yet**. The Samsung bridge has **not been tested on a" in status
+    assert "**No Apple Watch was tested.** The Samsung bridge has **not been tested on a physical device**" in status
     assert "not bundled" in readme
 
 

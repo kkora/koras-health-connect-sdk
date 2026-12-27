@@ -1,7 +1,8 @@
 # iPhone HealthKit device test (HC-SDK-003)
 
-**Result: not finished. Setup, consent and the empty source list passed on an iPhone. Reading real records from a selected
-source and change tracking have not been tested on a phone yet.** HC-SDK-003 stays BLOCKED_ENVIRONMENT until they pass.
+**Result: 18 of 20 manual phone tests passed on 2026-12-26; tests 16 and 17 were skipped because no Apple Watch was
+available.** The app read the iPhone's own records from a selected source and followed new ones. The missing phone test no
+longer blocks HC-SDK-003. Its status is now BLOCKED_EXTERNAL_PERMISSION, because the approvals below are missing.
 
 All phone tests are read-only and done by hand. Record only pass or fail and the kind of message shown. Never record health
 values, exact counts, device names, identifiers, signing details or screenshots.
@@ -11,14 +12,15 @@ values, exact counts, device names, identifiers, signing details or screenshots.
 | What | State | Decided by |
 |---|---|---|
 | Implementation | Finished; unit tests and a simulator test with two writing apps pass | tests |
-| Phone test | Open: tests 7 to 20 below | owner's manual test |
+| Phone test | Passed: 18 of 20; 2 skipped, no Apple Watch ([limits](#limits-of-this-evidence)) | owner's manual test |
 | Source policy | `apple_healthkit` is disabled; no approval recorded | owner (SDK-D10) |
 | Distribution | Not approved; no App Review | Apple and the owner |
 | Formal acceptance | NOT_ACCEPTED | owner and an independent reviewer |
 
-## Phone results so far
+## Phone results
 
-The owner did these tests on their own iPhone with an earlier version of the test app and reported them on 2026-12-26.
+The owner did these tests by hand on their own iPhone and reported them on 2026-12-26. The numbers match the
+[test steps](#how-to-do-the-phone-test).
 
 | # | Test | iPhone |
 |---|---|---|
@@ -28,10 +30,31 @@ The owner did these tests on their own iPhone with an earlier version of the tes
 | 4 | Reading can be allowed for selected types only | passed |
 | 5 | With an empty allowlist every record is refused | passed |
 | 6 | A synthetic envelope is signed | passed |
+| 7 | Nothing is read before a source is agreed to | passed |
+| 8 | The iPhone is found and listed as an Apple device | passed |
+| 9 | Cancelling the consent question leaves reading off | passed |
+| 10 | The iPhone's own records are read from the one selected source | passed |
+| 11 | Reading changes before tracking was started is refused | passed |
+| 12 | Change tracking starts and delivers the existing records | passed |
+| 13 | Reading again at once does not repeat them | passed |
+| 14 | New steps recorded by the iPhone are found | passed, after tracking was started again (see below) |
+| 15 | Reading changes works after the iPhone was locked and unlocked | passed |
+| 16 | A newly selected Apple Watch is not read before it is agreed to | skipped, no Apple Watch |
+| 17 | Adding the Watch ends tracking; a new start reads both devices | skipped, no Apple Watch |
+| 18 | With reading switched off nothing is read, and the app does not claim a denial | passed |
+| 19 | After reading is switched on again, changes can be read | passed |
+| 20 | Tracking can be reset, and reading changes is then refused | passed |
 
-The iPhone does hold step records of its own. No version of the app has read them yet.
+**Test 14.** The app had restarted, so its change tracking was gone: the test app keeps it in memory only. The owner set up
+the session again and started tracking anew. New steps then arrived as changes. This is how the test app is meant to work. A
+real app must store the tracking state itself.
+
+The owner saw no unexpected deletions. Nothing was deleted on the iPhone, so this does not show that a real deletion is
+reported.
 
 ## How to do the phone test
+
+These are the steps for tests 7 to 20. Use them again after a change to the bridge or the test app.
 
 Do not add, change or delete health records on a personal phone for this test. Apps on the phone cannot do it either: the
 code that writes synthetic samples is compiled for the simulator only.
@@ -50,7 +73,7 @@ the limit falls inside the last 7 days.
 | 7 | Switch on **StepCount** only. Tap **Read selected types** | `StepCount: not read, no source agreed to` |
 | 8 | Tap **Request read access** and allow steps if iOS asks. Tap **Discover and select sources** | `Found N source(s), N of them Apple devices`. Your iPhone is in the list as **Apple device** |
 | 9 | Switch on only your iPhone, tap **Agree to selected sources**, then **Cancel**. Tap **Read selected types** | `not read, no source agreed to` |
-| 10 | Tap **Agree to selected sources** and **Agree**. Tap **Read selected types** | `StepCount: N record(s) from 1 source(s), 0 refused`. **This is the first positive read** |
+| 10 | Tap **Agree to selected sources** and **Agree**. Tap **Read selected types** | `StepCount: N record(s) from 1 source(s), 0 refused` |
 | 11 | Tap **Read changes** | `Change tracking is not started` |
 | 12 | Tap **Start change tracking**, then **Read changes** | `Tracking 1 type(s)`, then `StepCount changes: N record(s) from 1 source(s), 0 refused, 0 deleted` |
 | 13 | Tap **Read changes** again straight away | `0 record(s) from 0 source(s), 0 refused, 0 deleted`, or a small number if you moved |
@@ -91,15 +114,20 @@ deletion only if it delivered that record before.
 
 ## Limits of this evidence
 
-- Apple device sources (`com.apple.health.<UUID>`) do not exist in a simulator. Only the phone test can prove that they are
-  found and read.
-- What HealthKit answers while reading is switched off is known from Apple's documentation, not from a test.
-- Deletions and tracking older than 30 days are not part of the phone test.
+- The phone results are the owner's own report. Nobody else watched the tests, and nothing on the phone was automated.
+- One iPhone was tested. The report does not name the build. Tests 7 to 20 need the source selector, which was added in
+  PR #7 (`e911c3a`). Tests 1 to 6 were first done with an earlier version of the app.
+- Two Apple devices side by side were not tested on real devices (tests 16 and 17). Keeping them apart is shown only by unit
+  tests, because a simulator has no Apple device sources (`com.apple.health.<UUID>`).
+- The phone tests do not reach deletions or tracking older than 30 days. Deletions are tested in the simulator and in unit
+  tests, old tracking in unit tests only.
+- One rare case can still miss samples written while reading was switched off
+  ([ADR-015](adr/ADR-015-record-origin-policy.md)). The phone test does not cover it.
 - This test does not approve live access, storage, distribution or any other use of health data.
 
 ## Still needed before HC-SDK-003 can be complete
 
-- Tests 7 to 20 on an iPhone (16 and 17 only with an Apple Watch).
 - An approved `apple_healthkit` source policy, recorded with its evidence (SDK-D10, SDK-D19).
 - The HealthKit entitlement for a distributed app, and App Review.
 - A review by an independent person, and owner acceptance.
+- Tests 16 and 17 with an Apple Watch, before anyone relies on reading from two devices.

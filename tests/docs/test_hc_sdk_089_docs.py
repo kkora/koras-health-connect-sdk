@@ -54,7 +54,8 @@ def test_provider_status_labels_and_no_overclaims():
         ("HC-SDK-002", "Policy hold"),
         ("HC-SDK-007", "Policy hold"),
         ("HC-SDK-001", "Blocked — external permission"),
-        ("HC-SDK-003", "Blocked — environment"),
+        ("HC-SDK-003", "Blocked — external permission"),
+        ("HC-SDK-010", "Blocked — environment"),
     ]:
         assert re.search(rf"\| {fid} \|[^\n]*{label}", providers)
     allguide = " ".join(p.read_text(encoding="utf-8").lower() for p in GUIDE.glob("*.md"))

@@ -9,9 +9,14 @@ status changed: 83 features are COMPLETE_LOCAL and 12 are outstanding, as before
 accepted, and no personal health data was read.
 
 **Update 2026-12-26:** all 19 manual phone tests of the Health Connect bridge passed, for reading and for changes
-([record](android-device-test.md)). HC-SDK-004 moved from BLOCKED_ENVIRONMENT to BLOCKED_EXTERNAL_PERMISSION: it still has no
-approved source policy and no Play declaration. The totals are now 83 complete, 8 blocked by permission, 2 blocked by a
-missing device test and 2 on policy hold.
+([record](android-device-test.md)). After the last fixes the owner repeated seven of them with the updated app, and all
+passed. HC-SDK-004 moved from BLOCKED_ENVIRONMENT to BLOCKED_EXTERNAL_PERMISSION: it still has no
+approved source policy and no Play declaration.
+
+The HealthKit bridge passed 18 of 20 manual tests on an iPhone, including real reads and changes; two were skipped because no
+Apple Watch was available ([record](iphone-device-test.md)). HC-SDK-003 made the same move: it still has no approved source
+policy, no distribution entitlement and no App Review. The totals are now 83 complete, 9 blocked by permission, 1 blocked by
+a missing device test (Samsung) and 2 on policy hold.
 
 ## What changed
 
@@ -34,11 +39,11 @@ Run on macOS (arm64) with `python tooling/native_checks.py`. All data is synthet
 | Check | Environment | Result | Physical device |
 |---|---|---|---|
 | Swift package tests | iOS 27.3 simulator, Xcode 27.3, Swift 6.4.4 | 14 passed | not run |
-| HealthKit flow: permission sheets, source choice, read, paging, changes, deletion, a second writing app | iOS 27.3 simulator, test app | 1 passed | [setup, consent and signing passed](iphone-device-test.md); no real record read yet |
+| HealthKit flow: permission sheets, source choice, read, paging, changes, deletion, a second writing app | iOS 27.3 simulator, test app | 1 passed | [18 of 20 manual tests passed, 2 skipped](iphone-device-test.md#phone-results); no deletions there |
 | iPhone build of the test app | unsigned | builds | signed and installed by the owner |
 | Kotlin tests (includes the Samsung interface with a fake reader) | JVM, JDK 25, Gradle 9.6.0 | 43 passed | not applicable |
 | Android lint, library and test apps | Android Gradle Plugin 9.5.3 | clean, warnings are errors | not applicable |
-| Health Connect flow: denied, partial grant, read, origin filter, changes, deletion, a second writing app | Android API 37 emulator, real Health Connect service | 2 passed | [19 manual tests passed](android-device-test.md#phone-results); no deletions there |
+| Health Connect flow: denied, partial grant, read, origin filter, changes, deletion, a second writing app | Android API 37 emulator, real Health Connect service | 2 passed | [19 manual tests passed](android-device-test.md#phone-results), 7 of them again with the updated app; no deletions there |
 | Samsung Health Data SDK | — | not run | needs the owner to accept the licence |
 | Native envelopes in the Python receiver | Swift, Kotlin and Samsung interface, key generated per run | accepted; tampered payload and wrong key refused | not applicable |
 
@@ -50,7 +55,7 @@ Python test results are in the [test inventory](test-inventory.md). Review findi
 |---|---|---|---|---|
 | 001 Garmin | Adapter. A personal key gives no business or SDK rights | Generic cloud adapter, OAuth and denial tests | Written authorization and the field reference | Apply to the business programme |
 | 002 Strava | Everything. Policy hold | Hold enforced for source IDs and phone records | A recorded owner and legal decision | Confirm the full hold or pursue an agreement |
-| 003 Apple HealthKit | Device use and release. iPhone test unfinished; no distribution entitlement | Bridge, test app and simulator tests | Device-test record, HealthKit entitlement, App Review | Finish the [iPhone test](iphone-device-test.md); finish company enrolment |
+| 003 Apple HealthKit | Live use and release. No approved source policy; no distribution entitlement | Bridge, test app, simulator tests and [phone test](iphone-device-test.md) | Recorded policy approval, HealthKit entitlement, App Review | Decide on the source policy (SDK-D10); finish company enrolment |
 | 004 Android Health Connect | Live use and release. No approved source policy; no Play declaration | Bridge, test app, emulator tests and phone test | Recorded policy approval, Play health-apps declaration | Decide on the source policy (SDK-D10) |
 | 005 Google Health | Adapter. SDK distribution and AI position not confirmed | Generic adapter; gated Postman templates tested on a mock | Written answer, OAuth verification, CASA | Ask Google about an open-source adapter |
 | 006 WHOOP | Adapter. Terms restrict redistribution and components that work like the API | Same | Written answer from WHOOP | Ask WHOOP before making requests |
